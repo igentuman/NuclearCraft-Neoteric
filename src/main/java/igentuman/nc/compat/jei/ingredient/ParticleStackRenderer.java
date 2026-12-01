@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import igentuman.nc.content.particles.Particle;
 import igentuman.nc.content.particles.ParticleStack;
 import igentuman.nc.util.Units;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
@@ -13,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.util.TextUtils.__;
@@ -78,22 +78,18 @@ public class ParticleStackRenderer  implements IIngredientRenderer<ParticleStack
 	}
 
 	@Override
-	public List<Component> getTooltip(ParticleStack particleStack, TooltipFlag tooltipFlag) {
-		return List.of();
-	}
-
-	@Override
-	public void getTooltip(ITooltipBuilder tooltip, ParticleStack ingredient, TooltipFlag tooltipFlag) {
-		IIngredientRenderer.super.getTooltip(tooltip, ingredient, tooltipFlag);
+	public List<Component> getTooltip(ParticleStack ingredient, TooltipFlag tooltipFlag) {
+		List<Component> tooltip = new ArrayList<>();
 		tooltip.add(__(ingredient.getParticle().getUnlocalizedName()));
-		tooltip.add(Component.literal("nuclearcraft:particle/"+ingredient.getParticle().getName()).withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(__("tooltip.nuclearcraft.particlestack.amount", Units.getSIFormat(ingredient.getAmount(),"pu")).withStyle(ChatFormatting.GRAY));
-		if(ingredient.getMeanEnergy() > 0) {
+		tooltip.add(Component.literal("nuclearcraft:particle/" + ingredient.getParticle().getName()).withStyle(ChatFormatting.DARK_GRAY));
+		tooltip.add(__("tooltip.nuclearcraft.particlestack.amount", Units.getSIFormat(ingredient.getAmount(), "pu")).withStyle(ChatFormatting.GRAY));
+		if (ingredient.getMeanEnergy() > 0) {
 			tooltip.add(__("tooltip.nuclearcraft.particlestack.mean_energy", Units.getParticleEnergy(ingredient.getMeanEnergy())).withStyle(ChatFormatting.GRAY));
 		}
-		if(ingredient.getFocus() > 0) {
+		if (ingredient.getFocus() > 0) {
 			tooltip.add(__("tooltip.nuclearcraft.particlestack.focus", Units.getSIFormat(ingredient.getFocus(), "")).withStyle(ChatFormatting.GRAY));
 		}
+		return tooltip;
 	}
 
 	private void drawParticle(GuiGraphics graphics, final int xPosition, final int yPosition,

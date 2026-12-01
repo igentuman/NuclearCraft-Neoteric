@@ -95,16 +95,45 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    maven { url "https://minecraft.curseforge.com/api/maven/" }
-    maven { url "https://maven.blamejared.com" }
-    maven { url "https://jitpack.io" }
-    maven { url "https://www.cursemaven.com" }
-    maven { url "https://squiddev.cc/maven/" }
-    maven { url "https://maven.tterrag.com/" }
-    maven { url "https://modmaven.dev/" }
-    maven { url "https://maven.firstdarkdev.xyz/snapshots/" }
-    maven { url "https://maven.architectury.dev" }
-    maven { url "https://maven.saps.dev/minecraft" }
+    maven {
+        url "https://maven.blamejared.com"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "vazkii.patchouli"
+            includeGroup "com.blamejared.crafttweaker"
+        }
+    }
+    maven {
+        url "https://www.cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven {
+        url "https://squiddev.cc/maven/"
+        content {
+            includeGroup "cc.tweaked"
+        }
+    }
+    maven {
+        url "https://maven.tterrag.com/"
+        content {
+            includeGroup "com.tterrag.registrate"
+        }
+    }
+    maven {
+        url "https://modmaven.dev/"
+        content {
+            includeGroup "mekanism"
+            includeGroup "mcjty.theoneprobe"
+        }
+    }
+    maven {
+        url "https://maven.architectury.dev"
+        content {
+            includeGroup "dev.architectury"
+        }
+    }
     maven {
         url "https://maven.latvian.dev/releases"
         content {
@@ -127,7 +156,13 @@ repositories {
             includeGroup 'com.gregtechceu.gtceu'
         }
     }
-    maven { url = "https://maven.createmod.net" }
+    maven {
+        url "https://maven.createmod.net"
+        content {
+            includeGroup "dev.engine-room.flywheel"
+            includeGroupAndSubgroups "net.createmod"
+        }
+    }
 }
 
 dependencies {

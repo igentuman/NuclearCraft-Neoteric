@@ -61,6 +61,7 @@ public class NuclearCraft {
         unpackFilesFromFolderToConfig("data/nuclearcraft/heat_sinks", "NuclearCraft/heat_sinks");
         unpackFilesFromFolderToConfig("data/nuclearcraft/accelerator_coolers", "NuclearCraft/accelerator_coolers");
 
+        //noinspection removal
         ModContainer container = ModLoadingContext.get().getActiveContainer();
         container.addConfig(new ModConfig(ModConfig.Type.CLIENT, ClientConfig.spec, container,"NuclearCraft/client.toml"));
         container.addConfig(new ModConfig(ModConfig.Type.COMMON, MaterialsConfig.spec, container,"NuclearCraft/materials.toml"));
@@ -77,6 +78,7 @@ public class NuclearCraft {
         container.addConfig(new ModConfig(ModConfig.Type.COMMON, WorldConfig.spec, container,"NuclearCraft/world.toml"));
     }
 
+    @SuppressWarnings("removal")
     @Deprecated
     public NuclearCraft() {
         this(FMLJavaModLoadingContext.get());

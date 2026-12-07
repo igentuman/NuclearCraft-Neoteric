@@ -178,4 +178,4 @@ This is a simple reactor design. It has 1 fuel cell and 1 irradiation line. It's
 
 ## Design Considerations
 
-When designing a reactor, the usage of a [reactor planner](https://github.com/ThizThizzyDizzy/nc-reactor-generator/releases) is recommended. Reactor planners assist with the design of the reactor, providing feedback on design rules, heat control, and predicted output.
+Use the in-game [Reactor Designer](reactor_designer.md) to plan your fission reactor. Check heatsink placement rules, heat balance, and estimated output before you build.

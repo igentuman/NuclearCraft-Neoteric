@@ -21,10 +21,11 @@ intend to use.
 
 ## Reactor Designer and online hub
 
-Use the **Fission Reactor Designer** to plan a layout before spending materials.
-You can arrange fuel cells, moderators, heat sinks and irradiation chambers,
-select a fuel, and compare estimated power, heat, cooling and irradiation.
-Save layouts to revisit or adjust them later.
+Place and right-click the in-game **Fission Reactor Designer** to plan the
+reactor interior. Arrange fuel cells, moderators, heat sinks and irradiation
+chambers, then select a fuel to estimate power, heat, cooling and irradiation.
+The designer highlights invalid component placements. Save your layout to a
+**Fission Reactor Plan** to revisit or adjust it later. See the [Reactor Designer guide](../src/main/resources/assets/nuclearcraft/guides/nuclearcraft/guide/multiblocks/fission/reactor_designer.md).
 
 The designer also offers an **online Designs Hub** for browsing and loading
 shared reactor designs and uploading your own. Hub access can be disabled in

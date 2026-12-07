@@ -298,6 +298,8 @@
   "emi.category.nuclearcraft.decay_hastener": "Decay Hastener",
   "emi.category.nuclearcraft.electrolyzer": "Electrolyzer",
   "emi.category.nuclearcraft.extractor": "Extractor",
+  "emi.category.nuclearcraft.fission_boiling": "Fission Reactor: Boiling",
+  "emi.category.nuclearcraft.fission_fuel": "Fission Reactor: Fuel",
   "emi.category.nuclearcraft.fission_reactor_controller": "Fission Reactor Controller",
   "emi.category.nuclearcraft.fluid_enricher": "Fluid Enricher",
   "emi.category.nuclearcraft.fluid_infuser": "Fluid Infuser",
@@ -307,6 +309,7 @@
   "emi.category.nuclearcraft.fusion_reactor": "Fusion Reactor",
   "emi.category.nuclearcraft.fusion_reactor_core": "Fusion Reactor Core",
   "emi.category.nuclearcraft.gas_scrubber": "Gas Scrubber",
+  "emi.category.nuclearcraft.heat_exchanger": "Heat Exchanger",
   "emi.category.nuclearcraft.heat_exchanger_controller": "Heat Exchanger Controller",
   "emi.category.nuclearcraft.heat_sink_placement": "Heat Sink Placement",
   "emi.category.nuclearcraft.ingot_former": "Ingot Former",
@@ -319,7 +322,9 @@
   "emi.category.nuclearcraft.melter": "Melter",
   "emi.category.nuclearcraft.msr_controller": "MSR Controller",
   "emi.category.nuclearcraft.msr_fuel": "MSR Fuel",
+  "emi.category.nuclearcraft.multiblock_examples": "Multiblock Examples",
   "emi.category.nuclearcraft.nc_ore_veins": "Ore Veins",
+  "emi.category.nuclearcraft.nuclear_blast": "Nuclear Blast",
   "emi.category.nuclearcraft.nuclear_furnace": "Nuclear Furnace",
   "emi.category.nuclearcraft.particle_info": "Particle Info",
   "emi.category.nuclearcraft.particle_source_info": "Particle Sources",
@@ -2542,6 +2547,7 @@
   "nuclearcraft.ponder.heat_exchanger.text_5": "Radiators go on the top face and passively vent surplus heat, so the hot side never jams.",
   "nuclearcraft.ponder.heat_exchanger.text_6": "Fill the interior with Heat Exchanger blocks. More blocks mean faster processing and a bigger heat buffer.",
   "nuclearcraft.ponder.heat_exchanger.text_7": "Apply a redstone signal: the hot loop banks heat, the cold loop spends it. Both run at once on standby power.",
+  "nuclearcraft.ponder.kugelblitz_chamber.header": "Kugelblitz Chamber",
   "nuclearcraft.ponder.kugelblitz_chamber.text_1": "Kugelblitz Chamber size is 11x11x11.",
   "nuclearcraft.ponder.kugelblitz_chamber.text_10": "They all need to be fully charged and then activated with redstone or in their GUI.",
   "nuclearcraft.ponder.kugelblitz_chamber.text_11": "When all 6 lasers burst simultaneously, a black hole forms inside the chamber. Containment is, optimistically, a solved problem.",
@@ -2941,5 +2947,6 @@
   "tooltip.nuclearcraft.upgrade.speed_bonus": "Speed multiplier: %sx",
   "tooltip.nuclearcraft.upgrade.stack.description": "Increases speed and processes one parallel recipe per four upgrades.",
   "tooltip.nuclearcraft.use_wrench": "Use a wrench to configure sides",
-  "tooltip.nuclearcraft.wait": "Wait: %ss"
+  "tooltip.nuclearcraft.wait": "Wait: %ss",
+  "tooltip.structure.sizes": "Structure sizes: Min %s - Max: %s"
 }

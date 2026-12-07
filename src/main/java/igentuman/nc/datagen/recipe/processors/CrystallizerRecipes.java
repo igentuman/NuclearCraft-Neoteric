@@ -27,10 +27,9 @@ public class CrystallizerRecipes {
         crystal(out, "potassium_hydroxide", fluidOf("potassium_hydroxide_solution"), MOLTEN_INGOT, ModRecipeProvider.dust("potassium_hydroxide", 1), 100, 25);
         crystal(out, "borax",            fluidOf("borax_solution"),      250, ModRecipeProvider.dust("borax", 1), 100, 25);
         crystal(out, "irradiated_borax", fluidOf("irradiated_borax_solution"), 250, ModRecipeProvider.dust("irradiated_borax", 1), 100, 25);
-        // polonium -> mekanism:pellet_polonium is written by CompatProcessorRecipeProvider (mod_loaded guard).
 
         for (String material : LeacherRecipes.SLURRY_MATERIALS) {
-            crystal(out, material + "_clean_slurry", fluidOf(material + "_clean_slurry"), 400, ModRecipeProvider.dust(material, 2));
+            crystal(out, material + "_clean_slurry", fluidOf(material + "_clean_slurry"), 200, ModRecipeProvider.dust(material, 2), 200, 200);
         }
     }
 }

@@ -273,6 +273,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("nuclearcraft.ponder.beam_diverter.text_5", "Set exactly one port to Input and at least one to Output - with the Multitool, redstone, or a computer.");
         add("nuclearcraft.ponder.beam_diverter.text_6", "The diverter reroutes the incoming beam to the active output. A 90 degree turn costs energy that scales with dipole strength; a straight pass-through only loses focus.");
         add("nuclearcraft.ponder.beam_diverter.text_7", "Mount the Beam Diverter Controller in the casing and power it to start routing.");
+        add("nuclearcraft.ponder.kugelblitz_chamber.header", "Kugelblitz Chamber");
         add("nuclearcraft.ponder.kugelblitz_chamber.text_1", "Kugelblitz Chamber size is 11x11x11.");
         add("nuclearcraft.ponder.kugelblitz_chamber.text_2", "All 6 walls must be perfectly symmetric.");
         add("nuclearcraft.ponder.kugelblitz_chamber.text_3", "The Kugelblitz Chamber Terminal is the main control block.");
@@ -439,6 +440,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.hub.no", "No");
         add("screen.nuclearcraft.hub.ok", "OK");
         add("tooltip.nc.fission_reactor_designer", "Design and simulate fission reactor layouts.");
+        add("tooltip.structure.sizes", "Structure sizes: Min %s - Max: %s");
         add("tooltip.nc.fission_reactor_plan.blank", "Empty plan - design one in the Fission Reactor Designer.");
         add("tooltip.nc.fission_reactor_plan.size", "Size: %sx%sx%s");
         add("tooltip.nc.fission_reactor_plan.fuel", "Fuel: %s");
@@ -641,6 +643,11 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("gui.nuclearcraft.ore_veins.weight", "Weight: %s");
         add("gui.nuclearcraft.recipe.time", "Process time: %s ticks");
         add("gui.nuclearcraft.turbine.power", "Power modifier: %s");
+        add("emi.category.nuclearcraft.multiblock_examples", "Multiblock Examples");
+        add("emi.category.nuclearcraft.heat_exchanger", "Heat Exchanger");
+        add("emi.category.nuclearcraft.nuclear_blast", "Nuclear Blast");
+        add("emi.category.nuclearcraft.fission_fuel", "Fission Reactor: Fuel");
+        add("emi.category.nuclearcraft.fission_boiling", "Fission Reactor: Boiling");
         add("emi.category.nuclearcraft.fusion_reactor", "Fusion Reactor");
         add("emi.category.nuclearcraft.fusion_coolant", "Fusion Reactor Coolant");
         add("emi.category.nuclearcraft.kugelblitz_chamber", "Kugelblitz Chamber");

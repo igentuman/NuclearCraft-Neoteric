@@ -21,4 +21,4 @@ item_ids:
   <ItemImage id="hev_boots" />
 </Row>
 
-The **HEV Suit** is an advanced technological ensemble. It provides protection from radiation and other environmental hazards, along with a variety of other useful features. Requires charge to operate. (Battery sold separately. So is the Demon Core demo unit; don't ask.)
+The **HEV Suit** is an advanced technological ensemble. It provides protection from radiation and other environmental hazards, along with a variety of other useful features. Recharge the armor at a **Charging Station**. It uses FE for its basic functions and Quantite Energy fluid for its advanced functions.

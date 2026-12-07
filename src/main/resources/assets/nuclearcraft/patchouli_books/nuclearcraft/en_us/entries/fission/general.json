@@ -195,7 +195,7 @@
       "anchor": "planner",
       "type": "text",
       "header": "Design Considerations",
-      "text": "When designing a reactor, the usage of a $(l:https://github.com/ThizThizzyDizzy/nc-reactor-generator/releases)reactor planner$() is recommended. Reactor planners assist with the design of the reactor, providing feedback on design rules, heat control, and predicted output."
+      "text": "Use the in-game $(l:fission/reactor_designer)Reactor Designer$() to plan your fission reactor. Check heatsink placement rules, heat balance, and estimated output before you build."
     }
   ]
 }

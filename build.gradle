@@ -208,7 +208,7 @@ dependencies {
     implementation("maven.modrinth:nuclear-radiation:${radiation_version}") { transitive = false }
 
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cct_version}"
-    integrationMods "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
+    implementation "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
     integrationMods "curse.maven:opencomputers-ii-modern-1657848:9291036"
     implementation "curse.maven:jei-238222:9384706"
     implementation "curse.maven:kubejs-238086:9396057"
@@ -219,7 +219,7 @@ dependencies {
     implementation "curse.maven:the-one-probe-245211:8797594"
     implementation "curse.maven:multi-builder-tool-827020:8502117"
     implementation "curse.maven:patchouli-306770:8404543"
-    implementation "curse.maven:ex-deorum-901420:8096345"
+    compileOnly "curse.maven:ex-deorum-901420:8096345"
     integrationMods "curse.maven:refined-storage-243076:8211383"
 
     def emi = "curse.maven:pf-emi-1654612:9587229"

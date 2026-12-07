@@ -5,6 +5,7 @@ import igentuman.nc.setup.ModEntries;
 import net.createmod.ponder.api.client.PonderPalette;
 import net.createmod.ponder.api.client.scene.SceneBuilder;
 import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.client.scene.Selection;
 import net.createmod.ponder.impl.client.instruction.RotateSceneInstruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,16 +17,19 @@ public class KugelblitzChamberPonderScenes {
     public static void create(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title(PonderScenes.KUGELBLITZ_CHAMBER.getPath(), "Creating a Kugelblitz Chamber");
 
-        // Chamber is 11x11x11 in center of 21x21x21
-        // Structure bounds: 0,0,0 to 20,20,20
-        // Chamber bounds: 5,5,5 to 15,15,15
+        // The chamber sits five blocks in from each edge of the laser schematic.
+        scene.configureBasePlate(0, 0, 21);
         scene.scaleSceneView(0.25f);
-        // Show walls
-        scene.world().showSection(util.select().fromTo(5, 5, 5, 15, 15, 15), Direction.DOWN);
+        scene.setSceneOffsetY(-9.5f);
+        scene.removeShadow();
+
+        Selection chamber = util.select().fromTo(5, 5, 5, 15, 15, 15);
+        scene.world().showSection(chamber, Direction.DOWN);
         scene.idle(10);
 
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(util.grid().at(10, 5, 10), Direction.UP))
+                .placeNearTarget()
                 .text("Kugelblitz Chamber size is 11x11x11.");
 
         scene.idle(55);
@@ -43,6 +47,7 @@ public class KugelblitzChamberPonderScenes {
         scene.overlay().showOutline(PonderPalette.WHITE, new Object(), util.select().position(terminalPos), 60);
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(terminalPos, Direction.WEST))
+                .placeNearTarget()
                 .text("The Kugelblitz Chamber Terminal is the main control block.");
 
         scene.idle(65);
@@ -52,6 +57,7 @@ public class KugelblitzChamberPonderScenes {
         scene.overlay().showOutline(PonderPalette.WHITE, new Object(), util.select().position(14, 7, 8).add(util.select().position(14, 7, 12)), 60);
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(util.grid().at(14, 7, 8), Direction.WEST))
+                .placeNearTarget()
                 .text("Chamber Ports are used for energy and item transport. Redstone input/output and computers.");
 
         scene.idle(65);
@@ -60,6 +66,7 @@ public class KugelblitzChamberPonderScenes {
         // Photon Concentrators: [10, 5, 10], [5, 10, 10], [10, 10, 5], [10, 10, 15], [15, 10, 10], [10, 15, 10]
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(util.grid().at(15, 10, 10), Direction.WEST))
+                .placeNearTarget()
                 .text("Photon Concentrators must be placed at the center of all 6 walls.");
 
         scene.idle(65);
@@ -70,6 +77,7 @@ public class KugelblitzChamberPonderScenes {
         scene.overlay().showOutline(PonderPalette.GREEN, new Object(), util.select().position(qfrPos), 60);
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(qfrPos, Direction.UP))
+                .placeNearTarget()
                 .text("Quantum Flux Regulators affect the Forge Energy output rate.");
 
         scene.idle(65);
@@ -80,6 +88,7 @@ public class KugelblitzChamberPonderScenes {
         scene.overlay().showOutline(PonderPalette.BLUE, new Object(), util.select().position(ehsPos), 60);
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(ehsPos, Direction.UP))
+                .placeNearTarget()
                 .text("Event Horizon Stabilizers help maintain black hole stability.");
 
         scene.idle(65);
@@ -90,15 +99,18 @@ public class KugelblitzChamberPonderScenes {
         scene.overlay().showOutline(PonderPalette.RED, new Object(), util.select().position(qtPos), 60);
         scene.overlay().showText(60)
                 .pointAt(util.vector().blockSurface(qtPos, Direction.UP))
+                .placeNearTarget()
                 .text("Quantum Transformers improve the efficiency of transformation processes.");
 
         scene.idle(65);
         scene.addKeyframe();
-        scene.world().showSection(util.select().fromTo(0, 0, 0, 20, 20, 20), null);
+        Selection lasers = util.select().fromTo(0, 0, 0, 20, 20, 20).substract(chamber);
+        scene.world().showSection(lasers, null);
 
         // [10, 0, 10], [0, 10, 10], [10, 10, 0], [10, 10, 20], [20, 10, 10], [10, 20, 10]
         scene.overlay().showText(40)
                 .pointAt(util.vector().blockSurface(util.grid().at(20, 10, 10), Direction.WEST))
+                .placeNearTarget()
                 .text("Finally, all 6 Excited Photon Lasers (EXPL) must be burst at the same time.");
 
         scene.idle(55);

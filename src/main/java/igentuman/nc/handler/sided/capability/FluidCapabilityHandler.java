@@ -322,7 +322,7 @@ public class FluidCapabilityHandler extends AbstractCapabilityHandler implements
                     player.containerMenu.setCarried(new ItemStack(BUCKET));
                     return;
                 }
-                player.containerMenu.setCarried(stack);
+                player.containerMenu.setCarried(handler.getContainer());
                 return;
             }
             if(fluidInItem.isEmpty() || (fluidInItem.isFluidEqual(tanks.get(slotId).getFluid()))) {

@@ -256,6 +256,7 @@ dependencies {
     //runtimeOnly fg.deobf("curse.maven:nbtedit-reborn-678133:4420565")
     //runtimeOnly fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-${mc_version}:${ct_version}")
 
+    implementation fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:8411196")
 
     runtimeOnly fg.deobf("curse.maven:large-ore-deposits-318833:6251845") {
         transitive = false

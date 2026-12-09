@@ -435,8 +435,11 @@ public class AbstractAcceleratorMultiblock extends AbstractMultiblock {
         if(controllerBE() != null) {
             controllerBE().multiblockTicksCounter++;
         }
+        if (stage == 0) {
+            refreshAfterChunkReload();
+        }
         processBlockChanges();
-        if(!canTick || !hasToRefresh) return;
+        if (!shouldValidate(level)) return;
 
         canTick = false;
         validationResult = ValidationResult.INCOMPLETE;
@@ -448,7 +451,7 @@ public class AbstractAcceleratorMultiblock extends AbstractMultiblock {
         hasToRefresh = false;
         isValidating = true;
         try {
-            validate();
+            validateWithRetry(level);
         } catch (RuntimeException | Error exception) {
             stage = 0;
             throw exception;

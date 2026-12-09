@@ -28,12 +28,7 @@ public class MultiblockHandler {
     }
 
     public static MultiblockHandler get(ResourceKey<Level> dimension) {
-        if (instances.containsKey(dimension)) {
-            return instances.get(dimension);
-        }
-        MultiblockHandler handler = new MultiblockHandler();
-        instances.put(dimension, handler);
-        return handler;
+        return instances.computeIfAbsent(dimension, key -> new MultiblockHandler());
     }
 
     public static void tickMultiblockAsync(ServerLevel level, AbstractMultiblock multiblock) {
@@ -93,11 +88,9 @@ public class MultiblockHandler {
         if (multiblock.controller() == null) {
             throw new IllegalArgumentException("Multiblock controller is null");
         }
-        if (!multiblocks.containsKey(multiblock.getId())) {
-            multiblocks.put(multiblock.getId(), multiblock);
+        if (multiblocks.putIfAbsent(multiblock.getId(), multiblock) == null) {
             debugLog("Added new multiblock: " + multiblock.getId() + " (" + multiblock.getClass().getSimpleName() + ")");
         } else {
-            multiblocks.putIfAbsent(multiblock.getId(), multiblock);
             debugLog("Multiblock already exists: " + multiblock.getId());
         }
         addToChunkCache(multiblock);
@@ -145,13 +138,18 @@ public class MultiblockHandler {
     }
 
     public void trackAllChanges() {
-        ConcurrentHashMap.KeySetView<String, AbstractMultiblock> tmp = multiblocks.keySet();
-        for (String id : tmp) {
-            if(shouldRemove(id)) {
-                removeMultiblock(multiblocks.get(id));
+        for (AbstractMultiblock multiblock : multiblocks.values()) {
+            if (hasRemovedController(multiblock)) {
+                removeMultiblock(multiblock);
             }
         }
-        for (long packedPos : changedBlocks) {
+        Set<Long> changes;
+        synchronized (changedBlocks) {
+            if (changedBlocks.isEmpty()) return;
+            changes = new HashSet<>(changedBlocks);
+            changedBlocks.clear();
+        }
+        for (long packedPos : changes) {
             BlockPos pos = BlockPos.of(packedPos);
             Collection<AbstractMultiblock> multiblockCollection = multiblocks.values();
             for (AbstractMultiblock multiblock : multiblockCollection) {
@@ -161,15 +159,16 @@ public class MultiblockHandler {
                 multiblock.onBlockChange(pos);
             }
         }
-        changedBlocks.clear();
     }
 
-    private boolean shouldRemove(String id) {
-        return !multiblocks.containsKey(id)
-                || multiblocks.get(id) == null
-                || multiblocks.get(id).controllerBE() == null
-                || multiblocks.get(id).controllerBE().isRemoved()
-                ;
+    private boolean hasRemovedController(AbstractMultiblock multiblock) {
+        return multiblock.controllerBE() == null || multiblock.controllerBE().isRemoved();
+    }
+
+    public void onChunkLoaded(long chunkPos) {
+        for (AbstractMultiblock multiblock : multiblocks.values()) {
+            multiblock.onChunkLoaded(chunkPos);
+        }
     }
 
     public void trackBlockChange(BlockPos pos, boolean force) {
@@ -186,31 +185,30 @@ public class MultiblockHandler {
         if (ignoreUpdate.contains(pos.asLong())) {
             return;
         }
-        if (!changedBlocks.contains(pos.asLong())) {
-            changedBlocks.add(pos.asLong());
+        if (changedBlocks.add(pos.asLong())) {
             debugLog("Tracking block change at " + pos.toShortString() + " (total tracked: " + changedBlocks.size() + ")");
         }
     }
 
     public void tick(Level level, AbstractMultiblock multiblock) {
-        if(!multiblocks.containsKey(multiblock.getId())) {
-            addMultiblock(multiblock, false);
+        if (multiblock.isMarkedForRemoval() || hasRemovedController(multiblock)) return;
+        String id = multiblock.getId();
+        AbstractMultiblock registered = multiblocks.get(id);
+        if (registered == null) {
+            addMultiblock(multiblock);
+            registered = multiblocks.get(id);
         }
-        if(multiblocks.get(multiblock.getId()) != multiblock) {
-            if(multiblocks.get(multiblock.getId()) != null) {
-                removeMultiblock(multiblocks.get(multiblock.getId()));
-            } else {
-                multiblocks.remove(multiblock.getId());
-            }
-            multiblocks.put(multiblock.getId(), multiblock);
+        if (registered != multiblock) {
+            if (registered == null || (!registered.isMarkedForRemoval() && !hasRemovedController(registered))
+                    || !multiblocks.replace(id, registered, multiblock)) return;
         }
         multiblock.tick(level);
     }
 
     public void removeMultiblock(AbstractMultiblock multiblock) {
         String id = multiblock.getId();
+        if (!multiblocks.remove(id, multiblock)) return;
         debugLog("Removing multiblock: " + id + " (" + multiblock.getClass().getSimpleName() + ")");
-        multiblocks.remove(id);
         removeFromChunkCache(id);
     }
 

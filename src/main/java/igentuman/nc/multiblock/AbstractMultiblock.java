@@ -9,7 +9,10 @@ import igentuman.nc.util.BlockPosInstance;
 import igentuman.nc.util.math.MathUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -21,11 +24,16 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import static igentuman.nc.NuclearCraft.debugLog;
@@ -34,8 +42,11 @@ import static net.minecraft.world.level.block.Blocks.AIR;
 public abstract class AbstractMultiblock implements Multiblock {
 
     private static final int MAX_PORT_VALIDATION_RETRIES = 3;
+    private static final int VALIDATION_RETRY_DELAY = 100;
+    private static final TicketType<ChunkPos> VALIDATION_TICKET =
+            TicketType.create("nuclearcraft_validation", Comparator.comparingLong(ChunkPos::toLong), 200);
     protected int failedValidations = 0;
-    protected boolean toDeleteFlag = false;
+    protected volatile boolean toDeleteFlag = false;
     public volatile boolean hasToRefresh = true;
     public BlockPos errorBlockPos = BlockPos.ZERO;
     public int connectedPorts = 0;
@@ -57,10 +68,12 @@ public abstract class AbstractMultiblock implements Multiblock {
     protected final HashSet<Block> validOuterBlocks;
     protected final HashSet<Block> validInnerBlocks;
     protected final HashSet<BlockPos> controllers = new HashSet<>();
-    protected final HashSet<BlockPos> updatedBlocks = new HashSet<>();
+    protected final Set<BlockPos> updatedBlocks = Collections.synchronizedSet(new HashSet<>());
     protected final HashMap<Long, BlockEntity> beCache = new HashMap<>();
     protected final HashMap<Long, BlockState> bsCache = new HashMap<>(10000);
     protected final HashMap<Long, ChunkAccess> chunkCache = new HashMap<>();
+    private final Set<Long> usedChunks = ConcurrentHashMap.newKeySet();
+    private final AtomicBoolean chunkReloaded = new AtomicBoolean();
     protected final HashSet<Long> allBlocks = new HashSet<>(10000);
     protected BlockPosInstance controllerPos;
     protected BlockPosInstance initialPos;
@@ -77,6 +90,7 @@ public abstract class AbstractMultiblock implements Multiblock {
     private volatile Set<MultiblockPortBE> ports = Set.of();
     private final Set<BlockPos> missingPorts = new LinkedHashSet<>();
     private int portValidationRetries;
+    private long validationRetryAt = Long.MIN_VALUE;
     protected AbstractMultiblock(HashSet<Block> validOuterBlocks, HashSet<Block> validInnerBlocks, MultiblockController controller) {
         this.validOuterBlocks = validOuterBlocks;
         this.validInnerBlocks = validInnerBlocks;
@@ -119,6 +133,7 @@ public abstract class AbstractMultiblock implements Multiblock {
         bsCache.clear();
         beCache.clear();
         chunkCache.clear();
+        usedChunks.clear();
         allBlocks.clear();
     }
 
@@ -297,7 +312,18 @@ public abstract class AbstractMultiblock implements Multiblock {
         if (chunk == null) {
             ServerLevel serverLevel = (ServerLevel) getLevel();
             if (serverLevel != null) {
-                chunk = serverLevel.getChunkSource().getChunk(chunkX, chunkZ, true);
+                MinecraftServer server = serverLevel.getServer();
+                ServerChunkCache chunkSource = serverLevel.getChunkSource();
+                ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+                Supplier<ChunkAccess> loadChunk = () -> {
+                    chunkSource.addRegionTicket(VALIDATION_TICKET, pos, 0, pos);
+                    ChunkAccess loaded = chunkSource.getChunk(chunkX, chunkZ, true);
+                    if (loaded != null) {
+                        usedChunks.add(chunkPos);
+                    }
+                    return loaded;
+                };
+                chunk = server.isSameThread() ? loadChunk.get() : server.submit(loadChunk).join();
                 if (chunk != null) {
                     chunkCache.put(chunkPos, chunk);
                 }
@@ -961,8 +987,9 @@ public abstract class AbstractMultiblock implements Multiblock {
         if(controllerBE() != null) {
             controllerBE().multiblockTicksCounter++;
         }
+        refreshAfterChunkReload();
         processBlockChanges();
-        if(!canTick || !hasToRefresh) return;
+        if (!shouldValidate(level)) return;
         this.level = level;
         canTick = false;
         
@@ -974,15 +1001,52 @@ public abstract class AbstractMultiblock implements Multiblock {
         isFormed = false;
         hasToRefresh = false;
         try {
-            validate();
+            validateWithRetry(level);
         } finally {
             canTick = true;
         }
     }
 
+    void onChunkLoaded(long chunkPos) {
+        if (usedChunks.contains(chunkPos)) {
+            chunkReloaded.set(true);
+        }
+    }
+
+    protected void refreshAfterChunkReload() {
+        if (chunkReloaded.getAndSet(false)) {
+            beCache.clear();
+            chunkCache.clear();
+            hasToRefresh = true;
+        }
+    }
+
+    protected boolean shouldValidate(Level level) {
+        return canTick && hasToRefresh && level.getGameTime() >= validationRetryAt;
+    }
+
+    protected void validateWithRetry(Level level) {
+        int previousFailures = failedValidations;
+        try {
+            validate();
+            validationRetryAt = Long.MIN_VALUE;
+        } catch (RuntimeException exception) {
+            failedValidations = previousFailures;
+            if (validationRetryAt == Long.MIN_VALUE) {
+                validationRetryAt = level.getGameTime() + VALIDATION_RETRY_DELAY;
+                hasToRefresh = true;
+            }
+            throw exception;
+        }
+    }
+
     protected void processBlockChanges() {
-        HashSet<BlockPos> changedBlocks = new HashSet<>(updatedBlocks);
-        updatedBlocks.clear();
+        Set<BlockPos> changedBlocks;
+        synchronized (updatedBlocks) {
+            if (updatedBlocks.isEmpty()) return;
+            changedBlocks = new HashSet<>(updatedBlocks);
+            updatedBlocks.clear();
+        }
         for (BlockPos pos : changedBlocks) {
             if (!hasToRefresh && missingPorts.contains(pos)) {
                 clearChunkCacheForBlock(pos);
@@ -1063,8 +1127,11 @@ public abstract class AbstractMultiblock implements Multiblock {
         if(isValidating) return;
         fullValidation = true;
         portValidationRetries = 0;
+        validationRetryAt = Long.MIN_VALUE;
         ports = Set.of();
         beCache.clear();
+        chunkCache.clear();
+        usedChunks.clear();
         bsCache.clear();
         allBlocks.clear();
         controllers.clear();

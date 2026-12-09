@@ -97,6 +97,7 @@ public class WorldEvents {
     public void chunkLoadEvent(ChunkEvent.Load event) {
         if (event.getLevel() == null || event.getLevel().isClientSide()) return;
         if (event.getLevel() instanceof ServerLevel level) {
+            MultiblockHandler.get(level.dimension()).onChunkLoaded(event.getChunk().getPos().toLong());
             PipeNetworkManager.get(level.dimension()).onChunkLoaded(level, event.getChunk().getPos());
         }
     }

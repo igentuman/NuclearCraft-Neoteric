@@ -195,6 +195,10 @@ public class FissionControllerContainer extends AbstractContainerMenu {
         return roundFormat(blockEntity.heatPerTick);
     }
 
+    public String getIrradiationHeating() {
+        return roundFormat(blockEntity.heatPerTick);
+    }
+
     public int getHeatSinksCount() {
         return blockEntity.heatSinksCount;
     }

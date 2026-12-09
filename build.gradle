@@ -216,13 +216,15 @@ dependencies {
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:7096071") {
         transitive = false
     }
-    implementation fg.deobf("curse.maven:multi-builder-tool-827020:8291472")
+    implementation fg.deobf("curse.maven:multi-builder-tool-827020:10145498")
     runtimeOnly fg.deobf("curse.maven:ctm-267602:5983309")
     compileOnly fg.deobf("curse.maven:immersive-engineering-231951:5224387")
     compileOnly fg.deobf("curse.maven:thermal-foundation-222880:5443583")
     compileOnly fg.deobf("curse.maven:thermal-expansion-69163:5372749")
     compileOnly fg.deobf("curse.maven:cofh-core-69162:5374122")
     compileOnly fg.deobf("curse.maven:refined-storage-243076:4844585")
+
+    implementation fg.deobf("curse.maven:collections-of-optimizations-1630261:10145188")
 
     implementation fg.deobf("curse.maven:flib-661261:6369719")
     compileOnly fg.deobf("curse.maven:cyclic-239286:6373460")
@@ -378,3 +380,5 @@ tasks.matching { it.name == 'reobfJarJar' }.configureEach {
 }
 
 tasks.assemble.dependsOn reobfShadowJar
+
+apply from: 'gradle/smoke-tests.gradle'

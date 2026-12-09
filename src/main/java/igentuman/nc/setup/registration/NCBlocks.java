@@ -5,6 +5,7 @@ import igentuman.nc.block.bomb.entity.Pu239BombBE;
 import igentuman.nc.block.entity.ChargingStationBE;
 import igentuman.nc.block.entity.MultiblockBuilderBE;
 import igentuman.nc.block.entity.RedstoneDimmerBE;
+import igentuman.nc.block.entity.TpsLoadTestBE;
 import igentuman.nc.block.pipe.PipeBlock;
 import igentuman.nc.block.pipe.PipeConnectorBlock;
 import igentuman.nc.block.pipe.entity.PipeConnectorBE;
@@ -89,6 +90,11 @@ public class NCBlocks {
     public static final RegistryObject<Item> MULTIBLOCK_BUILDER_ITEM_BLOCK = fromBlock(MULTIBLOCK_BUILDER_BLOCK);
     public static final RegistryObject<BlockEntityType<MultiblockBuilderBE>> MULTIBLOCK_BUILDER_BE = BLOCK_ENTITIES.register("multiblock_builder",
             () -> BlockEntityType.Builder.of(MultiblockBuilderBE::new, MULTIBLOCK_BUILDER_BLOCK.get()).build(null));
+
+    public static final RegistryObject<Block> TPS_LOAD_TEST_BLOCK = BLOCKS.register("tps_load_test", TpsLoadTestBlock::new);
+    public static final RegistryObject<BlockEntityType<TpsLoadTestBE>> TPS_LOAD_TEST_BE = BLOCK_ENTITIES.register("tps_load_test",
+            () -> BlockEntityType.Builder.of(TpsLoadTestBE::new, TPS_LOAD_TEST_BLOCK.get()).build(null));
+
     public static final RegistryObject<Block> PU_239_BOMB = BLOCKS.register("pu_239_bomb", Pu239BombBlock::new);
     public static final RegistryObject<Item> PU_239_BOMB_ITEM = fromBlock(PU_239_BOMB);
     public static final RegistryObject<BlockEntityType<Pu239BombBE>> PU_239_BOMB_BE = BLOCK_ENTITIES.register("pu_239_bomb",

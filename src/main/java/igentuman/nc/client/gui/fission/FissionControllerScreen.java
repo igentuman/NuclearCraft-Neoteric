@@ -237,6 +237,7 @@ public class FissionControllerScreen extends AbstractContainerScreen<FissionCont
             heatBar.clearTooltips();
             heatBar.addTooltip(__("reactor.cooling", container().getCooling()).withStyle(ChatFormatting.AQUA));
             heatBar.addTooltip(__("reactor.heating", container().getHeating()).withStyle(ChatFormatting.RED));
+            heatBar.addTooltip(__("reactor.irradiation_heating", container().getIrradiationHeating()).withStyle(ChatFormatting.RED));
             heatBar.addTooltip(__("reactor.net_heat", container().getNetHeat()).withStyle(ChatFormatting.GOLD));
             if(container().isBoilingMode()) {
                 heatBar.addTooltip(__("reactor.boiling_penalty", container().getBoilingPenalty()).withStyle(ChatFormatting.YELLOW));

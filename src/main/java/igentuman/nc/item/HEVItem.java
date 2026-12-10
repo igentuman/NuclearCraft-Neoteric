@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.List;
@@ -35,6 +36,7 @@ public class HEVItem extends ArmorItem {
     public static final int MAX_QE_CHARGE = 10_000;
     private static final int MAX_BAR_WIDTH = 13;
     private static final ResourceLocation ARMOR_BONUS_ID = rl("hev_full_set_bonus");
+    private static final ResourceLocation FLIGHT_BONUS_ID = rl("hev_flight");
 
     public HEVItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
         super(material, type, properties);
@@ -92,6 +94,38 @@ public class HEVItem extends ArmorItem {
         return true;
     }
 
+    public static void syncArmorAttributes(Player player) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        boolean shouldFly = chest.getItem() instanceof HEVItem && isQeCharged(chest);
+
+        AttributeInstance flightAttr = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
+        if (flightAttr != null) {
+            boolean hasFlight = flightAttr.hasModifier(FLIGHT_BONUS_ID);
+            if (shouldFly && !hasFlight) {
+                flightAttr.addTransientModifier(new AttributeModifier(FLIGHT_BONUS_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+            } else if (!shouldFly && hasFlight) {
+                flightAttr.removeModifier(FLIGHT_BONUS_ID);
+                if (!player.mayFly() && player.getAbilities().flying) {
+                    player.getAbilities().flying = false;
+                    if (player instanceof ServerPlayer sp) {
+                        sp.onUpdateAbilities();
+                    }
+                }
+            }
+        }
+
+        AttributeInstance armorAttr = player.getAttribute(Attributes.ARMOR);
+        if (armorAttr != null) {
+            boolean allQeCharged = allPiecesQeCharged(player);
+            boolean hasBonus = armorAttr.hasModifier(ARMOR_BONUS_ID);
+            if (allQeCharged && !hasBonus) {
+                armorAttr.addTransientModifier(new AttributeModifier(ARMOR_BONUS_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+            } else if (!allQeCharged && hasBonus) {
+                armorAttr.removeModifier(ARMOR_BONUS_ID);
+            }
+        }
+    }
+
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         if (!(entity instanceof Player player)) return;
@@ -128,30 +162,10 @@ public class HEVItem extends ArmorItem {
         }
 
         if (isChest) {
-            boolean shouldFly = qeCharged;
-            if (player.getAbilities().mayfly != shouldFly) {
-                player.getAbilities().mayfly = shouldFly;
-                if (!shouldFly && player.getAbilities().flying) {
-                    player.getAbilities().flying = false;
-                }
-                if (player instanceof ServerPlayer sp) {
-                    sp.onUpdateAbilities();
-                }
-            }
             if (qeCharged && player.getAbilities().flying && gameTime % 20 == 0) {
                 setQeCharge(stack, getQeCharge(stack) - 1);
             }
-
-            AttributeInstance armorAttr = player.getAttribute(Attributes.ARMOR);
-            if (armorAttr != null) {
-                boolean allQeCharged = allPiecesQeCharged(player);
-                boolean hasBonus = armorAttr.hasModifier(ARMOR_BONUS_ID);
-                if (allQeCharged && !hasBonus) {
-                    armorAttr.addTransientModifier(new AttributeModifier(ARMOR_BONUS_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
-                } else if (!allQeCharged && hasBonus) {
-                    armorAttr.removeModifier(ARMOR_BONUS_ID);
-                }
-            }
+            syncArmorAttributes(player);
         }
     }
 

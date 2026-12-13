@@ -1,5 +1,6 @@
 package igentuman.nc.block_entity;
 
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.api.particle.IParticleHandler;
 import igentuman.nc.container.MultiblockPortContainer;
 import igentuman.nc.multiblock.MultiblockHandler;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+import static igentuman.nc.util.TextUtils.__;
 import static net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
 
 /** Base block entity for non-controller multiblock parts (ports); proxies capabilities to its controller. */
@@ -83,7 +85,12 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
         controllerPos = pos;
         controllerChanged = true;
         markDirty();
-        if (level instanceof ServerLevel serverLevel) serverLevel.invalidateCapabilities(worldPosition);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.invalidateCapabilities(worldPosition);
+            if (ElectricalAccess.server().eu()) {
+                serverLevel.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+            }
+        }
     }
 
     public void configureFromController(MultiblockControllerBE controller) {
@@ -194,7 +201,7 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft." + name);
+        return __("block.nuclearcraft." + name);
     }
 
     @Override

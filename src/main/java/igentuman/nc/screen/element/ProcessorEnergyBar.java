@@ -1,5 +1,7 @@
 package igentuman.nc.screen.element;
 
+import igentuman.nc.handler.energy.ElectricalPolicy;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.api.ILongEnergyStorage;
 import igentuman.nc.block_entity.UniversalProcessorBE;
 import igentuman.nc.util.TextUtils;
@@ -50,8 +52,8 @@ public class ProcessorEnergyBar extends AbstractWidget {
         graphics.fill(x, y, x + w, y + h, COLOR_BORDER);
         graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, COLOR_BG);
 
-        int stored = energy.getEnergyStored();
-        int max = energy.getMaxEnergyStored();
+        long stored = energy.getEnergyStoredL();
+        long max = energy.getMaxEnergyStoredL();
         if (max > 0 && stored > 0) {
             int fillHeight = (int) ((double) stored / max * (h - 2));
             int fillTop = y + h - 1 - fillHeight;
@@ -69,16 +71,20 @@ public class ProcessorEnergyBar extends AbstractWidget {
         }
 
         if (isHovered) {
-            int safeStored = energy.getEnergyStored();
-            int safeMax = energy.getMaxEnergyStored();
-            graphics.renderComponentTooltip(
-                    Minecraft.getInstance().font,
-                    List.of(
-                            Component.literal(TextUtils.formatEnergy(safeStored) + " / " + TextUtils.formatEnergy(safeMax)),
-                            __("tooltip.nuclearcraft.energy_per_tick", TextUtils.formatEnergy(processorBE.getEnergyPerTick())),
-                            __("tooltip.nuclearcraft.speed_multiplier", processorBE.speedMultiplier)),
-                    mouseX, mouseY
-            );
+            var policy = ElectricalAccess.display();
+            var tooltip = new java.util.ArrayList<Component>();
+            tooltip.add(Component.literal(TextUtils.formatEnergy(stored) + " / " + TextUtils.formatEnergy(max)));
+            tooltip.add(__("tooltip.nuclearcraft.energy_per_tick", TextUtils.formatEnergyRate(processorBE.getEnergyPerTick())));
+            tooltip.add(__("tooltip.nuclearcraft.speed_multiplier", processorBE.speedMultiplier));
+            if (policy.eu()) {
+                var tier = ElectricalAccess.tier(policy, processorBE);
+                tooltip.addAll(TextUtils.electricalDetails(processorBE, processorBE.energyStorage));
+                if (tier != ElectricalPolicy.Tier.SUPERCONDUCTOR) {
+                    int upgrades = processorBE.energyUpgradeCount();
+                    tooltip.add(__("tooltip.nuclearcraft.eu_upgrade_progress", upgrades, (upgrades / 16 + 1) * 16));
+                }
+            }
+            graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
         }
     }
 

@@ -1,5 +1,6 @@
 package igentuman.nc.item;
 
+import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import igentuman.nc.config.Common;
 import igentuman.nc.setup.Registers;
 import net.minecraft.ChatFormatting;
@@ -21,7 +22,6 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
@@ -54,8 +54,10 @@ public class HEVItem extends ArmorItem {
         return getQeCharge(stack) > 0;
     }
 
-    public IEnergyStorage getEnergy(ItemStack stack) {
-        return stack.getCapability(Capabilities.EnergyStorage.ITEM);
+    public static IEnergyStorage getEnergy(ItemStack stack) {
+        int capacity = Common.HEV_ENERGY_STORAGE.get();
+        return new ComponentEnergyStorage(
+                stack, Registers.HEV_ENERGY.get(), capacity, 5000, capacity / 4);
     }
 
     private boolean isFeCharged(ItemStack stack) {

@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.container.EXPLContainer;
 import igentuman.nc.network.PacketExplBurst;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,6 +50,11 @@ public class EXPLScreen extends AbstractContainerScreen<EXPLContainer> {
         burstButton.active = menu.isReady();
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (isHovering(12, titleLabelY + 13, imageWidth - 24, 24, mouseX, mouseY)) {
+            var block = menu.getBlockEntity();
+            var lines = TextUtils.electricalDetails(block, block.energyStorage);
+            if (!lines.isEmpty()) graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        }
     }
 
     @Override

@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.container.MultiblockControllerContainer;
 import igentuman.nc.block_entity.accelerator.AbstractAcceleratorControllerBE;
 import igentuman.nc.handler.sided.FluidCapabilityHandler;
@@ -65,7 +66,8 @@ public abstract class AbstractAcceleratorControllerScreen extends MultiblockCont
         clearWidgets();
 
         addRenderableWidget(new EnergyBar(leftPos + 7, topPos + 20, 8, 82,
-                () -> menu.getBlockEntity().energyStorage));
+                () -> menu.getBlockEntity().energyStorage)
+                .details(() -> TextUtils.electricalDetails(menu.getBlockEntity(), menu.getBlockEntity().energyStorage)));
         addRenderableWidget(new AcceleratorThermalBar(leftPos + 17, topPos + 20, 8, 82,
                 () -> synced("temperatureK"), () -> synced("maximumTemperatureK"),
                 () -> synced("overheated") != 0, () -> synced("overheatCooldownTicks")));
@@ -147,7 +149,7 @@ public abstract class AbstractAcceleratorControllerScreen extends MultiblockCont
         int localMouseY = mouseY - topPos;
         if (localMouseX >= 40 && localMouseX < 56 && localMouseY >= 21 && localMouseY < 37) {
             guiGraphics.renderComponentTooltip(font, List.of(
-                    Component.translatable(definition.translationKey()),
+                    __(definition.translationKey()),
                     __("tooltip.nuclearcraft.particlestack.amount", controller.particleAmount)
                             .withStyle(ChatFormatting.GRAY),
                     __("tooltip.nuclearcraft.particlestack.energy", formatParticleEnergy(controller.particleEnergyKeV))

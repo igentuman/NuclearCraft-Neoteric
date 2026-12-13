@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
 import static net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
 
 /** Base controller block entity for a multiblock; bridges block lifecycle to {@link MultiblockHandler} and persists its cache. */
@@ -222,7 +223,7 @@ public class MultiblockControllerBE extends GlobalBlockEntity implements MenuPro
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft." + name);
+        return __("block.nuclearcraft." + name);
     }
 
     @Nullable

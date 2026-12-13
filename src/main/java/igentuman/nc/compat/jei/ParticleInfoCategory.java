@@ -45,7 +45,7 @@ public class ParticleInfoCategory implements IRecipeCategory<ParticleInfoRecipe>
 
     @Override
     public Component getTitle() {
-        return Component.translatable("jei.category." + NuclearCraft.MODID + ".particle_info");
+        return __("jei.category." + NuclearCraft.MODID + ".particle_info");
     }
 
     @Override

@@ -34,6 +34,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class CreativeParticleSourceBE extends UniversalProcessorBE {
 
     private static final long BATCH_SIZE = 10_000;
@@ -179,7 +181,7 @@ public class CreativeParticleSourceBE extends UniversalProcessorBE {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft.creative_particle_source");
+        return __("block.nuclearcraft.creative_particle_source");
     }
 
     @Nullable

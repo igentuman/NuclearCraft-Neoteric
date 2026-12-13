@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category rendering an interactive 3D preview of a multiblock's example structure. */
 public class MultiblockExampleCategory implements IRecipeCategory<MultiblockStructureRecipe> {
 
@@ -29,7 +31,7 @@ public class MultiblockExampleCategory implements IRecipeCategory<MultiblockStru
 
     public MultiblockExampleCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(WIDTH, HEIGHT);
-        this.title = Component.translatable("category." + NuclearCraft.MODID + ".multiblock_examples");
+        this.title = __("category." + NuclearCraft.MODID + ".multiblock_examples");
         this.icon = guiHelper.createDrawableItemStack(defaultIcon());
     }
 
@@ -59,7 +61,7 @@ public class MultiblockExampleCategory implements IRecipeCategory<MultiblockStru
     @Override
     public void draw(MultiblockStructureRecipe recipe, IRecipeSlotsView recipeSlotsView,
                      GuiGraphics graphics, double mouseX, double mouseY) {
-        Component name = Component.translatable("multiblock." + NuclearCraft.MODID + "." + recipe.getName());
+        Component name = __("multiblock." + NuclearCraft.MODID + "." + recipe.getName());
         graphics.drawString(net.minecraft.client.Minecraft.getInstance().font, name, 2, 2, 0xFFFFFF, false);
 
         if (recipe.getStructure() != null) {

@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -125,7 +126,7 @@ public class Storage {
                         (stack, ctx) -> new UuidBackedItemHandler(size, () -> ContainerBlockItem.readUuid(stack)),
                         entry.item().get());
             } else if (block instanceof BatteryBlock) {
-                event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type,
+                ElectricalAccess.registerBlock(event, type,
                         (be, side) -> be instanceof BatteryBE battery ? battery.getEnergyHandler(side) : null);
             }
         }

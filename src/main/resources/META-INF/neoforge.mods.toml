@@ -39,3 +39,15 @@ config="${mod_id}.mixins.json"
     versionRange="[9.0,)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="modern_industrialization"
+    type="optional"
+    ordering="BEFORE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="grandpower"
+    type="optional"
+    ordering="BEFORE"
+    side="BOTH"

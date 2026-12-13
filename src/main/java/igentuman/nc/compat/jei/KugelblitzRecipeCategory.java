@@ -20,6 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category for Kugelblitz transmutation recipes. */
 public class KugelblitzRecipeCategory implements IRecipeCategory<KugelblitzRecipe> {
 
@@ -47,7 +49,7 @@ public class KugelblitzRecipeCategory implements IRecipeCategory<KugelblitzRecip
 
     @Override
     public Component getTitle() {
-        return Component.translatable("screen.nuclearcraft.kugelblitz");
+        return __("screen.nuclearcraft.kugelblitz");
     }
 
     @Override

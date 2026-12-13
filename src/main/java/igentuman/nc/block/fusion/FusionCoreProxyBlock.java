@@ -22,6 +22,8 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.function.Supplier;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** A single cell of the fusion core's 3x3x3 cage. Renders invisible - the controller's BER draws
  *  the whole animated core - while keeping the port BE wiring (caps proxy, redstone, comparator). */
 public class FusionCoreProxyBlock extends MultiblockPartBlock {
@@ -55,8 +57,8 @@ public class FusionCoreProxyBlock extends MultiblockPartBlock {
                 int mode = port.cycleRedstoneMode();
                 String[] keys = port.redstoneModes();
                 String key = mode >= 0 && mode < keys.length ? keys[mode] : "none";
-                serverPlayer.displayClientMessage(Component.translatable("message.nuclearcraft.redstone_mode",
-                        Component.translatable("message.nuclearcraft.redstone_mode." + key)), true);
+                serverPlayer.displayClientMessage(__("message.nuclearcraft.redstone_mode",
+                        __("message.nuclearcraft.redstone_mode." + key)), true);
             } else if (be instanceof MultiblockPortBE port && port.controller() instanceof FusionReactorControllerBE core) {
                 BlockPos corePos = core.getBlockPos();
                 BlockHitResult coreHit = new BlockHitResult(corePos.getCenter(), hitResult.getDirection(), corePos, true);

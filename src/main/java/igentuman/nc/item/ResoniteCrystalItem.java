@@ -1,5 +1,6 @@
 package igentuman.nc.item;
 
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -20,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import static igentuman.nc.util.TextUtils.__;
-import static igentuman.nc.util.TextUtils.formatEnergy;
+import static igentuman.nc.util.TextUtils.formatEnergyRate;
 
 public class ResoniteCrystalItem extends Item {
 
@@ -73,6 +74,19 @@ public class ResoniteCrystalItem extends Item {
         return BuiltInRegistries.MOB_EFFECT.getHolder(key).orElse(null);
     }
 
+    public static IEnergyStorage energyStorage(ItemStack stack) {
+        return new IEnergyStorage() {
+            @Override public int receiveEnergy(int amount, boolean simulate) { return 0; }
+            @Override public int extractEnergy(int amount, boolean simulate) {
+                return Math.min(Math.max(0, amount), feOutput(stack));
+            }
+            @Override public int getEnergyStored() { return canExtract() ? Integer.MAX_VALUE : 0; }
+            @Override public int getMaxEnergyStored() { return Integer.MAX_VALUE; }
+            @Override public boolean canExtract() { return feOutput(stack) > 0; }
+            @Override public boolean canReceive() { return false; }
+        };
+    }
+
     public static int feOutput(ItemStack stack) {
         return isAnalyzed(stack) ? getShardRarity(stack).fePerTick : 0;
     }
@@ -96,11 +110,11 @@ public class ResoniteCrystalItem extends Item {
         Holder<MobEffect> eff = getEffect(stack);
         if (eff != null) {
             tooltip.add(__("tooltip.nc.resonite_crystal.effect",
-                    Component.translatable(eff.value().getDescriptionId()))
+                    __(eff.value().getDescriptionId()))
                     .withStyle(ChatFormatting.AQUA));
         }
 
-        tooltip.add(__("tooltip.nc.resonite_crystal.fe", formatEnergy(r.fePerTick))
+        tooltip.add(__("tooltip.nc.resonite_crystal.fe", formatEnergyRate(r.fePerTick))
                 .withStyle(ChatFormatting.BLUE));
 
         String patron = PATRON_BY_EFFECT.get(getEffectId(stack));

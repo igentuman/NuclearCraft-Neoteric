@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.block_entity.kugelblitz.ChamberTerminalBE;
 import igentuman.nc.container.MultiblockControllerContainer;
 import igentuman.nc.screen.element.KugelblitzSlider;
@@ -85,7 +86,7 @@ public class ChamberTerminalScreen extends MultiblockControllerScreen {
         Component stability = __("screen.nuclearcraft.kugelblitz.stability", be.blackholeStability)
                 .withStyle(be.blackholeStability < 40 ? ChatFormatting.RED : ChatFormatting.GREEN);
         drawScaled(g, stability, 6, 43);
-        drawScaled(g, __("screen.nuclearcraft.kugelblitz.energy", scaledFormat(be.energyPerTick)), 6, 52);
+        drawScaled(g, __("screen.nuclearcraft.kugelblitz.energy", TextUtils.formatEnergyRate(be.energyPerTick)), 6, 52);
 
     }
 

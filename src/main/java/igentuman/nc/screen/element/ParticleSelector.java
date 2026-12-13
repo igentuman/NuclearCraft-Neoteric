@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** Searchable particle dropdown used by the creative particle source. */
 public class ParticleSelector extends AbstractWidget {
 
@@ -57,7 +59,7 @@ public class ParticleSelector extends AbstractWidget {
                 .map(entry -> {
                     ResourceLocation id = entry.getKey().location();
                     ParticleDefinition definition = entry.getValue();
-                    Component label = Component.translatable(definition.translationKey());
+                    Component label = __(definition.translationKey());
                     String searchKey = (label.getString() + " " + id).toLowerCase(Locale.ROOT);
                     return new Entry(id, definition, label, searchKey);
                 })
@@ -114,7 +116,7 @@ public class ParticleSelector extends AbstractWidget {
     private String selectedLabel() {
         if (selected == null) return "";
         ParticleDefinition definition = Registers.PARTICLE_DEFINITION_REGISTRY.get(selected);
-        return definition == null ? selected.toString() : Component.translatable(definition.translationKey()).getString();
+        return definition == null ? selected.toString() : __(definition.translationKey()).getString();
     }
 
     private int visibleRows() {

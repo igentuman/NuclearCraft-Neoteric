@@ -21,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import static net.minecraft.network.chat.Component.translatable;
+import static igentuman.nc.util.TextUtils.__;
+
 
 /** Horizontally-facing electromagnet block; shows power, magnetic field, efficiency and heat stats. */
 public class ElectromagnetBlock extends MultiblockBlock {
@@ -63,19 +64,19 @@ public class ElectromagnetBlock extends MultiblockBlock {
         ElectromagnetDef def = ElectromagnetDef.get(stack.getItem().toString().replace("nuclearcraft:", ""));
         if (def == null) return;
         tooltip.add(TextUtils.applyFormat(
-                translatable("tooltip.nuclearcraft.rf_amplifier.power", TextUtils.numberFormat(def.power)),
+                __("tooltip.nuclearcraft.electromagnet.power", TextUtils.formatEnergyRate(def.power)),
                 ChatFormatting.DARK_AQUA));
         tooltip.add(TextUtils.applyFormat(
-                translatable("tooltip.nuclearcraft.electromagnet.magnetic_field", TextUtils.numberFormat(def.magneticField)),
+                __("tooltip.nuclearcraft.electromagnet.magnetic_field", TextUtils.numberFormat(def.magneticField)),
                 ChatFormatting.DARK_BLUE));
         tooltip.add(TextUtils.applyFormat(
-                translatable("tooltip.nuclearcraft.electromagnet.efficiency", TextUtils.numberFormat(def.efficiency)),
+                __("tooltip.nuclearcraft.electromagnet.efficiency", TextUtils.numberFormat(def.efficiency)),
                 ChatFormatting.AQUA));
         tooltip.add(TextUtils.applyFormat(
-                translatable("tooltip.nuclearcraft.electromagnet.heat", TextUtils.numberFormat(def.heat)),
+                __("tooltip.nuclearcraft.electromagnet.heat", TextUtils.numberFormat(def.heat)),
                 ChatFormatting.YELLOW));
         tooltip.add(TextUtils.applyFormat(
-                translatable("tooltip.nuclearcraft.electromagnet.max_temp", TextUtils.numberFormat((double) def.maxTemp / 1000)),
+                __("tooltip.nuclearcraft.electromagnet.max_temp", TextUtils.numberFormat((double) def.maxTemp / 1000)),
                 ChatFormatting.RED));
     }
 }

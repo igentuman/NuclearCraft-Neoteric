@@ -22,6 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
+import static igentuman.nc.util.TextUtils.__;
 import static igentuman.nc.util.TextUtils.formatLiquid;
 
 public class BarrelBlock extends AbstractStorageBlock {
@@ -89,10 +90,10 @@ public class BarrelBlock extends AbstractStorageBlock {
         FluidStack fluid = barrel.fluidTank.getFluidInTank(0);
         int capacity = barrel.getCapacity();
         if (fluid.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("tooltip.nuclearcraft.liquid_empty",
+            player.sendSystemMessage(__("tooltip.nuclearcraft.liquid_empty",
                     formatLiquid(capacity)).withStyle(ChatFormatting.BLUE));
         } else {
-            player.sendSystemMessage(Component.translatable("tooltip.nuclearcraft.liquid_stored",
+            player.sendSystemMessage(__("tooltip.nuclearcraft.liquid_stored",
                     fluid.getHoverName(), formatLiquid(fluid.getAmount()), formatLiquid(capacity)).withStyle(ChatFormatting.BLUE));
         }
     }

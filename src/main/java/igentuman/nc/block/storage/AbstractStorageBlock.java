@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public abstract class AbstractStorageBlock extends BaseEntityBlock {
 
     protected final String name;
@@ -75,7 +77,7 @@ public abstract class AbstractStorageBlock extends BaseEntityBlock {
                 Direction dir = hit.getDirection();
                 if (player.isShiftKeyDown()) dir = dir.getOpposite();
                 SideMode mode = sbe.toggleSideConfig(dir);
-                player.sendSystemMessage(Component.translatable("message.nuclearcraft.switch_side.mode", mode.name()));
+                player.sendSystemMessage(__("message.nuclearcraft.switch_side.mode", mode.name()));
             }
         }
         return true;

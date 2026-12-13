@@ -11,6 +11,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class CraftConfirmScreen extends Screen {
 
     private static final int PANEL_W = 176;
@@ -24,7 +26,7 @@ public class CraftConfirmScreen extends Screen {
     private int top;
 
     public CraftConfirmScreen(Screen parent, BlockPos pos, ItemStack target) {
-        super(Component.translatable("screen.nuclearcraft.crafter.confirm_title"));
+        super(__("screen.nuclearcraft.crafter.confirm_title"));
         this.parent = parent;
         this.pos = pos;
         this.target = target;
@@ -39,9 +41,9 @@ public class CraftConfirmScreen extends Screen {
                 .bounds(left + 6, top + 56, 18, 18).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> setQty(qty + step()))
                 .bounds(left + PANEL_W - 24, top + 56, 18, 18).build());
-        addRenderableWidget(Button.builder(Component.translatable("screen.nuclearcraft.crafter.confirm"), b -> confirm())
+        addRenderableWidget(Button.builder(__("screen.nuclearcraft.crafter.confirm"), b -> confirm())
                 .bounds(left + 5, top + 92, 80, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("screen.nuclearcraft.crafter.cancel"), b -> onClose())
+        addRenderableWidget(Button.builder(__("screen.nuclearcraft.crafter.cancel"), b -> onClose())
                 .bounds(left + 91, top + 92, 80, 20).build());
     }
 
@@ -75,7 +77,7 @@ public class CraftConfirmScreen extends Screen {
         NcPanel.drawCentered(g, font, title, left + PANEL_W / 2, top + 8, 0x404040);
         g.renderItem(target, left + PANEL_W / 2 - 8, top + 22);
         NcPanel.drawCentered(g, font, target.getHoverName(), left + PANEL_W / 2, top + 42, 0x404040);
-        NcPanel.drawCentered(g, font, Component.translatable("screen.nuclearcraft.crafter.qty", qty),
+        NcPanel.drawCentered(g, font, __("screen.nuclearcraft.crafter.qty", qty),
                 left + PANEL_W / 2, top + 61, 0x202020);
     }
 }

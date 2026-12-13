@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.container.EngineersCrafterContainer;
 import igentuman.nc.client.crafter.PendingCraftDenied;
 import igentuman.nc.handler.crafter.AggregatedInventory;
@@ -38,6 +39,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+
+import static igentuman.nc.util.TextUtils.__;
 
 public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCrafterContainer> {
 
@@ -91,7 +94,7 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
 
         searchBox = new EditBox(font, leftPos + 8, topPos + SEARCH_Y, 150, 14, Component.empty());
         searchBox.setMaxLength(50);
-        searchBox.setHint(Component.translatable("screen.nuclearcraft.crafter.search"));
+        searchBox.setHint(__("screen.nuclearcraft.crafter.search"));
         searchBox.setResponder(t -> searchText = t.toLowerCase(Locale.ROOT));
         searchBox.setValue(searchText);
         setInitialFocus(searchBox);
@@ -110,12 +113,13 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
         ImageButton encoderButton = new ImageButton(leftPos + EngineersCrafterContainer.ENCODER_BTN_X,
                 topPos + 92 + contentShift, 20, 18, encoderSprites,
                 b -> PacketDistributor.sendToServer(new PacketCrafterOpenEncoder(menu.getBlockPos())),
-                Component.translatable("screen.nuclearcraft.crafter.encoder"));
-        encoderButton.setTooltip(Tooltip.create(Component.translatable("screen.nuclearcraft.crafter.encoder")));
+                __("screen.nuclearcraft.crafter.encoder"));
+        encoderButton.setTooltip(Tooltip.create(__("screen.nuclearcraft.crafter.encoder")));
         addRenderableWidget(encoderButton);
 
         EnergyBar energyBar = new EnergyBar(leftPos + EngineersCrafterContainer.ENERGY_X, topPos + 92 + contentShift, 12, 52,
-                () -> menu.blockEntity.energy);
+                () -> menu.blockEntity.energy)
+                .details(() -> TextUtils.electricalDetails(menu.blockEntity, menu.blockEntity.energy));
         addRenderableWidget(energyBar);
     }
 
@@ -192,14 +196,14 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
             if (cell != null && !cell.stack().isEmpty()) {
                 List<Component> tip = new ArrayList<>(getTooltipFromItem(minecraft, cell.stack()));
                 if (cell.stored() > 0) {
-                    tip.add(Component.translatable("screen.nuclearcraft.crafter.stored", cell.stored()));
+                    tip.add(__("screen.nuclearcraft.crafter.stored", cell.stored()));
                 }
                 if (cell.craftable()) {
-                    tip.add(Component.translatable("screen.nuclearcraft.crafter.craftable_tt"));
+                    tip.add(__("screen.nuclearcraft.crafter.craftable_tt"));
                     String proc = processorFor(cell.stack());
                     if (proc != null) {
-                        tip.add(Component.translatable("screen.nuclearcraft.crafter.processor",
-                                Component.translatable("block.nuclearcraft." + proc)));
+                        tip.add(__("screen.nuclearcraft.crafter.processor",
+                                __("block.nuclearcraft." + proc)));
                     }
                 }
                 g.renderComponentTooltip(font, tip, mouseX, mouseY);
@@ -288,6 +292,6 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
             case MODE_CRAFTABLE -> "screen.nuclearcraft.crafter.mode.craftable";
             default -> "screen.nuclearcraft.crafter.mode.both";
         };
-        return Component.translatable("screen.nuclearcraft.crafter.view", Component.translatable(key));
+        return __("screen.nuclearcraft.crafter.view", __(key));
     }
 }

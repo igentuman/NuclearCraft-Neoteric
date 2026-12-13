@@ -16,11 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import igentuman.nc.handler.energy.EnergyTransfers;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
+
+import static igentuman.nc.util.TextUtils.__;
 
 public class ChargingStationBE extends GlobalBlockEntity implements MenuProvider {
 
@@ -94,7 +96,7 @@ public class ChargingStationBE extends GlobalBlockEntity implements MenuProvider
         if (stack.isEmpty()) return false;
         if (stack.getItem() instanceof Q36Item) return true;
         if (stack.getItem() instanceof HEVItem) return true;
-        if (stack.getCapability(Capabilities.EnergyStorage.ITEM) != null) return true;
+        if (EnergyTransfers.canCharge(stack)) return true;
         IFluidHandlerItem fluidCap = stack.getCapability(Capabilities.FluidHandler.ITEM);
         if (fluidCap != null) {
             net.minecraft.world.level.material.Fluid quantite = ModEntries.fluidOf("quantite_energy");
@@ -132,23 +134,15 @@ public class ChargingStationBE extends GlobalBlockEntity implements MenuProvider
 
         IFluidHandlerItem itemFluid = stack.getCapability(Capabilities.FluidHandler.ITEM);
         if (itemFluid != null && tanks != null) {
-            fillFluidItem(stack, itemFluid, tanks, items);
-            return;
+            fillFluidItem(itemFluid, tanks, items);
         }
 
-        chargeEnergy(stack);
+        chargeEnergy(items.getStackInSlot(0));
     }
 
     private void chargeEnergy(ItemStack stack) {
-        IEnergyStorage itemEnergy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (itemEnergy != null && energyStorage != null) {
-            int possible = Math.min(CHARGE_PER_TICK, energyStorage.getEnergyStored());
-            if (possible <= 0) return;
-            int received = itemEnergy.receiveEnergy(possible, false);
-            if (received > 0) {
-                energyStorage.extractEnergy(received, false);
-                setChanged();
-            }
+        if (energyStorage != null && EnergyTransfers.chargeItem(stack, energyStorage, CHARGE_PER_TICK)) {
+            setChanged();
         }
     }
 
@@ -189,8 +183,8 @@ public class ChargingStationBE extends GlobalBlockEntity implements MenuProvider
         }
     }
 
-    private void fillFluidItem(ItemStack stack, IFluidHandlerItem itemFluid,
-                                FluidCapabilityHandler tanks, ItemCapabilityHandler items) {
+    private void fillFluidItem(IFluidHandlerItem itemFluid, FluidCapabilityHandler tanks,
+                               ItemCapabilityHandler items) {
         if (!hasQuantiteEnergy(tanks)) return; // And yet again, just to be safe...
         FluidStack drained = tanks.drainTank(0, FLUID_PER_TICK, IFluidHandler.FluidAction.SIMULATE);
         if (drained.isEmpty()) return;
@@ -205,7 +199,7 @@ public class ChargingStationBE extends GlobalBlockEntity implements MenuProvider
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft." + name);
+        return __("block.nuclearcraft." + name);
     }
 
     @Nullable

@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.block_entity.fusion.FusionReactorControllerBE;
 import igentuman.nc.container.FusionReactorContainer;
 import igentuman.nc.container.MultiblockControllerContainer;
@@ -104,7 +105,7 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
 
         if (be.magnetsPower > 0) {
             tooltip.add(__("tooltip.nuclearcraft.electromagnet.magnetic_field", scaledFormat(be.magneticFieldStrength)).withStyle(ChatFormatting.BLUE));
-            tooltip.add(__("tooltip.nuclearcraft.electromagnet.power", scaledFormat(be.magnetsPower)).withStyle(ChatFormatting.AQUA));
+            tooltip.add(__("tooltip.nuclearcraft.electromagnet.power", TextUtils.formatEnergyRate(be.magnetsPower)).withStyle(ChatFormatting.AQUA));
             tooltip.add(__("tooltip.nuclearcraft.electromagnet.max_temp", scaledFormat(be.maxMagnetsTemp)).withStyle(ChatFormatting.GOLD));
         } else {
             tooltip.add(__("tooltip.nuclearcraft.electromagnet.not_found").withStyle(ChatFormatting.RED));
@@ -114,7 +115,7 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
 
         if (be.amplifierCount > 0) {
             tooltip.add(__("tooltip.nuclearcraft.rf_amplifier.voltage", scaledFormat(be.rfVoltage)).withStyle(ChatFormatting.BLUE));
-            tooltip.add(__("tooltip.nuclearcraft.rf_amplifier.power", scaledFormat(be.rfAmplifiersPower)).withStyle(ChatFormatting.AQUA));
+            tooltip.add(__("tooltip.nuclearcraft.rf_amplifier.power", TextUtils.formatEnergyRate(be.rfAmplifiersPower)).withStyle(ChatFormatting.AQUA));
             tooltip.add(__("tooltip.nuclearcraft.rf_amplifier.max_temp", scaledFormat(be.minRFAmplifiersTemp)).withStyle(ChatFormatting.GOLD));
         } else {
             tooltip.add(__("tooltip.nuclearcraft.rf_amplifier.not_found").withStyle(ChatFormatting.RED));
@@ -154,7 +155,7 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
         }
         if (be.running) {
             drawScaled(guiGraphics, __("screen.nuclearcraft.fusion.efficiency", (int) (be.efficiency * 100)), cx, 66);
-            drawScaled(guiGraphics, __("screen.nuclearcraft.fusion.output", be.energyPerTick), cx, 76);
+            drawScaled(guiGraphics, __("screen.nuclearcraft.fusion.output", TextUtils.formatEnergyRate(be.energyPerTick)), cx, 76);
         }
     }
 

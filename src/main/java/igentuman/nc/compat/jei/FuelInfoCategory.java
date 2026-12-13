@@ -1,5 +1,6 @@
 package igentuman.nc.compat.jei;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.setup.ModEntries;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -44,7 +45,7 @@ public class FuelInfoCategory implements IRecipeCategory<FuelInfoRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("jei.category." + NuclearCraft.MODID + ".fuel_info");
+        return __("jei.category." + NuclearCraft.MODID + ".fuel_info");
     }
 
     @Override
@@ -92,7 +93,7 @@ public class FuelInfoCategory implements IRecipeCategory<FuelInfoRecipe> {
                 ).getString();
             } else {
                 stats = __("jei.nuclearcraft.fuel_info.row",
-                        v.def.forgeEnergy,
+                        TextUtils.formatEnergyRate(v.def.forgeEnergy),
                         formatHeat(v.def.heat),
                         v.def.depletion
                 ).getString();

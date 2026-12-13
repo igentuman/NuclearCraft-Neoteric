@@ -1,5 +1,9 @@
 package igentuman.nc.util;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import igentuman.nc.handler.energy.LargeEnergyStorage;
+import igentuman.nc.handler.energy.ElectricalPolicy;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -172,35 +176,48 @@ public class TextUtils
 		return TextUtils.numberFormat(mass)+" T";
 	}
 
-	public static String formatEnergy(long energy)
-	{
-		if(energy >= 1000000000000L) {
-			return TextUtils.numberFormat(energy/1000000000000d)+" TFE";
-		}
-		if(energy >= 1000000000) {
-			return TextUtils.numberFormat(energy/1000000000d)+" GFE";
-		}
-		if(energy >= 1000000) {
-			return TextUtils.numberFormat(energy/1000000d)+" MFE";
-		}
-		if(energy >= 1000) {
-			return TextUtils.numberFormat(energy/1000d)+" kFE";
-		}
-		return TextUtils.numberFormat(energy)+" FE";
+	public static String formatEnergy(long energy) {
+		return formatElectrical(energy, false, ElectricalAccess.display());
 	}
 
-	public static String formatEnergy(int energy)
-	{
-		if(energy >= 1000000000) {
-			return TextUtils.numberFormat(energy/1000000000d)+" GFE";
-		}
-		if(energy >= 1000000) {
-			return TextUtils.numberFormat(energy/1000000d)+" MFE";
-		}
-		if(energy >= 1000) {
-			return TextUtils.numberFormat(energy/1000d)+" kFE";
-		}
-		return TextUtils.numberFormat(energy)+" FE";
+	public static String formatEnergyRate(double energy) {
+		return formatElectrical(energy, true, ElectricalAccess.display());
+	}
+
+	public static String formatElectrical(double energy, boolean rate,
+										  ElectricalPolicy policy) {
+		String suffix = rate ? "/t" : "";
+		String fe = formatElectricalUnit(energy, "FE" + suffix);
+		if (!policy.eu()) return fe;
+		String eu = formatElectricalUnit(energy / policy.fePerEu(), "EU" + suffix);
+		return policy.fe() ? fe + " (" + eu + ")" : eu;
+	}
+
+	public static List<Component> electricalDetails(BlockEntity block, LargeEnergyStorage storage) {
+		var policy = ElectricalAccess.display();
+		if (!policy.eu() || storage == null) return List.of();
+		var tier = ElectricalAccess.tier(policy, block);
+		long limit = policy.limit(tier);
+		long input = Math.min(storage.insertionLimit() / policy.fePerEu(), limit);
+		long output = Math.min(storage.extractionLimit() / policy.fePerEu(), limit);
+		return List.of(electricalTier(tier), Component.translatable("tooltip.nuclearcraft.eu_io",
+				formatElectricalUnit(input, "EU/t"), formatElectricalUnit(output, "EU/t")));
+	}
+
+	public static Component electricalTier(ElectricalPolicy.Tier tier) {
+		var policy = ElectricalAccess.display();
+		String label = tier == ElectricalPolicy.Tier.SUPERCONDUCTOR ? "SV" : tier.name();
+		return Component.translatable("tooltip.nuclearcraft.eu_tier", label,
+				formatElectricalUnit(policy.limit(tier), "EU/t")).withStyle(ChatFormatting.AQUA);
+	}
+
+	public static String formatElectricalUnit(double amount, String unit) {
+		double magnitude = Math.abs(amount);
+		if (magnitude >= 1e12) return numberFormat(amount / 1e12) + " T" + unit;
+		if (magnitude >= 1e9) return numberFormat(amount / 1e9) + " G" + unit;
+		if (magnitude >= 1e6) return numberFormat(amount / 1e6) + " M" + unit;
+		if (magnitude >= 1e3) return numberFormat(amount / 1e3) + " k" + unit;
+		return new DecimalFormat("0.###").format(amount) + " " + unit;
 	}
 
 	public static String formatParticleEnergy(long energyKeV)

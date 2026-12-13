@@ -43,7 +43,7 @@ public class IsotopeInfoCategory implements IRecipeCategory<IsotopeInfoRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("jei.category." + NuclearCraft.MODID + ".isotope_info");
+        return __("jei.category." + NuclearCraft.MODID + ".isotope_info");
     }
 
     @Override

@@ -23,6 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category for fusion reactor coolant conversion recipes. */
 public class FusionCoolantRecipeCategory implements IRecipeCategory<FusionCoolantRecipe> {
 
@@ -50,7 +52,7 @@ public class FusionCoolantRecipeCategory implements IRecipeCategory<FusionCoolan
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.fusion_coolant");
+        return __("gui.nuclearcraft.fusion_coolant");
     }
 
     @Override
@@ -94,7 +96,7 @@ public class FusionCoolantRecipeCategory implements IRecipeCategory<FusionCoolan
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), WIDTH / 2 - 3, 8,
                 0x404040, false);
         graphics.drawString(Minecraft.getInstance().font,
-                Component.translatable("gui.nuclearcraft.fusion_coolant.cooling", recipe.coolingRate())
+                __("gui.nuclearcraft.fusion_coolant.cooling", recipe.coolingRate())
                         .withStyle(ChatFormatting.DARK_GRAY), 4, 27, 0x404040, false);
     }
 }

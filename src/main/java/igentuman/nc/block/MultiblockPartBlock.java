@@ -121,8 +121,8 @@ public class MultiblockPartBlock extends BaseEntityBlock {
                 int mode = port.cycleRedstoneMode();
                 String[] keys = port.redstoneModes();
                 String key = mode >= 0 && mode < keys.length ? keys[mode] : "none";
-                serverPlayer.displayClientMessage(Component.translatable("message.nuclearcraft.redstone_mode",
-                        Component.translatable("message.nuclearcraft.redstone_mode." + key)), true);
+                serverPlayer.displayClientMessage(__("message.nuclearcraft.redstone_mode",
+                        __("message.nuclearcraft.redstone_mode." + key)), true);
             } else if (be instanceof MultiblockPortBE partBE) {
                 ModEntry entry = ModEntries.get(partBE.name);
                 if (entry != null && entry.menu() != null) {

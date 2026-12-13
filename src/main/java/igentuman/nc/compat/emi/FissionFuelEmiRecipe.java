@@ -1,5 +1,6 @@
 package igentuman.nc.compat.emi;
 
+import igentuman.nc.util.TextUtils;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -12,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+import static igentuman.nc.util.TextUtils.__;
 
 /** EMI recipe display for a fission fuel, showing its power and heat output. */
 public class FissionFuelEmiRecipe implements EmiRecipe {
@@ -68,9 +71,9 @@ public class FissionFuelEmiRecipe implements EmiRecipe {
         widgets.addSlot(input, 6, 4);
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(output, WIDTH - 24, 4).recipeContext(this);
-        widgets.addText(Component.translatable("tooltip.nuclearcraft.fuel.forge_energy", recipe.power() + " FE/t")
+        widgets.addText(__("tooltip.nuclearcraft.fuel.forge_energy", TextUtils.formatEnergyRate(recipe.power()))
                 .withStyle(ChatFormatting.DARK_GRAY), 4, 26, 0xFF404040, false);
-        widgets.addText(Component.translatable("tooltip.nuclearcraft.fuel.heat", recipe.heat())
+        widgets.addText(__("tooltip.nuclearcraft.fuel.heat", recipe.heat())
                 .withStyle(ChatFormatting.DARK_GRAY), 4, 36, 0xFF404040, false);
     }
 }

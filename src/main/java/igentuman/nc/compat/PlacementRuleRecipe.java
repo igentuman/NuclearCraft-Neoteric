@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public record PlacementRuleRecipe(ResourceLocation id, ItemStack part, long cooling, List<Condition> conditions) {
 
     public record Condition(Component description, List<ItemStack> alternatives) {}
@@ -37,7 +39,7 @@ public record PlacementRuleRecipe(ResourceLocation id, ItemStack part, long cool
                 };
                 List<ItemStack> blocks = line.getValue().stream().map(PlacementRuleRecipe::blockStack)
                         .filter(stack -> !stack.isEmpty()).distinct().toList();
-                conditions.add(new Condition(Component.translatable(key, rule[1], ""), blocks));
+                conditions.add(new Condition(__(key, rule[1], ""), blocks));
             }
             conditions.sort(Comparator.comparing(condition -> condition.description().getString()));
             recipes.add(new PlacementRuleRecipe(NuclearCraft.rl("heat_sink_placement/" + entry.name),
@@ -68,7 +70,7 @@ public record PlacementRuleRecipe(ResourceLocation id, ItemStack part, long cool
                     ItemStack stack = blockStack(parts[0]);
                     blocks = stack.isEmpty() ? List.of() : List.of(stack);
                 }
-                conditions.add(new Condition(Component.translatable(count == 1 ? "heat_sink.atleast" : "heat_sink.atleasts", count, ""), blocks));
+                conditions.add(new Condition(__(count == 1 ? "heat_sink.atleast" : "heat_sink.atleasts", count, ""), blocks));
             }
             recipes.add(new PlacementRuleRecipe(NuclearCraft.rl("cooler_placement/" + name),
                     new ItemStack(entry.item().get()), def.coolingPerTick(), conditions));

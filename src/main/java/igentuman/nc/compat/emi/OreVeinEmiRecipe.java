@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI display for an in-situ ore vein's weighted output pool. */
 public class OreVeinEmiRecipe implements EmiRecipe {
 
@@ -75,10 +77,10 @@ public class OreVeinEmiRecipe implements EmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         for (int i = 0; i < outputIngredients.size(); i++) {
             widgets.addSlot(outputIngredients.get(i), 6 + i * 20, 4).recipeContext(this);
-            widgets.addTooltipText(List.of(Component.translatable("gui.nuclearcraft.ore_veins.weight",
+            widgets.addTooltipText(List.of(__("gui.nuclearcraft.ore_veins.weight",
                     recipe.getOres().get(i).weight())), 6 + i * 20, 4, 18, 18);
         }
-        widgets.addText(Component.translatable("nc.ore_vein." + recipe.getId().getPath()),
+        widgets.addText(__("nc.ore_vein." + recipe.getId().getPath()),
                 4, 27, 0xFF404040, false);
     }
 }

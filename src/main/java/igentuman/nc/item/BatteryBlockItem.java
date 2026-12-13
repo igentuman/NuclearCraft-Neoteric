@@ -1,5 +1,7 @@
 package igentuman.nc.item;
 
+import igentuman.nc.util.TextUtils;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.block.storage.AbstractStorageBlock;
 import igentuman.nc.content.storage.StorageDefs;
 import net.minecraft.ChatFormatting;
@@ -11,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
 import static igentuman.nc.util.TextUtils.formatEnergy;
 
 public class BatteryBlockItem extends BlockItem {
@@ -22,10 +25,12 @@ public class BatteryBlockItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         if (getBlock() instanceof AbstractStorageBlock block) {
+            var policy = ElectricalAccess.display();
+            if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("battery", block.storageName())));
             int capacity = StorageDefs.batteryStorage(block.storageName());
-            tooltip.add(Component.translatable("tooltip.nuclearcraft.energy_capacity",
+            tooltip.add(__("tooltip.nuclearcraft.energy_capacity",
                     formatEnergy(capacity)).withStyle(ChatFormatting.BLUE));
         }
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
+        tooltip.add(__("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
     }
 }

@@ -1,5 +1,6 @@
 package igentuman.nc.entity.anomaly;
 
+import net.minecraft.server.level.ServerLevel;
 import igentuman.nc.config.Common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,8 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import igentuman.nc.handler.energy.EnergyTransfers;
 
 import java.util.List;
 
@@ -74,16 +74,9 @@ public class ElectricAnomalyEntity extends AnomalyEntity {
     }
 
     private boolean tryDischargeInto(BlockPos pos, int threshold) {
+        if (!(level() instanceof ServerLevel level)) return false;
         for (Direction side : Direction.values()) {
-            IEnergyStorage storage = level().getCapability(Capabilities.EnergyStorage.BLOCK, pos, side);
-            if (storage == null || !storage.canReceive()) {
-                continue;
-            }
-            int free = storage.getMaxEnergyStored() - storage.getEnergyStored();
-            if (free >= threshold) {
-                storage.receiveEnergy(threshold, false);
-                return true;
-            }
+            if (EnergyTransfers.inject(level, pos, side, threshold)) return true;
         }
         return false;
     }

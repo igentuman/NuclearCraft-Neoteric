@@ -50,6 +50,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class EntityWastelandBoss extends EntityFeralGhoul {
 
     public static final float SLAM_ATTACK_RANGE = 8.0F;
@@ -91,7 +93,7 @@ public class EntityWastelandBoss extends EntityFeralGhoul {
     private int animationStartTick;
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
-            Component.translatable("entity.nuclearcraft.feral_ghoul_boss"),
+            __("entity.nuclearcraft.feral_ghoul_boss"),
             BossEvent.BossBarColor.GREEN,
             BossEvent.BossBarOverlay.PROGRESS);
 

@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -159,50 +158,7 @@ public enum PipeCapabilityType {
 
         @Override
         public long pull(ServerLevel level, PipeConnectorBE source, List<Long> destinations, PipeNetworkManager manager) {
-            BlockPos sPos = source.getBlockPos();
-            int budget = throughput();
-            long total = 0;
-
-            for (Direction srcFace : Direction.values()) {
-                if (budget <= 0) break;
-                IEnergyStorage src = source.getExternalCapability(srcFace, Capabilities.EnergyStorage.BLOCK);
-                if (src == null || !src.canExtract()) continue;
-                int available = src.extractEnergy(budget, true);
-                if (available <= 0) continue;
-                BlockPos srcNeighbor = sPos.relative(srcFace);
-
-                int remaining = available;
-                List<IEnergyStorage> targets = new ArrayList<>();
-                List<Integer> amounts = new ArrayList<>();
-                for (long packed : destinations) {
-                    if (remaining <= 0) break;
-                    PipeConnectorBE destBE = manager.getConnectorBE(packed);
-                    if (destBE == null || destBE == source) continue;
-                    BlockPos dPos = destBE.getBlockPos();
-                    for (Direction face : Direction.values()) {
-                        BlockPos np = dPos.relative(face);
-                        if (np.equals(srcNeighbor)) continue;
-                        IEnergyStorage h = destBE.getExternalCapability(face, Capabilities.EnergyStorage.BLOCK);
-                        if (h == null || !h.canReceive()) continue;
-                        int accepted = h.receiveEnergy(remaining, true);
-                        if (accepted <= 0) continue;
-                        targets.add(h);
-                        amounts.add(accepted);
-                        remaining -= accepted;
-                        break;
-                    }
-                }
-                int moved = available - remaining;
-                if (moved <= 0) continue;
-
-                src.extractEnergy(moved, false);
-                for (int i = 0; i < targets.size(); i++) {
-                    targets.get(i).receiveEnergy(amounts.get(i), false);
-                }
-                total += moved;
-                budget -= moved;
-            }
-            return total;
+            return PipeEnergyTransfer.pull(level, source, destinations, manager, throughput());
         }
     };
 

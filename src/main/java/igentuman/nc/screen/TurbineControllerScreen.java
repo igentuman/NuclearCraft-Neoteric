@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.util.TextUtils.__;
-import static igentuman.nc.util.TextUtils.formatEnergy;
+import static igentuman.nc.util.TextUtils.formatEnergyRate;
 
 public class TurbineControllerScreen extends MultiblockControllerScreen {
 
@@ -36,7 +36,7 @@ public class TurbineControllerScreen extends MultiblockControllerScreen {
 
         int x = 48;
         int y = 20;
-        line(guiGraphics, x, y, "screen.nuclearcraft.turbine.output", formatEnergy(synced("energyPerTick")) + "/t");
+        line(guiGraphics, x, y, "screen.nuclearcraft.turbine.output", formatEnergyRate(synced("energyPerTick")));
         line(guiGraphics, x, y += 11, "screen.nuclearcraft.turbine.real_flow", synced("realFlow") + " mB/t");
         line(guiGraphics, x, y += 11, "screen.nuclearcraft.turbine.max_flow", synced("maxFlow") + " mB/t");
         line(guiGraphics, x, y += 11, "screen.nuclearcraft.turbine.ratio", synced("flowRatio") + "%");
@@ -86,19 +86,19 @@ public class TurbineControllerScreen extends MultiblockControllerScreen {
         tooltip.add(stat("screen.nuclearcraft.turbine.active_coils", String.valueOf(synced("activeCoils"))));
         tooltip.add(stat("screen.nuclearcraft.turbine.efficiency", synced("coilEfficiency") + "%"));
         tooltip.add(stat("screen.nuclearcraft.turbine.max_flow", synced("maxFlow") + " mB/t"));
-        tooltip.add(stat("screen.nuclearcraft.turbine.max_output", formatEnergy(synced("maxEnergyGen")) + "/t"));
+        tooltip.add(stat("screen.nuclearcraft.turbine.max_output", formatEnergyRate(synced("maxEnergyGen"))));
         return tooltip;
     }
 
     private Component stat(String key, String value) {
-        return Component.translatable(key).append(": " + value).withStyle(ChatFormatting.GOLD);
+        return __(key).append(": " + value).withStyle(ChatFormatting.GOLD);
     }
 
     private void line(GuiGraphics g, int x, int y, String key, String value) {
         float scale = 0.75f;
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1f);
-        g.drawString(font, Component.translatable(key).append(": " + value),
+        g.drawString(font, __(key).append(": " + value),
                 (int) (x / scale), (int) (y / scale), 0x404040, false);
         g.pose().popPose();
     }

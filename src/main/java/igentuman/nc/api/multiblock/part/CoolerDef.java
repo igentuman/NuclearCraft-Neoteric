@@ -85,7 +85,7 @@ public record CoolerDef(ResourceLocation id, long coolingPerTick, List<String> p
             };
         }
         ResourceLocation id = target.contains(":") ? ResourceLocation.parse(target) : rl(target);
-        return Component.translatable("block." + id.getNamespace() + "." + id.getPath());
+        return __("block." + id.getNamespace() + "." + id.getPath());
     }
 
     public boolean satisfiesPlacementRules(List<BlockState> neighbors) {

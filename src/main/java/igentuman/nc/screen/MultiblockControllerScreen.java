@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.api.particle.ParticleDefinition;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.container.MultiblockControllerContainer;
@@ -100,9 +101,23 @@ public class MultiblockControllerScreen extends AbstractContainerScreen<Multiblo
 
         GlobalBlockEntity be = menu.getBlockEntity();
         if (be.hasEnergyStorage()) {
-            energyBar = new EnergyBar(leftPos + 8, topPos + 10, 8, 70, () -> menu.getBlockEntity().energyStorage);
+            energyBar = new EnergyBar(leftPos + 8, topPos + 10, 8, 70, () -> menu.getBlockEntity().energyStorage)
+                    .details(this::energyDetails);
             addRenderableWidget(energyBar);
         }
+    }
+
+    private List<Component> energyDetails() {
+        var details = new java.util.ArrayList<Component>();
+        GlobalBlockEntity block = menu.getBlockEntity();
+        details.addAll(TextUtils.electricalDetails(block, block.energyStorage));
+        if (ElectricalAccess.scaledOutput(block)) {
+            details.add(__("tooltip.nuclearcraft.energy_generated",
+                    TextUtils.formatEnergyRate(synced("energyPerTick"))));
+            details.add(__("tooltip.nuclearcraft.energy_exported",
+                    TextUtils.formatEnergyRate(menu.exportedEnergy())));
+        }
+        return details;
     }
 
     protected void addFluidTankInteraction(int x, int y, int width, int height, int tank) {
@@ -138,7 +153,7 @@ public class MultiblockControllerScreen extends AbstractContainerScreen<Multiblo
 
         if (localMouseX >= x && localMouseX < x + 16 && localMouseY >= y && localMouseY < y + 16) {
             List<Component> tooltip = new ArrayList<>();
-            tooltip.add(Component.translatable(definition.translationKey()));
+            tooltip.add(__(definition.translationKey()));
             long amount = syncedArray(prefix + "ParticleAmount", channel);
             long energy = syncedArray(prefix + "ParticleEnergy", channel);
             double focus = syncedArray(prefix + "ParticleFocus", channel) / 1000D;

@@ -74,7 +74,7 @@ public class ParticleEmiStack extends EmiStack {
         ParticleDefinition definition = Registers.PARTICLE_DEFINITION_REGISTRY.get(particleStack.particleId());
         tooltip.add(definition == null
                 ? Component.literal(particleStack.particleId().getPath())
-                : Component.translatable(definition.translationKey()));
+                : __(definition.translationKey()));
         if (particleStack.amount() > 0) {
             tooltip.add(__("tooltip.nuclearcraft.particlestack.amount", TextUtils.scaledFormat(particleStack.amount()))
                     .withStyle(ChatFormatting.GRAY));
@@ -94,7 +94,7 @@ public class ParticleEmiStack extends EmiStack {
     public Component getName() {
         if (particleStack.isEmpty()) return Component.literal("Empty");
         ParticleDefinition definition = Registers.PARTICLE_DEFINITION_REGISTRY.get(particleStack.particleId());
-        return definition == null ? Component.literal(particleStack.particleId().getPath()) : Component.translatable(definition.translationKey());
+        return definition == null ? Component.literal(particleStack.particleId().getPath()) : __(definition.translationKey());
     }
 
 }

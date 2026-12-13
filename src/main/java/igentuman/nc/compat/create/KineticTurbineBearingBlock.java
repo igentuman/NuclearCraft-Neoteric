@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class KineticTurbineBearingBlock extends MultiblockBlock implements IRotate, EntityBlock {
 
     public KineticTurbineBearingBlock(BlockBehaviour.Properties props) {
@@ -76,6 +78,6 @@ public class KineticTurbineBearingBlock extends MultiblockBlock implements IRota
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.nc.bearing.create").withStyle(ChatFormatting.GOLD));
+        tooltip.add(__("tooltip.nc.bearing.create").withStyle(ChatFormatting.GOLD));
     }
 }

@@ -25,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 
 public class EXPLBE extends GlobalBlockEntity implements MenuProvider {
@@ -76,7 +77,7 @@ public class EXPLBE extends GlobalBlockEntity implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft.expl");
+        return __("block.nuclearcraft.expl");
     }
 
     @Nullable

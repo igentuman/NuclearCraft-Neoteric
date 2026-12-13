@@ -16,6 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI recipe display for a fission reactor coolant boiling recipe. */
 public class BoilingEmiRecipe implements EmiRecipe {
 
@@ -81,7 +83,7 @@ public class BoilingEmiRecipe implements EmiRecipe {
         widgets.addSlot(input, 6, 4);
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(output, WIDTH - 24, 4).recipeContext(this);
-        widgets.addText(Component.translatable("gui.nuclearcraft.fission_boiling.heat", recipe.heatRequired())
+        widgets.addText(__("gui.nuclearcraft.fission_boiling.heat", recipe.heatRequired())
                 .withStyle(ChatFormatting.DARK_GRAY), 4, 26, 0xFF404040, false);
     }
 }

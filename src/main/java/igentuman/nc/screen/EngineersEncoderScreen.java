@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.container.EngineersEncoderContainer.*;
+import static igentuman.nc.util.TextUtils.__;
 
 public class EngineersEncoderScreen extends AbstractContainerScreen<EngineersEncoderContainer> {
 
@@ -93,7 +94,7 @@ public class EngineersEncoderScreen extends AbstractContainerScreen<EngineersEnc
         Button encodeButton = Button.builder(Component.literal("→"), b ->
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, EngineersEncoderContainer.ENCODE_BTN))
                 .bounds(leftPos + 92, topPos + 35, 26, 18)
-                .tooltip(Tooltip.create(Component.translatable("screen.nuclearcraft.crafter.encode")))
+                .tooltip(Tooltip.create(__("screen.nuclearcraft.crafter.encode")))
                 .build();
         addRenderableWidget(encodeButton);
 
@@ -106,7 +107,7 @@ public class EngineersEncoderScreen extends AbstractContainerScreen<EngineersEnc
     private void refreshModeButton() {
         boolean processing = menu.isProcessingMode();
         modeButton.icon = processing ? PROCESSING_ICON : CRAFTING_ICON;
-        modeButton.setTooltip(Tooltip.create(Component.translatable(processing
+        modeButton.setTooltip(Tooltip.create(__(processing
                 ? "screen.nuclearcraft.crafter.mode.processing_patterns"
                 : "screen.nuclearcraft.crafter.mode.crafting_patterns")));
     }
@@ -225,7 +226,7 @@ public class EngineersEncoderScreen extends AbstractContainerScreen<EngineersEnc
             if (!p.item().isEmpty()) {
                 List<Component> tip = new ArrayList<>(getTooltipFromItem(minecraft, p.item()));
                 if (p.x() == PROC_ICON_X && p.y() == PROC_ICON_Y) {
-                    tip.addFirst(Component.translatable("screen.nuclearcraft.crafter.processor", Component.empty())
+                    tip.addFirst(__("screen.nuclearcraft.crafter.processor", Component.empty())
                             .withStyle(ChatFormatting.GRAY));
                 }
                 g.renderComponentTooltip(font, tip, mouseX, mouseY);
@@ -243,7 +244,7 @@ public class EngineersEncoderScreen extends AbstractContainerScreen<EngineersEnc
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 8, 6, 0x404040, false);
         if (menu.isProcessingMode() && menu.selectedRecipe() == null) {
-            Component hint = Component.translatable("screen.nuclearcraft.crafter.no_recipe");
+            Component hint = __("screen.nuclearcraft.crafter.no_recipe");
             g.drawString(font, hint, FLUID_IN_X + MAX_FLUID_IN * 18 + 6, FLUID_IN_Y + 4, 0x808080, false);
         }
     }

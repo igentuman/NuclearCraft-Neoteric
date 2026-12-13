@@ -1,5 +1,6 @@
 package igentuman.nc.item;
 
+import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import igentuman.nc.config.Common;
 import igentuman.nc.setup.NCSounds;
 import igentuman.nc.setup.Registers;
@@ -37,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import igentuman.nc.handler.energy.EnergyTransfers;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
@@ -61,8 +62,10 @@ public class QNPItem extends PickaxeItem {
         super(tier, properties);
     }
 
-    public IEnergyStorage getEnergy(ItemStack stack) {
-        return stack.getCapability(Capabilities.EnergyStorage.ITEM);
+    public static IEnergyStorage getEnergy(ItemStack stack) {
+        int capacity = Common.QNP_ENERGY_STORAGE.get();
+        return new ComponentEnergyStorage(
+                stack, Registers.QNP_ENERGY.get(), capacity, capacity, capacity / 4);
     }
 
     public static Mode getMode(@NotNull ItemStack stack) {
@@ -244,31 +247,10 @@ public class QNPItem extends PickaxeItem {
         Block.popResourceFromFace(level, pos, Direction.UP, stack);
     }
 
-    private boolean chargeFromEnergyBlock(Level level, BlockPos pos, ItemStack tool) {
-        IEnergyStorage toolEnergy = getEnergy(tool);
-        if (toolEnergy == null) return false;
-        if (toolEnergy.getEnergyStored() >= toolEnergy.getMaxEnergyStored()) return false;
-        for (Direction side : Direction.values()) {
-            if (pullEnergy(level, pos, side, toolEnergy)) return true;
-        }
-        return pullEnergy(level, pos, null, toolEnergy);
-    }
-
-    private boolean pullEnergy(Level level, BlockPos pos, Direction side, IEnergyStorage toolEnergy) {
-        IEnergyStorage storage = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, side);
-        if (storage == null || !storage.canExtract()) return false;
-        int room = toolEnergy.getMaxEnergyStored() - toolEnergy.getEnergyStored();
-        int simulated = storage.extractEnergy(room, true);
-        int accepted = toolEnergy.receiveEnergy(simulated, false);
-        storage.extractEnergy(accepted, false);
-        return accepted > 0;
-    }
-
     @Override
     public @NotNull InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-        Level level = context.getLevel();
-        if (level.isClientSide) return InteractionResult.PASS;
-        if (chargeFromEnergyBlock(level, context.getClickedPos(), stack)) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.PASS;
+        if (EnergyTransfers.chargeTool(level, context.getClickedPos(), context.getClickedFace(), getEnergy(stack))) {
             Player player = context.getPlayer();
             if (player != null) player.playSound(NCSounds.ITEM_CHARGED.get(), 0.5f, 1f);
             return InteractionResult.SUCCESS;

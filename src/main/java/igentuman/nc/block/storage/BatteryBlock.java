@@ -14,7 +14,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-import static igentuman.nc.util.TextUtils.formatEnergy;
+import igentuman.nc.handler.energy.ElectricalAccess;
+import igentuman.nc.util.TextUtils;
+
+import static igentuman.nc.util.TextUtils.__;
 
 public class BatteryBlock extends AbstractStorageBlock {
 
@@ -44,9 +47,9 @@ public class BatteryBlock extends AbstractStorageBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BatteryBE battery) {
-            player.sendSystemMessage(Component.translatable("tooltip.nuclearcraft.energy_stored",
-                    formatEnergy(battery.energyStorage.getEnergyStored()),
-                    formatEnergy(battery.energyStorage.getMaxEnergyStored())).withStyle(ChatFormatting.BLUE));
+            player.sendSystemMessage(__("tooltip.nuclearcraft.energy_stored",
+                    TextUtils.formatElectrical(battery.energyStorage.getEnergyStoredL(), false, ElectricalAccess.server()),
+                    TextUtils.formatElectrical(battery.energyStorage.getMaxEnergyStoredL(), false, ElectricalAccess.server())).withStyle(ChatFormatting.BLUE));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

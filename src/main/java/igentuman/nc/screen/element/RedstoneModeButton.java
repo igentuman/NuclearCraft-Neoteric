@@ -12,6 +12,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.awt.Color;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** Button that cycles a multiblock port's redstone control mode, coloring itself by the selected mode. */
 public class RedstoneModeButton extends AbstractWidget {
 
@@ -48,9 +50,9 @@ public class RedstoneModeButton extends AbstractWidget {
         graphics.drawString(font, glyph, x + (SIZE - font.width(glyph)) / 2, y + 4, 0xFFFFFFFF, true);
 
         if (isHovered()) {
-            Component modeName = Component.translatable("message.nuclearcraft.redstone_mode." + modes[mode]);
+            Component modeName = __("message.nuclearcraft.redstone_mode." + modes[mode]);
             graphics.renderTooltip(font,
-                    Component.translatable("message.nuclearcraft.redstone_mode", modeName),
+                    __("message.nuclearcraft.redstone_mode", modeName),
                     mouseX, mouseY);
         }
     }

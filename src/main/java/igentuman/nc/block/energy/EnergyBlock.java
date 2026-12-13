@@ -26,7 +26,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import static igentuman.nc.util.TextUtils.formatEnergy;
+import igentuman.nc.content.energy.EnergyGenDefs;
+import igentuman.nc.handler.energy.ElectricalAccess;
+import igentuman.nc.util.TextUtils;
+
+import static igentuman.nc.util.TextUtils.__;
 
 public class EnergyBlock extends BaseEntityBlock {
 
@@ -49,7 +53,11 @@ public class EnergyBlock extends BaseEntityBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<net.minecraft.network.chat.Component> tooltip, TooltipFlag flag) {
         String key = "block.nuclearcraft." + name + ".desc";
-        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        int generation = EnergyGenDefs.RTGS.containsKey(name) ? EnergyGenDefs.rtgGeneration(name)
+                : EnergyGenDefs.solarGeneration(name);
+        tooltip.add(__(key, TextUtils.formatEnergyRate(generation)).withStyle(ChatFormatting.GRAY));
+        var policy = ElectricalAccess.display();
+        if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("generator", name)));
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
@@ -68,9 +76,9 @@ public class EnergyBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbstractEnergyBE be) {
-            player.sendSystemMessage(Component.translatable("tooltip.nuclearcraft.energy_stored",
-                    formatEnergy(be.energyStorage.getEnergyStored()),
-                    formatEnergy(be.energyStorage.getMaxEnergyStored())).withStyle(ChatFormatting.BLUE));
+            player.sendSystemMessage(__("tooltip.nuclearcraft.energy_stored",
+                    TextUtils.formatElectrical(be.energyStorage.getEnergyStoredL(), false, ElectricalAccess.server()),
+                    TextUtils.formatElectrical(be.energyStorage.getMaxEnergyStoredL(), false, ElectricalAccess.server())).withStyle(ChatFormatting.BLUE));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

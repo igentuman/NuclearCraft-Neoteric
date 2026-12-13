@@ -1,5 +1,6 @@
 package igentuman.nc.block_entity.fission;
 
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.block_entity.MultiblockControllerBE;
 import igentuman.nc.block_entity.OutputLevelSource;
 import igentuman.nc.block_entity.RedstoneModeController;
@@ -207,7 +208,11 @@ public class FissionReactorControllerBE extends MultiblockControllerBE implement
         MultiblockHandler.MultiblockInstance instance = MultiblockHandler.getInstance(serverLevel, worldPosition);
         if (instance != null && instance.cache instanceof FissionReactorCache fc) {
             for (long key : fc.ports()) {
-                serverLevel.invalidateCapabilities(BlockPos.of(key));
+                BlockPos port = BlockPos.of(key);
+                serverLevel.invalidateCapabilities(port);
+                if (ElectricalAccess.server().eu()) {
+                    serverLevel.updateNeighborsAt(port, serverLevel.getBlockState(port).getBlock());
+                }
             }
         }
     }

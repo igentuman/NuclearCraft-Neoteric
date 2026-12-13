@@ -38,6 +38,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class EngineersCrafterContainer extends AbstractContainerMenu {
 
     private static final int CONTAINER_START = 0;
@@ -271,7 +273,7 @@ public class EngineersCrafterContainer extends AbstractContainerMenu {
     }
 
     public Component getTitle() {
-        return Component.translatable("block.nuclearcraft.engineers_crafting_table");
+        return __("block.nuclearcraft.engineers_crafting_table");
     }
 
     public BlockPos getBlockPos() {

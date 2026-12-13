@@ -16,6 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI recipe display for a heat exchanger recipe with signed heat transfer. */
 public class HeatExchangerEmiRecipe implements EmiRecipe {
 
@@ -80,8 +82,8 @@ public class HeatExchangerEmiRecipe implements EmiRecipe {
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(output, WIDTH - 24, 4).recipeContext(this);
         Component heat = recipe.heat() >= 0
-                ? Component.translatable("gui.nuclearcraft.heat_exchanger.heat_add", recipe.heat())
-                : Component.translatable("gui.nuclearcraft.heat_exchanger.heat_remove", -recipe.heat());
+                ? __("gui.nuclearcraft.heat_exchanger.heat_add", recipe.heat())
+                : __("gui.nuclearcraft.heat_exchanger.heat_remove", -recipe.heat());
         widgets.addText(heat.copy().withStyle(ChatFormatting.DARK_GRAY), 4, 26, 0xFF404040, false);
     }
 }

@@ -1,5 +1,6 @@
 package igentuman.nc.compat.emi;
 
+import igentuman.nc.util.TextUtils;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
@@ -51,7 +52,7 @@ public class FuelInfoEmiRecipe extends BasicEmiRecipe {
                 ).getString();
             } else {
                 stats = __("jei.nuclearcraft.fuel_info.row",
-                        v.def.forgeEnergy,
+                        TextUtils.formatEnergyRate(v.def.forgeEnergy),
                         formatHeat(v.def.heat),
                         v.def.depletion
                 ).getString();

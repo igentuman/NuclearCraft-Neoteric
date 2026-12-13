@@ -2862,7 +2862,7 @@
   "nuclearcraft.ponder.fission_reactor.text_9": "Результирующая генерация энергии и тепла умножается на количество топливных ячеек.",
   "nuclearcraft.ponder.fission_reactor.text_10": "Это влияет на скорость истощения топлива с той же интенсивностью.",
   "nuclearcraft.ponder.fission_reactor.text_11": "Другой способ получить больше энергии и тепла - прикрепить блоки модераторов к топливным ячейкам.",
-  "nuclearcraft.ponder.fission_reactor.text_12": "Каждая грань модератора, соединенная с топливной ячейкой, увеличивает генерацию FE на 1.7 и скорость нагрева на 3.3.",
+  "nuclearcraft.ponder.fission_reactor.text_12": "Каждая грань модератора, соединенная с топливной ячейкой, увеличивает выработку энергии на 17 % и скорость нагрева на 33 %.",
   "nuclearcraft.ponder.fission_reactor.text_13": "Модераторы между двумя топливными ячейками дают дополнительный бонус.",
   "nuclearcraft.ponder.fission_reactor.text_14": "Реактор расплавится, если вы не будете использовать радиаторы.",
   "nuclearcraft.ponder.fission_reactor.text_15": "Каждый радиатор имеет определенные правила размещения для активации.",
@@ -3233,5 +3233,11 @@
   "screen.nuclearcraft.hub.no": "Нет",
   "screen.nuclearcraft.hub.ok": "ОК",
   "nc.label.leacher_pumps": "Насосы:",
-  "nc.label.leacher_pumps_error": "Ошибка насосов"
+  "nc.label.leacher_pumps_error": "Ошибка насосов",
+  "tooltip.nuclearcraft.pipe_pending_energy": "Энергия в пути: %s",
+  "tooltip.nuclearcraft.eu_io": "Ввод EU %s · вывод %s",
+  "tooltip.nuclearcraft.eu_tier": "%s · лимит передачи EU %s",
+  "tooltip.nuclearcraft.eu_upgrade_progress": "Энергоулучшения для следующего уровня: %s/%s",
+  "tooltip.nuclearcraft.energy_exported": "Выведено за прошлый тик: %s",
+  "tooltip.nuclearcraft.energy_generated": "Выработано: %s"
 }

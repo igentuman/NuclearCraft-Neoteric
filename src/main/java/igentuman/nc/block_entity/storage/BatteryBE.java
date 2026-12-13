@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import igentuman.nc.handler.energy.EnergyTransfers;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,27 +43,8 @@ public class BatteryBE extends AbstractStorageBE {
         int rate = energyStorage.getMaxEnergyStored();
         for (Direction direction : Direction.values()) {
             SideMode mode = getSideMode(direction);
-            if (mode == SideMode.DEFAULT || mode == SideMode.DISABLED) continue;
-            IEnergyStorage neighbour = level.getCapability(
-                    Capabilities.EnergyStorage.BLOCK, worldPosition.relative(direction), direction.getOpposite());
-            if (neighbour == null) continue;
-
-            if (mode == SideMode.OUT) {
-                int canExtract = energyStorage.extractEnergy(rate, true);
-                if (canExtract <= 0) continue;
-                int accepted = neighbour.receiveEnergy(canExtract, false);
-                if (accepted > 0) {
-                    energyStorage.extractEnergy(accepted, false);
-                    changed = true;
-                }
-            } else if (mode == SideMode.IN) {
-                int canReceive = energyStorage.receiveEnergy(rate, true);
-                if (canReceive <= 0) continue;
-                int provided = neighbour.extractEnergy(canReceive, false);
-                if (provided > 0) {
-                    energyStorage.receiveEnergy(provided, false);
-                    changed = true;
-                }
+            if (mode == SideMode.OUT || mode == SideMode.IN) {
+                changed |= EnergyTransfers.adjacent(this, direction, mode == SideMode.IN, rate);
             }
         }
         return changed;

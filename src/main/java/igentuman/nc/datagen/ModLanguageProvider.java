@@ -1,5 +1,6 @@
 package igentuman.nc.datagen;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import igentuman.nc.registration.ArmorSetEntry;
 import igentuman.nc.registration.FissionFuelEntry;
 import igentuman.nc.registration.HeatSinkEntry;
@@ -10,13 +11,27 @@ import igentuman.nc.setup.ModEntries;
 import igentuman.nc.setup.NCJukeboxSongs;
 import igentuman.nc.setup.entries.Particles;
 import net.minecraft.data.DataGenerator;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.data.LanguageProvider;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import static igentuman.nc.NuclearCraft.MODID;
 import static igentuman.nc.util.TextUtils.convertToName;
 
 /** Generates the en_us language file: display names for blocks, items, fluids, and GUI labels. */
 public class ModLanguageProvider  extends LanguageProvider {
+    private static final Pattern CONFIG_ACRONYM = Pattern.compile("\\b(Fe|Eu|Lv|Mv|Hv|Ev|Hev|Hud|Url|Id|Ids|Expl|Ie|Rf)\\b");
+
     public ModLanguageProvider(DataGenerator gen, String locale) {
         super(gen.getPackOutput(), MODID, locale);
     }
@@ -24,6 +39,7 @@ public class ModLanguageProvider  extends LanguageProvider {
     @Override
     protected void addTranslations() {
         labels();
+        configuration();
         energy();
         heatSinks();
         msr();
@@ -156,6 +172,73 @@ public class ModLanguageProvider  extends LanguageProvider {
         }
     }
 
+    private void configuration() {
+        String prefix = MODID + ".configuration.";
+        add(prefix + "title", "%s Configuration");
+        Set<String> labels = new HashSet<>();
+        Set<String> buttons = new HashSet<>();
+        Map<String, String> tooltips = new HashMap<>();
+        for (ModConfig.Type type : ModConfig.Type.values()) {
+            for (ModConfig config : ModConfigs.getConfigSet(type)) {
+                if (!MODID.equals(config.getModId())) continue;
+
+                String filename = config.getFileName();
+                String key = prefix + "section." + filename.replaceAll("[^a-zA-Z0-9]+", ".")
+                        .replaceFirst("^\\.", "").replaceFirst("\\.$", "").toLowerCase(Locale.ROOT);
+                String name = switch (filename) {
+                    case MODID + "/worldgen.toml" -> "World Generation";
+                    case MODID + "/entries.toml" -> "Content";
+                    default -> convertToName(filename.substring(filename.lastIndexOf('/') + 1, filename.length() - 5));
+                };
+                add(key, name);
+                add(key + ".title", name + " Configuration");
+
+                ModConfigSpec spec = (ModConfigSpec) config.getSpec();
+                configurationEntries(spec, spec.getSpec(), List.of(), labels, buttons, tooltips);
+            }
+        }
+        labels.forEach(key -> add(prefix + key, configDisplayName(key)));
+        buttons.forEach(key -> add(prefix + key + ".button", "Edit"));
+        tooltips.forEach((key, tooltip) -> {
+            if (!tooltip.isBlank()) add(prefix + key + ".tooltip", tooltip);
+        });
+    }
+
+    private void configurationEntries(ModConfigSpec spec, UnmodifiableConfig section, List<String> parent,
+                                      Set<String> labels, Set<String> buttons, Map<String, String> tooltips) {
+        for (var entry : section.entrySet()) {
+            String key = entry.getKey();
+            labels.add(key);
+            String comment;
+            if (entry.getRawValue() instanceof UnmodifiableConfig child) {
+                List<String> path = new ArrayList<>(parent);
+                path.add(key);
+                buttons.add(key);
+                comment = spec.getLevelComment(path);
+                configurationEntries(spec, child, path, labels, buttons, tooltips);
+            } else {
+                ModConfigSpec.ValueSpec value = entry.getValue();
+                if (value instanceof ModConfigSpec.ListValueSpec) buttons.add(key);
+                comment = value.getComment();
+            }
+            String tooltip = comment == null ? "" : comment.replaceAll("(?m)^ (Default|Range): .*\\R?", "").strip();
+            // NeoForge shares default keys across sections. Keep the spec comments when descriptions differ.
+            tooltips.merge(key, tooltip, (first, second) -> first.equals(second) ? first : "");
+        }
+    }
+
+    private static String configDisplayName(String key) {
+        String name = switch (key) {
+            case "allow_to_leach_ie_veins" -> "Leach Immersive Engineering Veins";
+            case "boiling_mult" -> "Boiling Multiplier";
+            case "general", "common" -> "General";
+            case "misc" -> "Miscellaneous";
+            default -> blockDisplayName(key);
+        };
+        return CONFIG_ACRONYM.matcher(name.replace("DUration", "Duration"))
+                .replaceAll(match -> match.group().toUpperCase(Locale.ROOT));
+    }
+
     /** Builds a readable fuel name, e.g. {@code "Fuel Uranium HEU-233 OX"}. */
     private static String fuelDisplayName(String typeWord, String group, String name, String variant) {
         StringBuilder sb = new StringBuilder(typeWord).append(' ')
@@ -198,7 +281,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("nuclearcraft.ponder.fission_reactor.text_9", "The resulting energy and heat generation is multiplied by the number of fuel cells.");
         add("nuclearcraft.ponder.fission_reactor.text_10", "It affects the fuel depletion speed at the same rate.");
         add("nuclearcraft.ponder.fission_reactor.text_11", "Another way to get more energy and heat is to attach moderator blocks to fuel cells.");
-        add("nuclearcraft.ponder.fission_reactor.text_12", "Each moderator block face connected to a fuel cell increases FE generation by 17 % and the heat rate by 33 %.");
+        add("nuclearcraft.ponder.fission_reactor.text_12", "Each moderator block face connected to a fuel cell increases power generation by 17 % and the heat rate by 33 %.");
         add("nuclearcraft.ponder.fission_reactor.text_13", "Moderators between two fuel cells give an additional bonus.");
         add("nuclearcraft.ponder.fission_reactor.text_14", "The reactor will melt down without heatsinks. SL-1 was an isolated incident; do not be the second.");
         add("nuclearcraft.ponder.fission_reactor.text_15", "Each heatsink has specific placement rules to be active.");
@@ -312,14 +395,14 @@ public class ModLanguageProvider  extends LanguageProvider {
     }
 
     private void energy() {
-        add("block.nuclearcraft.uranium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady 112 FE/t and emits radiation.");
-        add("block.nuclearcraft.americium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady 448 FE/t and emits radiation.");
-        add("block.nuclearcraft.plutonium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady 1792 FE/t and emits radiation.");
-        add("block.nuclearcraft.californium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady 4096 FE/t and emits radiation.");
-        add("block.nuclearcraft.solar_panel_basic.desc", "Generates 28 FE/t while exposed to daytime sky.");
-        add("block.nuclearcraft.solar_panel_advanced.desc", "Generates 112 FE/t while exposed to daytime sky.");
-        add("block.nuclearcraft.solar_panel_du.desc", "Generates 448 FE/t while exposed to daytime sky.");
-        add("block.nuclearcraft.solar_panel_elite.desc", "Generates 1792 FE/t while exposed to daytime sky.");
+        add("block.nuclearcraft.uranium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady %s and emits radiation.");
+        add("block.nuclearcraft.americium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady %s and emits radiation.");
+        add("block.nuclearcraft.plutonium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady %s and emits radiation.");
+        add("block.nuclearcraft.californium_rtg.desc", "Radioisotope thermoelectric generator. Produces a steady %s and emits radiation.");
+        add("block.nuclearcraft.solar_panel_basic.desc", "Generates %s while exposed to daytime sky.");
+        add("block.nuclearcraft.solar_panel_advanced.desc", "Generates %s while exposed to daytime sky.");
+        add("block.nuclearcraft.solar_panel_du.desc", "Generates %s while exposed to daytime sky.");
+        add("block.nuclearcraft.solar_panel_elite.desc", "Generates %s while exposed to daytime sky.");
         add("block.nuclearcraft.decay_generator.desc", "Generates energy from adjacent radioactive blocks. Emits radiation and decays those blocks to lead over time.");
         add("tooltip.nuclearcraft.decay_generator_allowed", "Can be used with Decay Generator");
         add("tooltip.nuclearcraft.lightning_rod_charge", "Charges attached NC battery blocks by %s on lightning strike");
@@ -387,7 +470,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.designer.heat", "Heat/t: %s");
         add("screen.nuclearcraft.designer.cooling", "Cooling/t: %s");
         add("screen.nuclearcraft.designer.net_heat", "Net heat: %s");
-        add("screen.nuclearcraft.designer.energy", "FE/t: %s");
+        add("screen.nuclearcraft.designer.energy", "Power: %s");
         add("screen.nuclearcraft.designer.steam", "Steam/t: %s");
         add("screen.nuclearcraft.designer.irradiation", "Irradiation: %s");
         add("screen.nuclearcraft.designer.seconds", "%ss");
@@ -424,7 +507,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.hub.author", "by %s");
         add("screen.nuclearcraft.hub.select_fuel", "Select a fuel above to see stats");
         add("screen.nuclearcraft.hub.loading_stats", "Loading stats...");
-        add("screen.nuclearcraft.hub.stats", "FE/t: %s  Steam/t: %s  Net heat: %s");
+        add("screen.nuclearcraft.hub.stats", "Power: %s  Steam/t: %s  Net heat: %s");
         add("screen.nuclearcraft.hub.score", "%s / %s  score %s");
         add("screen.nuclearcraft.hub.delete", "Delete");
         add("screen.nuclearcraft.hub.upvote", "Up");
@@ -444,7 +527,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("tooltip.nc.fission_reactor_plan.size", "Size: %sx%sx%s");
         add("tooltip.nc.fission_reactor_plan.fuel", "Fuel: %s");
         add("tooltip.nc.fission_reactor_plan.net_heat", "Net Heat: %s H/t");
-        add("tooltip.nc.fission_reactor_plan.fe_gen", "Power: %s FE/t");
+        add("tooltip.nc.fission_reactor_plan.fe_gen", "Power: %s");
         add("tooltip.nc.fission_reactor_plan.view", "Use (%s) to view the reactor layout.");
         add("screen.nuclearcraft.reactor_plan.read_only", "Read-only layout - Interior: %s x %s x %s");
         add("screen.nuclearcraft.reactor_plan.layers", "Layers %s-%s / %s");
@@ -567,7 +650,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.kugelblitz.mass", "Mass: %s");
         add("screen.nuclearcraft.kugelblitz.evaporation", "Evaporation: %s");
         add("screen.nuclearcraft.kugelblitz.feeding", "Feeding: %s");
-        add("screen.nuclearcraft.kugelblitz.energy", "Output: %s FE/t");
+        add("screen.nuclearcraft.kugelblitz.energy", "Output: %s");
         add("screen.nuclearcraft.kugelblitz.stability", "Stability: %s");
         add("screen.nuclearcraft.expl.charge", "Charge: %s");
         add("screen.nuclearcraft.expl.target_charge", "Target: %s");
@@ -633,11 +716,11 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("gui.nuclearcraft.heat_exchanger", "Heat Exchanger");
         add("gui.nuclearcraft.heat_exchanger.heat_add", "Heat output: +%s H");
         add("gui.nuclearcraft.heat_exchanger.heat_remove", "Heat draw: -%s H");
-        add("gui.nuclearcraft.fusion.energy", "Output: %s FE/t");
+        add("gui.nuclearcraft.fusion.energy", "Output: %s");
         add("gui.nuclearcraft.fusion.temperature", "Optimal temperature: %s K");
         add("gui.nuclearcraft.fusion_coolant", "Fusion Reactor: Coolant");
         add("gui.nuclearcraft.fusion_coolant.cooling", "Cooling: %s H/op");
-        add("gui.nuclearcraft.kugelblitz.energy", "Energy: %s FE/t");
+        add("gui.nuclearcraft.kugelblitz.energy", "Energy: %s");
         add("gui.nuclearcraft.ore_veins", "Ore Veins");
         add("gui.nuclearcraft.ore_veins.weight", "Weight: %s");
         add("gui.nuclearcraft.recipe.time", "Process time: %s ticks");
@@ -739,7 +822,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.fusion.heat", "Heat: %s H");
         add("screen.nuclearcraft.fusion.temperature", "Temperature: %s");
         add("screen.nuclearcraft.fusion.efficiency", "Efficiency: %s%%");
-        add("screen.nuclearcraft.fusion.output", "Output: %s FE/t");
+        add("screen.nuclearcraft.fusion.output", "Output: %s");
         add("screen.nuclearcraft.fusion.amplification", "Amplification: %s%%");
         add("screen.nuclearcraft.fusion.rf_amplifiers", "RF Amplifiers: %s%%");
         add("screen.nuclearcraft.fusion.rf_adjustment", "RF Adjustment: %s%%");
@@ -749,7 +832,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("message.nuclearcraft.redstone_mode.amplification", "RF amplification input");
         add("tooltip.nuclearcraft.fusion.amplification_down", "Decrease amplification");
         add("tooltip.nuclearcraft.fusion.amplification_up", "Increase amplification");
-        add("tooltip.nuclearcraft.rf_amplifier.power", "Power: %s FE/t");
+        add("tooltip.nuclearcraft.rf_amplifier.power", "Power: %s");
         add("tooltip.nuclearcraft.rf_amplifier.voltage", "Voltage: %s kV");
         add("tooltip.nuclearcraft.rf_amplifier.efficiency", "Efficiency: %s%%");
         add("tooltip.nuclearcraft.rf_amplifier.heat", "Heat: %s H/t");
@@ -759,7 +842,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("tooltip.nuclearcraft.electromagnet.efficiency", "Efficiency: %s%%");
         add("tooltip.nuclearcraft.electromagnet.heat", "Heat: %s H/t");
         add("tooltip.nuclearcraft.electromagnet.max_temp", "Max Temp: %s kK");
-        add("tooltip.nuclearcraft.electromagnet.power", "Power: %s FE/t");
+        add("tooltip.nuclearcraft.electromagnet.power", "Power: %s");
         add("tooltip.nuclearcraft.electromagnet.not_found", "No Electromagnets");
 
         add("message.nuclearcraft.switch_side.mode", "Side mode: %s");
@@ -787,6 +870,12 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("tooltip.mode.vein", "Vein");
 
         add("tooltip.nuclearcraft.energy_per_tick", "Energy per tick: %s");
+        add("tooltip.nuclearcraft.pipe_pending_energy", "Energy in transit: %s");
+        add("tooltip.nuclearcraft.eu_io", "EU input %s · output %s");
+        add("tooltip.nuclearcraft.eu_tier", "%s · EU transfer limit %s");
+        add("tooltip.nuclearcraft.eu_upgrade_progress", "Energy upgrades %s/%s for the next tier");
+        add("tooltip.nuclearcraft.energy_exported", "Exported last tick: %s");
+        add("tooltip.nuclearcraft.energy_generated", "Generated: %s");
         add("tooltip.nuclearcraft.speed_multiplier", "Speed Multiplier: %s");
         add("tooltip.nuclearcraft.upgrade.energy.description", "Reduces speed-upgrade energy costs and expands the processor's energy buffer.");
         add("tooltip.nuclearcraft.upgrade.speed.description", "Increases processing speed.");
@@ -799,7 +888,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("tooltip.nc.resonite_crystal.raw", "Unanalyzed");
         add("tooltip.nc.resonite_crystal.rarity", "Rarity: %s");
         add("tooltip.nc.resonite_crystal.effect", "Effect: %s");
-        add("tooltip.nc.resonite_crystal.fe", "FE/t: %s");
+        add("tooltip.nc.resonite_crystal.fe", "Power: %s");
         add("tooltip.nc.resonite_rarity.common", "Common");
         add("tooltip.nc.resonite_rarity.rare", "Rare");
         add("tooltip.nc.resonite_rarity.epic", "Epic");
@@ -923,7 +1012,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("tooltip.nuclearcraft.particlestack.energy", "Energy: %s");
         add("tooltip.nuclearcraft.particlestack.focus", "Focus: %s");
         add("jei.nuclearcraft.fuel_info.title", "%s - Available Forms");
-        add("jei.nuclearcraft.fuel_info.row", "FE/t %d | H/t %s | D %ds");
+        add("jei.nuclearcraft.fuel_info.row", "%s | H/t %s | D %ds");
         add("jei.nuclearcraft.fuel_info.row_triso", "Criticality %d | H/t %s | D %ds");
         add("jei.nuclearcraft.isotope_info.title", "%s - Forms");
         add("fuel.variant.default", "Metal");

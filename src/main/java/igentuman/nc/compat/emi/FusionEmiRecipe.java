@@ -1,5 +1,6 @@
 package igentuman.nc.compat.emi;
 
+import igentuman.nc.util.TextUtils;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
 import static igentuman.nc.util.TextUtils.scaledFormat;
 
 /** EMI display for a fusion fuel recipe. */
@@ -98,14 +100,14 @@ public class FusionEmiRecipe implements EmiRecipe {
                     .recipeContext(this);
         }
         widgets.addText(Component.literal("→"), 9, 9, 0xFF404040, false);
-        widgets.addText(Component.translatable("gui.nuclearcraft.fusion.energy", scaledFormat(recipe.energy())),
+        widgets.addText(__("gui.nuclearcraft.fusion.energy", TextUtils.formatEnergyRate(recipe.energy())),
                 WIDTH / 2, ENERGY_TEXT_Y, 0xFF404040, false)
                 .horizontalAlign(TextWidget.Alignment.CENTER);
         widgets.addTooltipText(List.of(
-                Component.translatable("gui.nuclearcraft.fusion.energy", scaledFormat(recipe.energy())),
-                Component.translatable("gui.nuclearcraft.fusion.temperature",
+                __("gui.nuclearcraft.fusion.energy", TextUtils.formatEnergyRate(recipe.energy())),
+                __("gui.nuclearcraft.fusion.temperature",
                         scaledFormat(recipe.optimalTemperature())),
-                Component.translatable("gui.nuclearcraft.recipe.time", recipe.processTime())
+                __("gui.nuclearcraft.recipe.time", recipe.processTime())
         ), 49, 4, 48, 42);
     }
 }

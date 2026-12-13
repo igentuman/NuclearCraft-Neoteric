@@ -20,6 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category describing the weighted ore pools used by in-situ veins. */
 public class OreVeinRecipeCategory implements IRecipeCategory<OreVeinRecipe> {
 
@@ -44,7 +46,7 @@ public class OreVeinRecipeCategory implements IRecipeCategory<OreVeinRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.ore_veins");
+        return __("gui.nuclearcraft.ore_veins");
     }
 
     @Override
@@ -71,14 +73,14 @@ public class OreVeinRecipeCategory implements IRecipeCategory<OreVeinRecipe> {
                             .map(stack -> stack.copyWithCount(ore.ingredient().count()))
                             .toList())
                     .addRichTooltipCallback((view, tooltip) -> tooltip.add(
-                            Component.translatable("gui.nuclearcraft.ore_veins.weight", ore.weight())));
+                            __("gui.nuclearcraft.ore_veins.weight", ore.weight())));
         }
     }
 
     @Override
     public void draw(OreVeinRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics,
                      double mouseX, double mouseY) {
-        Component name = Component.translatable("nc.ore_vein." + recipe.getId().getPath());
+        Component name = __("nc.ore_vein." + recipe.getId().getPath());
         graphics.drawString(Minecraft.getInstance().font, name.copy().withStyle(ChatFormatting.DARK_GRAY),
                 4, 27, 0x404040, false);
     }

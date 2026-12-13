@@ -1,5 +1,7 @@
 package igentuman.nc.block_entity;
 
+import net.minecraft.server.level.ServerLevel;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.block.UniversalProcessorBlock;
 import igentuman.nc.block_entity.catalyst.Catalyst;
 import igentuman.nc.block_entity.catalyst.CatalystDef;
@@ -37,6 +39,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** Block entity for single-block processing machines; runs recipes with redstone control and catalyst modifiers. */
 public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvider {
 
@@ -50,8 +54,25 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
 
     private final Map<CatalystType, Catalyst> activeCatalysts = new EnumMap<>(CatalystType.class);
     private boolean validatorsInstalled = false;
-    private boolean catalystListenerInstalled = false;
     private boolean catalystsDirty = true;
+
+    @NBTField(syncToClient = true)
+    private int energyUpgradeCount;
+
+    public int energyUpgradeCount() {
+        if (level instanceof ServerLevel) refreshCatalysts();
+        return energyUpgradeCount;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel) {
+            installSlotValidators();
+            catalystsDirty = true;
+            refreshCatalysts();
+        }
+    }
 
     public UniversalProcessorBE(BlockPos pos, BlockState state, String name) {
         super(ModEntries.get(name).blockEntity().get(), pos, state, name);
@@ -61,15 +82,21 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
         if (contentHandler.hasItemCapability()) {
             contentHandler.getItemHandler().setSideInsertLocked(true);
         }
+        installCatalystListener();
     }
 
     @Override
     public void serverTick() {
         if (name != null && !ModEntries.isEnabled(name)) return;
         installSlotValidators();
-        installCatalystListener();
-        if (redstoneMode == 1 && level != null && !level.hasNeighborSignal(worldPosition)) return;
         refreshCatalysts();
+        if (redstoneMode == 1 && level != null && !level.hasNeighborSignal(worldPosition)) {
+            if (wasChanged) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                wasChanged = false;
+            }
+            return;
+        }
         recipeInfo.resetCatalystModifiers();
         for (Catalyst c : activeCatalysts.values()) c.preTick();
         updateUpgradeMultipliers();
@@ -103,20 +130,17 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
     }
 
     private void installCatalystListener() {
-        if (catalystListenerInstalled || level == null) return;
         ModEntry entry = ModEntries.get(name);
-        if (entry == null) return;
-        if (!entry.hasCatalysts() || !contentHandler.hasItemCapability()) {
-            catalystListenerInstalled = true;
-            return;
-        }
+        if (entry == null || !entry.hasCatalysts() || !contentHandler.hasItemCapability()) return;
         ItemCapDefinition cap = entry.itemCap();
         if (cap == null) return;
         int base = cap.inputSlots + cap.outputSlots + cap.globalSlots;
         contentHandler.getItemHandler().setSlotChangeListener(slot -> {
-            if (slot >= base) catalystsDirty = true;
+            if (slot >= base) {
+                catalystsDirty = true;
+                refreshCatalysts();
+            }
         });
-        catalystListenerInstalled = true;
     }
 
     /** Rebuilds {@link #activeCatalysts} from the per-type catalyst slots and refreshes each power. */
@@ -156,6 +180,14 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
         }
         Catalyst energy = activeCatalysts.get(CatalystType.ENERGY);
         int energyPower = energy == null ? 0 : energy.power;
+        var policy = ElectricalAccess.server();
+        var oldTier = policy.tier("processor_base", name).upgrade(energyUpgradeCount);
+        energyUpgradeCount = energyPower;
+        if (policy.eu() && oldTier != policy.tier("processor_base", name).upgrade(energyPower)
+                && level instanceof ServerLevel serverLevel) {
+            serverLevel.invalidateCapabilities(worldPosition);
+            serverLevel.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        }
         if (energyStorage != null && entry.energyCap() != null) {
             long baseCapacity = entry.energyCap().getCapacity();
             long bonus = baseCapacity * ((long) energyPower * EnergyCatalyst.CAPACITY_PERCENT_PER_POWER) / 100;
@@ -256,7 +288,7 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft." + name);
+        return __("block.nuclearcraft." + name);
     }
 
     @Nullable

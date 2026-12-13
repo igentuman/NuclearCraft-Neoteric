@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import igentuman.nc.handler.energy.EnergyTransfers;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,15 +71,7 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
         if (level == null || energyStorage.getEnergyStored() <= 0) return;
         int rate = energyStorage.getMaxEnergyStored();
         for (Direction direction : Direction.values()) {
-            IEnergyStorage neighbour = level.getCapability(
-                    Capabilities.EnergyStorage.BLOCK, worldPosition.relative(direction), direction.getOpposite());
-            if (neighbour == null) continue;
-            int canExtract = energyStorage.extractEnergy(rate, true);
-            if (canExtract <= 0) return;
-            int accepted = neighbour.receiveEnergy(canExtract, false);
-            if (accepted > 0) {
-                energyStorage.extractEnergy(accepted, false);
-            }
+            EnergyTransfers.adjacent(this, direction, false, rate);
         }
     }
 

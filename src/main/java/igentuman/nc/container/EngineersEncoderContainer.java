@@ -37,6 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class EngineersEncoderContainer extends AbstractContainerMenu {
 
     public static final int ENCODE_BTN = 0;
@@ -377,7 +379,7 @@ public class EngineersEncoderContainer extends AbstractContainerMenu {
     }
 
     public Component getTitle() {
-        return Component.translatable("container.nuclearcraft.engineers_encoder");
+        return __("container.nuclearcraft.engineers_encoder");
     }
 
     public BlockPos getBlockPos() {

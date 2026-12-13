@@ -1,5 +1,6 @@
 package igentuman.nc.compat.jei;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.recipe.FluidOutput;
 import igentuman.nc.recipe.fusion.FusionRecipe;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
 import static igentuman.nc.util.TextUtils.scaledFormat;
 
 /** JEI category for fusion fuel recipes with two fluid inputs and up to four fluid outputs. */
@@ -58,7 +60,7 @@ public class FusionRecipeCategory implements IRecipeCategory<FusionRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("screen.nuclearcraft.fusion_reactor");
+        return __("screen.nuclearcraft.fusion_reactor");
     }
 
     @Override
@@ -114,7 +116,7 @@ public class FusionRecipeCategory implements IRecipeCategory<FusionRecipe> {
             slot.draw(graphics, OUTPUT_POSITIONS[i][0], OUTPUT_POSITIONS[i][1]);
         }
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), 70, 9, 0x404040, false);
-        Component energy = Component.translatable("gui.nuclearcraft.fusion.energy", scaledFormat(recipe.energy()))
+        Component energy = __("gui.nuclearcraft.fusion.energy", TextUtils.formatEnergyRate(recipe.energy()))
                 .withStyle(ChatFormatting.DARK_GRAY);
         int energyX = (WIDTH - Minecraft.getInstance().font.width(energy)) / 2;
         graphics.drawString(Minecraft.getInstance().font, energy, energyX, ENERGY_TEXT_Y, 0x404040, false);
@@ -124,9 +126,9 @@ public class FusionRecipeCategory implements IRecipeCategory<FusionRecipe> {
     public void getTooltip(ITooltipBuilder tooltip, FusionRecipe recipe, IRecipeSlotsView recipeSlotsView,
                            double mouseX, double mouseY) {
         if (mouseX < 49 || mouseX > 97 || mouseY < 4 || mouseY > 46) return;
-        tooltip.add(Component.translatable("gui.nuclearcraft.fusion.energy", scaledFormat(recipe.energy())));
-        tooltip.add(Component.translatable("gui.nuclearcraft.fusion.temperature",
+        tooltip.add(__("gui.nuclearcraft.fusion.energy", TextUtils.formatEnergyRate(recipe.energy())));
+        tooltip.add(__("gui.nuclearcraft.fusion.temperature",
                 scaledFormat(recipe.optimalTemperature())));
-        tooltip.add(Component.translatable("gui.nuclearcraft.recipe.time", recipe.processTime()));
+        tooltip.add(__("gui.nuclearcraft.recipe.time", recipe.processTime()));
     }
 }

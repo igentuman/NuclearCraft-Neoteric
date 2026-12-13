@@ -22,6 +22,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category displaying a heat exchanger recipe with signed heat transfer. */
 public class HeatExchangerRecipeCategory implements IRecipeCategory<HeatExchangerRecipe> {
 
@@ -48,7 +50,7 @@ public class HeatExchangerRecipeCategory implements IRecipeCategory<HeatExchange
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.heat_exchanger");
+        return __("gui.nuclearcraft.heat_exchanger");
     }
 
     @Override
@@ -89,8 +91,8 @@ public class HeatExchangerRecipeCategory implements IRecipeCategory<HeatExchange
         slot.draw(graphics, WIDTH - 24, 4);
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), WIDTH / 2 - 3, 8, 0x404040, false);
         Component heat = recipe.heat() >= 0
-                ? Component.translatable("gui.nuclearcraft.heat_exchanger.heat_add", recipe.heat())
-                : Component.translatable("gui.nuclearcraft.heat_exchanger.heat_remove", -recipe.heat());
+                ? __("gui.nuclearcraft.heat_exchanger.heat_add", recipe.heat())
+                : __("gui.nuclearcraft.heat_exchanger.heat_remove", -recipe.heat());
         graphics.drawString(Minecraft.getInstance().font, heat.copy().withStyle(ChatFormatting.DARK_GRAY), 4, 26, 0x404040, false);
     }
 }

@@ -15,6 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 import static igentuman.nc.NuclearCraft.rl;
+import static igentuman.nc.util.TextUtils.__;
 
 public class CreativeParticleSourceScreen extends AbstractContainerScreen<UniversalProcessorContainer> {
 
@@ -135,9 +136,9 @@ public class CreativeParticleSourceScreen extends AbstractContainerScreen<Univer
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawCenteredString(font, title, imageWidth / 2, titleLabelY, 0xFFFFFF);
-        graphics.drawString(font, Component.translatable("gui.nuclearcraft.creative_particle_source.focus"),
+        graphics.drawString(font, __("gui.nuclearcraft.creative_particle_source.focus"),
                 10, 45, 0x404040, false);
-        graphics.drawString(font, Component.translatable("gui.nuclearcraft.creative_particle_source.energy"),
+        graphics.drawString(font, __("gui.nuclearcraft.creative_particle_source.energy"),
                 10, 65, 0x404040, false);
     }
 

@@ -1,5 +1,6 @@
 package igentuman.nc.compat.jei;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.recipe.fission.FissionFuelRecipe;
 import igentuman.nc.setup.ModEntries;
@@ -18,6 +19,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+
+import static igentuman.nc.util.TextUtils.__;
 
 /** JEI category displaying a fission fuel with its power, heat, and depletion stats. */
 public class FissionFuelRecipeCategory implements IRecipeCategory<FissionFuelRecipe> {
@@ -45,7 +48,7 @@ public class FissionFuelRecipeCategory implements IRecipeCategory<FissionFuelRec
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.fission_fuel");
+        return __("gui.nuclearcraft.fission_fuel");
     }
 
     @Override
@@ -77,11 +80,11 @@ public class FissionFuelRecipeCategory implements IRecipeCategory<FissionFuelRec
 
         var font = Minecraft.getInstance().font;
         int y = 26;
-        graphics.drawString(font, Component.translatable("tooltip.nuclearcraft.fuel.forge_energy", recipe.power() + " FE/t")
+        graphics.drawString(font, __("tooltip.nuclearcraft.fuel.forge_energy", TextUtils.formatEnergyRate(recipe.power()))
                 .withStyle(ChatFormatting.DARK_GRAY), 4, y, 0x404040, false);
-        graphics.drawString(font, Component.translatable("tooltip.nuclearcraft.fuel.heat", recipe.heat())
+        graphics.drawString(font, __("tooltip.nuclearcraft.fuel.heat", recipe.heat())
                 .withStyle(ChatFormatting.DARK_GRAY), 4, y + 10, 0x404040, false);
-        graphics.drawString(font, Component.translatable("tooltip.nuclearcraft.fuel.depletion", recipe.processTime())
+        graphics.drawString(font, __("tooltip.nuclearcraft.fuel.depletion", recipe.processTime())
                 .withStyle(ChatFormatting.DARK_GRAY), 4, y + 20, 0x404040, false);
     }
 }

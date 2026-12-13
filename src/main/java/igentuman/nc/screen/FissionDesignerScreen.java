@@ -339,7 +339,7 @@ public class FissionDesignerScreen extends AbstractContainerScreen<FissionDesign
         g.drawString(font, __("screen.nuclearcraft.designer.heat", fmt(simulator.heatPerTick)), statsX, y, color);
         g.drawString(font, __("screen.nuclearcraft.designer.cooling", fmt(simulator.coolingPerTick)), statsX, y += 11, color);
         g.drawString(font, __("screen.nuclearcraft.designer.net_heat", fmt(simulator.netHeat)), statsX, y += 11, color);
-        g.drawString(font, __("screen.nuclearcraft.designer.energy", fmt(simulator.energyPerTick)), statsX, y += 11, color);
+        g.drawString(font, __("screen.nuclearcraft.designer.energy", TextUtils.formatEnergyRate(simulator.energyPerTick)), statsX, y += 11, color);
         g.drawString(font, __("screen.nuclearcraft.designer.steam", simulator.steamPerTick), statsX, y += 11, color);
         g.drawString(font, __("screen.nuclearcraft.designer.irradiation", simulator.irradiation), statsX, y += 11, color);
         String meltdown = Double.isInfinite(simulator.meltdownTimeSeconds)

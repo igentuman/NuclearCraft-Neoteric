@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -28,6 +29,12 @@ public class MultiblockControllerContainer extends AbstractContainerMenu {
     private final MultiblockControllerBE blockEntity;
     private final ContainerData data;
     private final ContainerLevelAccess access;
+    private final SimpleContainerData exportData = new SimpleContainerData(2);
+
+    public long exportedEnergy() {
+        return Integer.toUnsignedLong(exportData.get(0)) | ((long) exportData.get(1) << 32);
+    }
+
     private final SlotsLayout slotsLayout;
 
     public MultiblockControllerContainer(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
@@ -44,6 +51,15 @@ public class MultiblockControllerContainer extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
 
         addDataSlots(this.data);
+        if (ElectricalAccess.scaledOutput(blockEntity)) {
+            addDataSlots(data == null ? exportData : new ContainerData() {
+                @Override public int get(int index) {
+                    return (int) (ElectricalAccess.exportedLastTick(blockEntity) >>> (index * 32));
+                }
+                @Override public void set(int index, int value) {}
+                @Override public int getCount() { return 2; }
+            });
+        }
 
         ModEntry entry = ModEntries.get(blockEntity.name);
         this.slotsLayout = entry.slotsLayout();

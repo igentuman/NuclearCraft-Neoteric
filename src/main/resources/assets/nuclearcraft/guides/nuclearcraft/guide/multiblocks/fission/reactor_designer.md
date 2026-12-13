@@ -28,7 +28,7 @@ The scrollable palette on the right holds the **Fuel Cell**, **Irradiation Chamb
 
 ## Live Simulation
 
-Every edit re-runs the reactor math and prints **Heat/t**, **Cooling/t**, **Net Heat**, **FE/t**, **Steam/t**, **Irradiation**, and **Meltdown Time**. Aim for a net heat of 0 for a fully stable reactor - meltdown time reads infinite once net heat is zero or negative. Pick your fuel from the searchable dropdown; it drives the heat and energy figures.
+Every edit re-runs the reactor math and prints **Heat/t**, **Cooling/t**, **Net Heat**, **Power**, **Steam/t**, **Irradiation**, and **Meltdown Time**. Aim for a net heat of 0 for a fully stable reactor - meltdown time reads infinite once net heat is zero or negative. Pick your fuel from the searchable dropdown; it drives the heat and energy figures.
 
 ## Placement Validation
 

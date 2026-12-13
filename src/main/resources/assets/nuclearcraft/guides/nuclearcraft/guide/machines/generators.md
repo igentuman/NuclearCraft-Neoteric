@@ -48,3 +48,7 @@ An **RTG** generates energy from the decay of its radioactive payload. Output is
 </Column>
 
 The **Steam Turbine** generates energy from steam produced by reactors.
+
+## Electrical connections
+
+The server can enable Forge Energy (FE), Modern Industrialization EU, or both. EU cables must match the machine's tier. Most generators start at LV. The Californium RTG starts at MV, and the Steam Turbine uses the processor base tier. Generator tooltips show their output in the server's chosen units.

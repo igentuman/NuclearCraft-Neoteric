@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -77,7 +78,7 @@ public class Energy {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (ModEntry entry : ENERGY_ENTRIES) {
-            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, entry.blockEntity().get(),
+            ElectricalAccess.registerBlock(event, entry.blockEntity().get(),
                     (be, side) -> be instanceof AbstractEnergyBE energy ? energy.getEnergyHandler(side) : null);
         }
     }

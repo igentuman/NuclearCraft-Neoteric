@@ -22,6 +22,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category displaying a fission reactor coolant boiling recipe. */
 public class BoilingRecipeCategory implements IRecipeCategory<BoilingRecipe> {
 
@@ -48,7 +50,7 @@ public class BoilingRecipeCategory implements IRecipeCategory<BoilingRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.fission_boiling");
+        return __("gui.nuclearcraft.fission_boiling");
     }
 
     @Override
@@ -90,7 +92,7 @@ public class BoilingRecipeCategory implements IRecipeCategory<BoilingRecipe> {
         slot.draw(graphics, WIDTH - 24, 4);
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), WIDTH / 2 - 3, 8, 0x404040, false);
         graphics.drawString(Minecraft.getInstance().font,
-                Component.translatable("gui.nuclearcraft.fission_boiling.heat", recipe.heatRequired())
+                __("gui.nuclearcraft.fission_boiling.heat", recipe.heatRequired())
                         .withStyle(ChatFormatting.DARK_GRAY), 4, 26, 0x404040, false);
     }
 }

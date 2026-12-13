@@ -26,6 +26,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class RedstoneDimmerBlock extends HorizontalDirectionalBlock {
 
     public static final MapCodec<RedstoneDimmerBlock> CODEC = simpleCodec(properties -> new RedstoneDimmerBlock());
@@ -139,6 +141,6 @@ public class RedstoneDimmerBlock extends HorizontalDirectionalBlock {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("block.nuclearcraft.redstone_dimmer.desc").withStyle(ChatFormatting.AQUA));
+        tooltip.add(__("block.nuclearcraft.redstone_dimmer.desc").withStyle(ChatFormatting.AQUA));
     }
 }

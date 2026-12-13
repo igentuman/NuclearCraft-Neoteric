@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 import static igentuman.nc.setup.entries.Crafter.ENGINEERS_ENCODER_MENU;
+import static igentuman.nc.util.TextUtils.__;
 
 public class EngineersEncoderProcessorTransferHandler implements IRecipeTransferHandler<EngineersEncoderContainer, UniversalProcessorRecipe> {
 
@@ -51,7 +52,7 @@ public class EngineersEncoderProcessorTransferHandler implements IRecipeTransfer
                                                          boolean maxTransfer, boolean doTransfer) {
         ResourceLocation id = ProcessorRecipes.idOf(player.level().getRecipeManager(), recipe);
         if (id == null) {
-            return helper.createUserErrorWithTooltip(Component.translatable("screen.nuclearcraft.crafter.no_recipe"));
+            return helper.createUserErrorWithTooltip(__("screen.nuclearcraft.crafter.no_recipe"));
         }
         if (doTransfer) {
             PacketDistributor.sendToServer(new PacketEncoderFillGrid(container.getBlockPos(), id));

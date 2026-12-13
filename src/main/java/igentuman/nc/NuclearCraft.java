@@ -1,5 +1,10 @@
 package igentuman.nc;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.minecraft.server.level.ServerPlayer;
 import igentuman.nc.block.MultiblockBlock;
 import igentuman.nc.block.MultiblockControllerBlock;
 import igentuman.nc.block.MultiblockPartBlock;
@@ -7,7 +12,6 @@ import igentuman.nc.api.particle.ParticleCapabilities;
 import igentuman.nc.entity.EntityFeralGhoul;
 import igentuman.nc.entity.EntityWastelandBoss;
 import igentuman.nc.entity.anomaly.AnomalyEntity;
-import igentuman.nc.item.ResoniteCrystalItem;
 import igentuman.nc.setup.entries.Anomalies;
 import igentuman.nc.setup.entries.Ghouls;
 import igentuman.nc.block_entity.GlobalBlockEntity;
@@ -47,8 +51,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import igentuman.nc.handler.energy.ElectricalAccess;
+import igentuman.nc.config.ElectricalConfig;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -135,12 +139,21 @@ public class NuclearCraft {
         modContainer.registerConfig(ModConfig.Type.COMMON, Multiblocks.SPEC, MODID + "/multiblocks.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, igentuman.nc.config.Bomb.SPEC, MODID + "/bomb.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, igentuman.nc.config.Q36.SPEC, MODID + "/q36.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, ElectricalConfig.SPEC, MODID + "/energy.toml");
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> ElectricalAccess.start());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> ElectricalAccess.refresh(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ElectricalAccess.stop());
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) ElectricalAccess.sync(player);
+        });
         modContainer.registerConfig(ModConfig.Type.CLIENT, igentuman.nc.config.Client.SPEC, MODID + "/client.toml");
     }
 
 
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        ElectricalAccess.initialize();
+        Set<BlockEntityType<?>> energyTypes = new HashSet<>();
         for (ModEntry entry : ModEntries.ENTRIES.values()) {
             if (entry.hasBlockEntity() && entry.itemCap() != null) {
                 event.registerBlockEntity(
@@ -166,17 +179,9 @@ public class NuclearCraft {
                         }
                 );
             }
-            if (entry.hasBlockEntity() && entry.energyCap() != null) {
-                event.registerBlockEntity(
-                        Capabilities.EnergyStorage.BLOCK,
-                        entry.blockEntity().get(),
-                        (be, side) -> {
-                            if (be instanceof GlobalBlockEntity gbe) {
-                                return gbe.getEnergyHandler(side);
-                            }
-                            return null;
-                        }
-                );
+            if (entry.hasBlockEntity() && entry.energyCap() != null && energyTypes.add(entry.blockEntity().get())) {
+                ElectricalAccess.registerBlock(event, entry.blockEntity().get(),
+                        (be, side) -> be instanceof GlobalBlockEntity gbe ? gbe.getEnergyHandler(side) : null);
             }
         }
 
@@ -185,35 +190,13 @@ public class NuclearCraft {
         Energy.registerCapabilities(event);
         Pipes.registerCapabilities(event);
 
-        int qnpCap = Common.QNP_ENERGY_STORAGE.get();
-        event.registerItem(Capabilities.EnergyStorage.ITEM,
-                (stack, ctx) -> new ComponentEnergyStorage(
-                        stack, Registers.QNP_ENERGY.get(), qnpCap, qnpCap, qnpCap / 4),
-                ModEntries.get("qnp").item().get());
-
-        int hevCap = Common.HEV_ENERGY_STORAGE.get();
         var hevArmor = ModEntries.get("hev_armor").armorSetEntry();
         var hevPieces = java.util.List.of(hevArmor.helmet(), hevArmor.chestplate(), hevArmor.leggings(), hevArmor.boots());
+        ElectricalAccess.registerItem(event, ElectricalAccess::internalItem,
+                ModEntries.get("qnp").item().get(), ModEntries.get("resonite_crystal").item().get());
         for (var piece : hevPieces) {
-            event.registerItem(Capabilities.EnergyStorage.ITEM,
-                    (stack, ctx) -> new ComponentEnergyStorage(
-                            stack, Registers.HEV_ENERGY.get(), hevCap, 5000, hevCap / 4),
-                    piece.get());
+            ElectricalAccess.registerItem(event, ElectricalAccess::internalItem, piece.get());
         }
-        var resoniteItem = ModEntries.get("resonite_crystal").item().get();
-        event.registerItem(Capabilities.EnergyStorage.ITEM,
-                (stack, ctx) -> new IEnergyStorage() {
-                    private int fePerTick() { return ResoniteCrystalItem.feOutput(stack); }
-                    @Override public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
-                    @Override public int extractEnergy(int maxExtract, boolean simulate) {
-                        return Math.min(Math.max(0, maxExtract), fePerTick());
-                    }
-                    @Override public int getEnergyStored() { return fePerTick() > 0 ? Integer.MAX_VALUE : 0; }
-                    @Override public int getMaxEnergyStored() { return Integer.MAX_VALUE; }
-                    @Override public boolean canExtract() { return fePerTick() > 0; }
-                    @Override public boolean canReceive() { return false; }
-                },
-                resoniteItem);
 
         Fluid quantiteFluid = ModEntries.fluidOf("quantite_energy");
         if (quantiteFluid != null) {
@@ -258,11 +241,10 @@ public class NuclearCraft {
                         port.blockEntity().get(),
                         (be, side) -> be instanceof MultiblockPortBE part ? part.getFluidHandler(side) : null
                 );
-                event.registerBlockEntity(
-                        Capabilities.EnergyStorage.BLOCK,
-                        port.blockEntity().get(),
-                        (be, side) -> be instanceof MultiblockPortBE part ? part.getEnergyHandler(side) : null
-                );
+                if (energyTypes.add(port.blockEntity().get())) {
+                    ElectricalAccess.registerBlock(event, port.blockEntity().get(),
+                            (be, side) -> be instanceof MultiblockPortBE part ? part.getEnergyHandler(side) : null);
+                }
                 if (particlePortTypes.add(port.blockEntity().get())) {
                     event.registerBlockEntity(
                             ParticleCapabilities.BLOCK,

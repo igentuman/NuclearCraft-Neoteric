@@ -12,6 +12,8 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** Processor upgrade item whose tooltip reports the bonuses supplied by the hovered stack. */
 public class ProcessorUpgradeItem extends Item {
 
@@ -38,10 +40,10 @@ public class ProcessorUpgradeItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int count = stack.getCount();
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.upgrade." + type.key + ".description")
+        tooltip.add(__("tooltip.nuclearcraft.upgrade." + type.key + ".description")
                 .withStyle(ChatFormatting.GRAY));
         switch (type) {
-            case ENERGY -> tooltip.add(Component.translatable("tooltip.nuclearcraft.upgrade.energy_capacity",
+            case ENERGY -> tooltip.add(__("tooltip.nuclearcraft.upgrade.energy_capacity",
                             count * EnergyCatalyst.CAPACITY_PERCENT_PER_POWER)
                     .withStyle(ChatFormatting.GREEN));
             case SPEED -> addSpeed(tooltip, SpeedCatalyst.speedMultiplier(count));
@@ -57,12 +59,12 @@ public class ProcessorUpgradeItem extends Item {
     }
 
     private static void addSpeed(List<Component> tooltip, int speed) {
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.upgrade.speed_bonus", speed)
+        tooltip.add(__("tooltip.nuclearcraft.upgrade.speed_bonus", speed)
                 .withStyle(ChatFormatting.AQUA));
     }
 
     private static void addParallel(List<Component> tooltip, int parallel) {
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.upgrade.parallel_bonus", parallel)
+        tooltip.add(__("tooltip.nuclearcraft.upgrade.parallel_bonus", parallel)
                 .withStyle(ChatFormatting.GOLD));
     }
 }

@@ -16,6 +16,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class PlacementRuleCategory implements IRecipeCategory<PlacementRuleRecipe> {
     public static final RecipeType<PlacementRuleRecipe> HEAT_SINK =
             RecipeType.create(NuclearCraft.MODID, "heat_sink_placement", PlacementRuleRecipe.class);
@@ -38,7 +40,7 @@ public class PlacementRuleCategory implements IRecipeCategory<PlacementRuleRecip
 
     @Override public RecipeType<PlacementRuleRecipe> getRecipeType() { return type; }
     @Override public Component getTitle() {
-        return Component.translatable("jei.category." + NuclearCraft.MODID + "." + type.getUid().getPath());
+        return __("jei.category." + NuclearCraft.MODID + "." + type.getUid().getPath());
     }
     @Override public int getWidth() { return 176; }
     @Override public int getHeight() { return 122; }
@@ -58,7 +60,7 @@ public class PlacementRuleCategory implements IRecipeCategory<PlacementRuleRecip
     @Override
     public void draw(PlacementRuleRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
         var font = Minecraft.getInstance().font;
-        graphics.drawString(font, Component.translatable("heat_sink.heat.descr", recipe.cooling()), 27, 8, 0xFFCC8A20, false);
+        graphics.drawString(font, __("heat_sink.heat.descr", recipe.cooling()), 27, 8, 0xFFCC8A20, false);
         for (int i = 0; i < recipe.conditions().size(); i++) {
             graphics.drawString(font, recipe.conditions().get(i).description(), 27, 34 + i * 22, 0xFF404040, false);
         }

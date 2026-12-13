@@ -6,11 +6,11 @@ import igentuman.nc.block_entity.pipe.PipeConnectorBE;
 import igentuman.nc.container.PipeConnectorContainer;
 import igentuman.nc.api.pipe.ConnectorMode;
 import igentuman.nc.api.pipe.PipeCapabilityType;
-import igentuman.nc.api.pipe.cap.NetworkEnergyStorage;
 import igentuman.nc.api.pipe.cap.NetworkFluidHandler;
 import igentuman.nc.api.pipe.cap.NetworkItemHandler;
 import igentuman.nc.setup.ModEntries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -37,8 +37,7 @@ public class Pipes {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, beType, (be, side) ->
                 be instanceof PipeConnectorBE c && c.getMode() == ConnectorMode.DEFAULT && c.isEnabled(PipeCapabilityType.FLUID)
                         ? new NetworkFluidHandler(c, side) : null);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, beType, (be, side) ->
-                be instanceof PipeConnectorBE c && c.getMode() == ConnectorMode.DEFAULT && c.isEnabled(PipeCapabilityType.ENERGY)
-                        ? new NetworkEnergyStorage(c, side) : null);
+        ElectricalAccess.registerBlock(event, beType, (be, side) ->
+                be instanceof PipeConnectorBE c ? c.feProxy(side) : null);
     }
 }

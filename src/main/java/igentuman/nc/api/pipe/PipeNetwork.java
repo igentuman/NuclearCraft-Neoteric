@@ -1,6 +1,8 @@
 package igentuman.nc.api.pipe;
 
 import igentuman.nc.block_entity.pipe.PipeConnectorBE;
+import igentuman.nc.handler.energy.TickEnergyBudget;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
@@ -22,6 +24,23 @@ public class PipeNetwork {
     private final EnumMap<PipeCapabilityType, Integer> destinationCacheVersion = new EnumMap<>(PipeCapabilityType.class);
     private final EnumMap<PipeCapabilityType, List<Long>> sourceCache = new EnumMap<>(PipeCapabilityType.class);
     private final EnumMap<PipeCapabilityType, Integer> sourceCacheVersion = new EnumMap<>(PipeCapabilityType.class);
+
+    final TickEnergyBudget euBudget = new TickEnergyBudget();
+    final LongOpenHashSet visitedEnergy = new LongOpenHashSet();
+    final LongOpenHashSet visitedSources = new LongOpenHashSet();
+    private boolean transferringEnergy;
+
+    boolean beginEnergy() {
+        if (transferringEnergy) return false;
+        transferringEnergy = true;
+        return true;
+    }
+
+    void endEnergy() {
+        visitedEnergy.clear();
+        visitedSources.clear();
+        transferringEnergy = false;
+    }
 
     public PipeNetwork(int id, ResourceKey<Level> dimension) {
         this.id = id;

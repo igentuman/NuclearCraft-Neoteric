@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI display for a fusion coolant recipe. */
 public class FusionCoolantEmiRecipe implements EmiRecipe {
 
@@ -78,7 +80,7 @@ public class FusionCoolantEmiRecipe implements EmiRecipe {
         widgets.addSlot(input, 6, 4);
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(outputIngredient, WIDTH - 24, 4).recipeContext(this);
-        widgets.addText(Component.translatable("gui.nuclearcraft.fusion_coolant.cooling", recipe.coolingRate()),
+        widgets.addText(__("gui.nuclearcraft.fusion_coolant.cooling", recipe.coolingRate()),
                 4, 27, 0xFF404040, false);
     }
 }

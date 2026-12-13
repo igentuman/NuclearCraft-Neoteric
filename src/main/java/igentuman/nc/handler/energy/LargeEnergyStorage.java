@@ -58,7 +58,7 @@ public class LargeEnergyStorage implements ILongEnergyStorage, INBTSerializable<
 
     @Override
     public long receiveEnergyL(long toReceive, boolean simulate) {
-        if (!canReceive()) return 0;
+        if (toReceive <= 0 || !canReceive()) return 0;
         long energyReceived = Math.min(capacity - energy, Math.min(maxReceive, toReceive));
         if (!simulate) energy += energyReceived;
         return energyReceived;
@@ -66,7 +66,7 @@ public class LargeEnergyStorage implements ILongEnergyStorage, INBTSerializable<
 
     @Override
     public long extractEnergyL(long toExtract, boolean simulate) {
-        if (!canExtract()) return 0;
+        if (toExtract <= 0 || !canExtract()) return 0;
         long energyExtracted = Math.min(energy, Math.min(maxExtract, toExtract));
         if (!simulate) energy -= energyExtracted;
         return energyExtracted;
@@ -80,6 +80,14 @@ public class LargeEnergyStorage implements ILongEnergyStorage, INBTSerializable<
     @Override
     public long getMaxEnergyStoredL() {
         return capacity;
+    }
+
+    public long insertionLimit() {
+        return maxReceive;
+    }
+
+    public long extractionLimit() {
+        return maxExtract;
     }
 
     @Override

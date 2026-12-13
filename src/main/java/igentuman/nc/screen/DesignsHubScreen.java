@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class DesignsHubScreen extends Screen {
 
     private static final int WIN_W = 460;
@@ -68,7 +70,7 @@ public class DesignsHubScreen extends Screen {
     private int fuelY;
 
     public DesignsHubScreen(FissionDesignerScreen parent) {
-        super(Component.translatable("screen.nuclearcraft.hub.title"));
+        super(__("screen.nuclearcraft.hub.title"));
         this.parent = parent;
     }
 
@@ -123,9 +125,9 @@ public class DesignsHubScreen extends Screen {
             scroll = 0;
             hydrateVisible();
         } else if (result instanceof HubResult.NetworkError<DesignListResponseDto> e) {
-            errorMessage = Component.translatable("screen.nuclearcraft.hub.list_network_error", e.message());
+            errorMessage = __("screen.nuclearcraft.hub.list_network_error", e.message());
         } else {
-            errorMessage = Component.translatable("screen.nuclearcraft.hub.list_failed");
+            errorMessage = __("screen.nuclearcraft.hub.list_failed");
         }
     }
 
@@ -201,10 +203,10 @@ public class DesignsHubScreen extends Screen {
         drawOutline(g, winX, winY, WIN_W, WIN_H, 0xFF5A5A5A);
         g.drawCenteredString(font, title, winX + WIN_W / 2, winY + 6, 0xFFFFFF);
 
-        drawButton(g, sortBtnX, controlsY, 90, Component.translatable("screen.nuclearcraft.hub.sort", sortLabel()), mouseX, mouseY);
+        drawButton(g, sortBtnX, controlsY, 90, __("screen.nuclearcraft.hub.sort", sortLabel()), mouseX, mouseY);
         int maxPage = Math.max(1, (int) Math.ceil(total / (double) PAGE_SIZE));
         drawButton(g, pagerPrevX, controlsY, 16, Component.literal("<"), mouseX, mouseY);
-        g.drawCenteredString(font, Component.translatable("screen.nuclearcraft.hub.page", page, maxPage), pagerPrevX - 55, controlsY + 4, 0xC0C0C0);
+        g.drawCenteredString(font, __("screen.nuclearcraft.hub.page", page, maxPage), pagerPrevX - 55, controlsY + 4, 0xC0C0C0);
         drawButton(g, pagerNextX, controlsY, 16, Component.literal(">"), mouseX, mouseY);
 
         fuelDropdown.draw(g, mouseX, mouseY, partialTicks);
@@ -221,11 +223,11 @@ public class DesignsHubScreen extends Screen {
         g.disableScissor();
 
         if (loading) {
-            g.drawCenteredString(font, Component.translatable("screen.nuclearcraft.hub.loading"), winX + WIN_W / 2, listY + listH / 2, 0xFFFFFF);
+            g.drawCenteredString(font, __("screen.nuclearcraft.hub.loading"), winX + WIN_W / 2, listY + listH / 2, 0xFFFFFF);
         } else if (errorMessage != null) {
             g.drawCenteredString(font, errorMessage, winX + WIN_W / 2, listY + listH / 2, 0xFF6060);
         } else if (items.isEmpty()) {
-            g.drawCenteredString(font, Component.translatable("screen.nuclearcraft.hub.no_designs"), winX + WIN_W / 2, listY + listH / 2, 0xC0C0C0);
+            g.drawCenteredString(font, __("screen.nuclearcraft.hub.no_designs"), winX + WIN_W / 2, listY + listH / 2, 0xC0C0C0);
         }
 
         fuelDropdown.drawOverlay(g, mouseX, mouseY, partialTicks);
@@ -236,9 +238,9 @@ public class DesignsHubScreen extends Screen {
 
     private Component sortLabel() {
         return switch (sortBy) {
-            case "votes" -> Component.translatable("screen.nuclearcraft.hub.sort.votes");
-            case "size" -> Component.translatable("screen.nuclearcraft.hub.sort.size");
-            default -> Component.translatable("screen.nuclearcraft.hub.sort.new");
+            case "votes" -> __("screen.nuclearcraft.hub.sort.votes");
+            case "size" -> __("screen.nuclearcraft.hub.sort.size");
+            default -> __("screen.nuclearcraft.hub.sort.new");
         };
     }
 
@@ -253,17 +255,17 @@ public class DesignsHubScreen extends Screen {
 
         int textX = x + PREVIEW_SIZE + 14;
         g.drawString(font, item.name, textX, y + 6, 0xFFFFFF, false);
-        g.drawString(font, Component.translatable("screen.nuclearcraft.hub.author", item.author), textX, y + 20, 0x909090, false);
+        g.drawString(font, __("screen.nuclearcraft.hub.author", item.author), textX, y + 20, 0x909090, false);
 
         DesignSimulator sim = simulators.get(item.id);
         Component statsLine;
         if (!fuelSelected) {
-            statsLine = Component.translatable("screen.nuclearcraft.hub.select_fuel");
+            statsLine = __("screen.nuclearcraft.hub.select_fuel");
         } else if (sim == null) {
-            statsLine = Component.translatable("screen.nuclearcraft.hub.loading_stats");
+            statsLine = __("screen.nuclearcraft.hub.loading_stats");
         } else {
-            statsLine = Component.translatable("screen.nuclearcraft.hub.stats",
-                    TextUtils.scaledFormat(sim.energyPerTick), sim.steamPerTick, TextUtils.numberFormat(sim.netHeat));
+            statsLine = __("screen.nuclearcraft.hub.stats",
+                    TextUtils.formatEnergyRate(sim.energyPerTick), sim.steamPerTick, TextUtils.numberFormat(sim.netHeat));
         }
         g.drawString(font, statsLine, textX, y + 36, 0xC0C0C0, false);
 
@@ -271,18 +273,18 @@ public class DesignsHubScreen extends Screen {
         if (msg != null) {
             g.drawString(font, msg, textX, y + 50, 0xFF6060, false);
         } else {
-            g.drawString(font, Component.translatable("screen.nuclearcraft.hub.score",
+            g.drawString(font, __("screen.nuclearcraft.hub.score",
                             String.format("%+d", item.upvotes), String.format("%+d", -item.downvotes), String.format("%.2f", item.score)),
                     textX, y + 50, 0x909090, false);
         }
 
         int btnY = y + ROW_H - 20;
         if (!HubConfig.adminSecret().isBlank()) {
-            drawSmallButton(g, x + WIN_W - 16 - 166, btnY, 54, Component.translatable("screen.nuclearcraft.hub.delete"), mouseX, mouseY);
+            drawSmallButton(g, x + WIN_W - 16 - 166, btnY, 54, __("screen.nuclearcraft.hub.delete"), mouseX, mouseY);
         }
-        drawSmallButton(g, x + WIN_W - 16 - 110, btnY, 26, Component.translatable("screen.nuclearcraft.hub.upvote"), mouseX, mouseY);
-        drawSmallButton(g, x + WIN_W - 16 - 80, btnY, 26, Component.translatable("screen.nuclearcraft.hub.downvote"), mouseX, mouseY);
-        drawSmallButton(g, x + WIN_W - 16 - 54, btnY, 54, Component.translatable("screen.nuclearcraft.designer.load"), mouseX, mouseY);
+        drawSmallButton(g, x + WIN_W - 16 - 110, btnY, 26, __("screen.nuclearcraft.hub.upvote"), mouseX, mouseY);
+        drawSmallButton(g, x + WIN_W - 16 - 80, btnY, 26, __("screen.nuclearcraft.hub.downvote"), mouseX, mouseY);
+        drawSmallButton(g, x + WIN_W - 16 - 54, btnY, 54, __("screen.nuclearcraft.designer.load"), mouseX, mouseY);
     }
 
     private void drawButton(GuiGraphics g, int x, int y, int w, Component text, int mouseX, int mouseY) {
@@ -391,11 +393,11 @@ public class DesignsHubScreen extends Screen {
             item.downvotes = s.value().downvotes;
             item.score = s.value().score;
         } else if (result instanceof HubResult.Forbidden<VoteResultDto>) {
-            rowMessages.put(item.id, Component.translatable("screen.nuclearcraft.hub.own_vote"));
+            rowMessages.put(item.id, __("screen.nuclearcraft.hub.own_vote"));
         } else if (result instanceof HubResult.RateLimited<VoteResultDto> r) {
-            rowMessages.put(item.id, Component.translatable("screen.nuclearcraft.hub.vote_rate_limited", r.retryAfterSeconds()));
+            rowMessages.put(item.id, __("screen.nuclearcraft.hub.vote_rate_limited", r.retryAfterSeconds()));
         } else {
-            rowMessages.put(item.id, Component.translatable("screen.nuclearcraft.hub.vote_failed"));
+            rowMessages.put(item.id, __("screen.nuclearcraft.hub.vote_failed"));
         }
     }
 
@@ -415,11 +417,11 @@ public class DesignsHubScreen extends Screen {
             rowMessages.remove(id);
             fetchPage();
         } else if (result instanceof HubResult.Forbidden<DeleteDesignResponseDto>) {
-            rowMessages.put(id, Component.translatable("screen.nuclearcraft.hub.delete_forbidden"));
+            rowMessages.put(id, __("screen.nuclearcraft.hub.delete_forbidden"));
         } else if (result instanceof HubResult.NotFound<DeleteDesignResponseDto>) {
-            rowMessages.put(id, Component.translatable("screen.nuclearcraft.hub.delete_not_found"));
+            rowMessages.put(id, __("screen.nuclearcraft.hub.delete_not_found"));
         } else {
-            rowMessages.put(id, Component.translatable("screen.nuclearcraft.hub.delete_failed"));
+            rowMessages.put(id, __("screen.nuclearcraft.hub.delete_failed"));
         }
     }
 

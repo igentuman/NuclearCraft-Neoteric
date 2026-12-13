@@ -92,7 +92,7 @@ public class FissionReactorPonderScenes {
         scene.world().showSection(util.select().position(2,2, 2), Direction.DOWN);
         scene.overlay().showText(50).pointAt(util.vector().topOf(2,2, 2)).text("Another way to get more energy and heat is to attach moderator blocks to fuel cells.");
         scene.idle(50);
-        scene.overlay().showText(50).text("Each moderator block face connected to a fuel cell increases FE generation by 17% and the heat rate by 33%.");
+        scene.overlay().showText(50).text("Each moderator block face connected to a fuel cell increases power generation by 17% and the heat rate by 33%.");
         scene.idle(20);
         scene.world().showSection(util.select().position(2,1, 1), Direction.DOWN);
         scene.idle(10);

@@ -13,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI recipe display for a nuclear-blast block transformation with its conversion chance. */
 public class NuclearBlastEmiRecipe implements EmiRecipe {
 
@@ -68,7 +70,7 @@ public class NuclearBlastEmiRecipe implements EmiRecipe {
         widgets.addSlot(input, 6, 4);
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(output, WIDTH - 24, 4).recipeContext(this);
-        widgets.addText(Component.translatable("gui.nuclearcraft.nuclear_blast.chance", (int) Math.round(recipe.chance() * 100) + "%")
+        widgets.addText(__("gui.nuclearcraft.nuclear_blast.chance", (int) Math.round(recipe.chance() * 100) + "%")
                 .withStyle(ChatFormatting.DARK_GRAY), 4, 28, 0xFF404040, false);
     }
 }

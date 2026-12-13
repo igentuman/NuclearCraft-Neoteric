@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -90,7 +91,7 @@ public class Crafter {
         BlockEntityType<EngineersCrafterBE> type = ENGINEERS_CRAFTING_TABLE_BE.get();
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type,
                 (be, side) -> be instanceof EngineersCrafterBE crafter ? crafter.getItemHandler(side) : null);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type,
+        ElectricalAccess.registerBlock(event, type,
                 (be, side) -> be instanceof EngineersCrafterBE crafter ? crafter.getEnergyHandler(side) : null);
     }
 }

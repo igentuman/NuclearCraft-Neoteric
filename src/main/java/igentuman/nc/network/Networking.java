@@ -11,7 +11,8 @@ import static igentuman.nc.NuclearCraft.MODID;
 public class Networking {
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MODID).versioned("2");
+        PayloadRegistrar registrar = event.registrar(MODID).versioned("3");
+        registrar.playToClient(PacketElectricalPolicy.TYPE, PacketElectricalPolicy.STREAM_CODEC, PacketElectricalPolicy::handle);
         registrar.playToServer(
                 PacketFluidTankClick.TYPE,
                 PacketFluidTankClick.STREAM_CODEC,

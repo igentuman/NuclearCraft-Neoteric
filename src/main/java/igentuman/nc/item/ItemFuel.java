@@ -35,7 +35,7 @@ public class ItemFuel extends Item {
         if (variant.equals("_tr")) {
             tooltip.add(TextUtils.applyFormat(__("tooltip.nuclearcraft.fuel.criticality", def.criticality), ChatFormatting.RED));
         } else {
-            tooltip.add(TextUtils.applyFormat(__("tooltip.nuclearcraft.fuel.forge_energy", TextUtils.formatEnergy(def.forgeEnergy)), ChatFormatting.BLUE));
+            tooltip.add(TextUtils.applyFormat(__("tooltip.nuclearcraft.fuel.forge_energy", TextUtils.formatEnergyRate(def.forgeEnergy)), ChatFormatting.BLUE));
         }
         tooltip.add(TextUtils.applyFormat(__("tooltip.nuclearcraft.fuel.heat", TextUtils.numberFormat(def.heat)), ChatFormatting.GOLD));
         tooltip.add(TextUtils.applyFormat(__("tooltip.nuclearcraft.fuel.depletion", TextUtils.formatTime(def.depletion)), ChatFormatting.GREEN));

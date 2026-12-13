@@ -2,6 +2,7 @@ package igentuman.nc.block_entity;
 
 import igentuman.nc.handler.SidedContentHandler;
 import igentuman.nc.handler.energy.LargeEnergyStorage;
+import igentuman.nc.handler.energy.EnergyNeighbors;
 import igentuman.nc.handler.sided.FluidCapabilityHandler;
 import igentuman.nc.handler.sided.ItemCapabilityHandler;
 import igentuman.nc.util.BoilingBuffer;
@@ -60,6 +61,12 @@ public class GlobalBlockEntity extends BlockEntity {
     /** Energy storage capability - null if no energy cap is defined in the ModEntry. */
     @Nullable
     public final LargeEnergyStorage energyStorage;
+    private EnergyNeighbors energyNeighbors;
+
+    public EnergyNeighbors energyNeighbors() {
+        if (energyNeighbors == null) energyNeighbors = new EnergyNeighbors(this);
+        return energyNeighbors;
+    }
 
     private final List<Field> booleanFields;
     private final List<Field> intFields;
@@ -114,6 +121,7 @@ public class GlobalBlockEntity extends BlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
+        energyNeighbors = null;
         if (level != null && level.isClientSide) stopSound();
     }
 

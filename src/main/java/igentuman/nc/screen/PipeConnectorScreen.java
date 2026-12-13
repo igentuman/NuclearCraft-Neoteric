@@ -1,11 +1,14 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.container.PipeConnectorContainer;
 import igentuman.nc.network.PacketPipeConnectorButton;
 import igentuman.nc.api.pipe.PipeCapabilityType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -39,10 +42,14 @@ public class PipeConnectorScreen extends AbstractContainerScreen<PipeConnectorCo
         super.init();
         for (PipeCapabilityType type : PipeCapabilityType.values()) {
             int row = type.index;
-            addRenderableWidget(new CapabilityCheckbox(
+            var box = addRenderableWidget(new CapabilityCheckbox(
                     leftPos + 10, topPos + 18 + row * 11, 52, 12,
                     capabilityLabel(type), buttonIdFor(type),
                     () -> menu.isCapabilityEnabled(type)));
+            var policy = ElectricalAccess.display();
+            if (type == PipeCapabilityType.ENERGY && policy.eu()) {
+                box.setTooltip(Tooltip.create(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector"))));
+            }
         }
         modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> send(PipeConnectorContainer.BTN_MODE))
                 .bounds(leftPos + 92, topPos + 58, 78, 20)

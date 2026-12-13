@@ -46,6 +46,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class EngineersCrafterBE extends BlockEntity {
 
     public static final int ENERGY_CAPACITY = 10_000;
@@ -204,7 +206,7 @@ public class EngineersCrafterBE extends BlockEntity {
         player.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
-                return Component.translatable("container.nuclearcraft.engineers_encoder");
+                return __("container.nuclearcraft.engineers_encoder");
             }
 
             @Override

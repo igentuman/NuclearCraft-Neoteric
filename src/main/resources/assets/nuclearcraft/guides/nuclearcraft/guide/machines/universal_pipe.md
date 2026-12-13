@@ -37,3 +37,7 @@ Cycle the transfer direction:
 ## Redstone
 
 Set **Redstone: Always** to always run, or **Redstone: On Signal** to run only while a signal is present.
+
+## Modern Industrialization cables
+
+With EU enabled, a connector uses the pipe tier from the server configuration. It defaults to HV. Match the tier at both ends of a route, or use a Modern Industrialization transformer between networks of different tiers. To connect a Modern Industrialization cable to the pipe network, enable **Energy** and set its connector to **Default**. If the cable loses the connection after an upgrade or configuration change, reconnect the face with the Modern Industrialization wrench.

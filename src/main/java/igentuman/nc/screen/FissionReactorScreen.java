@@ -91,7 +91,7 @@ public class FissionReactorScreen extends MultiblockControllerScreen {
     }
 
     private Component stat(String key, String value) {
-        return Component.translatable(key).append(": " + value).withStyle(ChatFormatting.GOLD);
+        return __(key).append(": " + value).withStyle(ChatFormatting.GOLD);
     }
 
     private boolean isSteamMode() {
@@ -99,7 +99,7 @@ public class FissionReactorScreen extends MultiblockControllerScreen {
     }
 
     private void line(GuiGraphics g, int x, int y, String key, String value) {
-        g.drawString(font, Component.translatable(key).append(": " + value).withStyle(ChatFormatting.DARK_GRAY),
+        g.drawString(font, __(key).append(": " + value).withStyle(ChatFormatting.DARK_GRAY),
                 x, y, 0x404040, false);
     }
 

@@ -1,6 +1,7 @@
 package igentuman.nc.screen.element;
 
 import igentuman.nc.util.TextUtils;
+import igentuman.nc.handler.energy.EnergyUnits;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -21,6 +22,12 @@ public class EnergyBar extends AbstractWidget {
     private int height = 70;
 
     private final Supplier<IEnergyStorage> energySupplier;
+    private Supplier<List<Component>> details = List::of;
+
+    public EnergyBar details(Supplier<List<Component>> lines) {
+        this.details = lines;
+        return this;
+    }
 
     public EnergyBar(int x, int y, Supplier<IEnergyStorage> energySupplier) {
         this(x, y, 12, 70, energySupplier);
@@ -46,8 +53,8 @@ public class EnergyBar extends AbstractWidget {
         graphics.fill(x, y, x + w, y + h, COLOR_BORDER);
         graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, COLOR_BG);
 
-        int stored = energy.getEnergyStored();
-        int max = energy.getMaxEnergyStored();
+        long stored = EnergyUnits.stored(energy);
+        long max = EnergyUnits.capacity(energy);
         if (max > 0 && stored > 0) {
             int fillHeight = (int) ((double) stored / max * (h - 2));
             int fillTop = y + h - 1 - fillHeight;
@@ -65,13 +72,10 @@ public class EnergyBar extends AbstractWidget {
         }
 
         if (isHovered) {
-            int safeStored = energy.getEnergyStored();
-            int safeMax = energy.getMaxEnergyStored();
-            graphics.renderComponentTooltip(
-                    Minecraft.getInstance().font,
-                    List.of(Component.literal(TextUtils.formatEnergy(safeStored) + " / " + TextUtils.formatEnergy(safeMax))),
-                    mouseX, mouseY
-            );
+            var tooltip = new java.util.ArrayList<Component>();
+            tooltip.add(Component.literal(TextUtils.formatEnergy(stored) + " / " + TextUtils.formatEnergy(max)));
+            tooltip.addAll(details.get());
+            graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
         }
     }
 

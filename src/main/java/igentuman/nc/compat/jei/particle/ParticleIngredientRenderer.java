@@ -32,7 +32,7 @@ public class ParticleIngredientRenderer implements IIngredientRenderer<ParticleS
         ParticleDefinition definition = Registers.PARTICLE_DEFINITION_REGISTRY.get(ingredient.particleId());
         tooltip.add(definition == null
                 ? Component.literal(ingredient.particleId().getPath())
-                : Component.translatable(definition.translationKey()));
+                : __(definition.translationKey()));
         if (ingredient.amount() > 0) {
             tooltip.add(__("tooltip.nuclearcraft.particlestack.amount", TextUtils.scaledFormat(ingredient.amount()))
                     .withStyle(ChatFormatting.GRAY));

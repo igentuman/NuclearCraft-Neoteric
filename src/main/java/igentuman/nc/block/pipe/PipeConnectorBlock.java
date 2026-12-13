@@ -10,6 +10,12 @@ import igentuman.nc.util.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import igentuman.nc.handler.energy.ElectricalAccess;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -99,12 +105,24 @@ public class PipeConnectorBlock extends Block implements EntityBlock {
         if (PipeNetworkManager.isPipeNode(level.getBlockState(np))) {
             return PipeConnection.PIPE;
         }
-        if (level instanceof Level lvl) {
+        if (level instanceof Level lvl && lvl.hasChunkAt(np)) {
             Direction opp = dir.getOpposite();
             if (lvl.getCapability(Capabilities.ItemHandler.BLOCK, np, opp) != null
-                    || lvl.getCapability(Capabilities.FluidHandler.BLOCK, np, opp) != null
-                    || lvl.getCapability(Capabilities.EnergyStorage.BLOCK, np, opp) != null) {
+                    || lvl.getCapability(Capabilities.FluidHandler.BLOCK, np, opp) != null) {
                 return PipeConnection.MACHINE;
+            }
+            var policy = lvl.isClientSide ? ElectricalAccess.display() : ElectricalAccess.server();
+            if (policy.fe()) {
+                var storage = lvl.getCapability(Capabilities.EnergyStorage.BLOCK, np, opp);
+                if (storage != null && (storage.canReceive() || storage.canExtract())) return PipeConnection.MACHINE;
+            }
+            if (policy.eu() && ElectricalAccess.bridge() != null) {
+                var tier = policy.tier("pipe", "pipe_connector");
+                if (lvl instanceof ServerLevel server) {
+                    var storage = ElectricalAccess.euBlock(server, np, opp, tier);
+                    if (storage != null && (storage.canReceive() || storage.canExtract())) return PipeConnection.MACHINE;
+                }
+                if (ElectricalAccess.bridge().cableMatches(level, np, tier)) return PipeConnection.MACHINE;
             }
         }
         return PipeConnection.NONE;
@@ -207,8 +225,49 @@ public class PipeConnectorBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof PipeConnectorBE connector
+                && connector.pendingEnergy() > 0) {
+            for (ItemStack drop : drops) {
+                if (drop.is(asItem())) {
+                    var tag = connector.pendingTag();
+                    tag.putString("id", "nuclearcraft:pipe_connector");
+                    drop.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+                    break;
+                }
+            }
+        }
+        return drops;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor,
+                                   BlockPos neighborPos, boolean moved) {
+        super.neighborChanged(state, level, pos, neighbor, neighborPos, moved);
+        if (!(level instanceof ServerLevel)) return;
+        for (Direction side : Direction.values()) {
+            if (pos.relative(side).equals(neighborPos)) {
+                var property = PROPERTY_BY_DIRECTION.get(side);
+                var connection = connectionFor(level, pos, side);
+                if (connection != state.getValue(property)) {
+                    level.setBlock(pos, state.setValue(property, connection), UPDATE_CLIENTS);
+                }
+                return;
+            }
+        }
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(TextUtils.applyFormat(__("block.nuclearcraft.pipe_connector.desc"), ChatFormatting.GRAY));
+        var policy = ElectricalAccess.display();
+        if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector")));
+        CustomData charge = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (charge != null) {
+            long pending = charge.copyTag().getLong("PendingEnergy");
+            if (pending > 0) tooltip.add(__("tooltip.nuclearcraft.pipe_pending_energy", TextUtils.formatEnergy(pending)));
+        }
     }
 }

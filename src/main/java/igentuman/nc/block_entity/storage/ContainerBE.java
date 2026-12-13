@@ -21,6 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class ContainerBE extends AbstractStorageBE implements MenuProvider {
 
     private UUID uuid;
@@ -138,7 +140,7 @@ public class ContainerBE extends AbstractStorageBE implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearcraft." + name);
+        return __("block.nuclearcraft." + name);
     }
 
     @Nullable

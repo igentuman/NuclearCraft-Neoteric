@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import static igentuman.nc.NuclearCraft.rl;
+import static igentuman.nc.util.TextUtils.__;
 
 public class ParticleSourceCategory implements IRecipeCategory<ParticleSourceRecipe> {
 
@@ -36,7 +37,7 @@ public class ParticleSourceCategory implements IRecipeCategory<ParticleSourceRec
 
     @Override
     public Component getTitle() {
-        return Component.translatable("jei.category.nuclearcraft.particle_source_info");
+        return __("jei.category.nuclearcraft.particle_source_info");
     }
 
     @Override

@@ -23,6 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category for multiblock turbine fluid conversion recipes. */
 public class TurbineRecipeCategory implements IRecipeCategory<TurbineRecipe> {
 
@@ -50,7 +52,7 @@ public class TurbineRecipeCategory implements IRecipeCategory<TurbineRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("screen.nuclearcraft.turbine");
+        return __("screen.nuclearcraft.turbine");
     }
 
     @Override
@@ -94,7 +96,7 @@ public class TurbineRecipeCategory implements IRecipeCategory<TurbineRecipe> {
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), WIDTH / 2 - 3, 8,
                 0x404040, false);
         graphics.drawString(Minecraft.getInstance().font,
-                Component.translatable("gui.nuclearcraft.turbine.power", Math.round(recipe.powerModifier() * 100) + "%")
+                __("gui.nuclearcraft.turbine.power", Math.round(recipe.powerModifier() * 100) + "%")
                         .withStyle(ChatFormatting.DARK_GRAY), 4, 27, 0x404040, false);
     }
 }

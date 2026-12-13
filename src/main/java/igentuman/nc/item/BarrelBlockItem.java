@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
 import static igentuman.nc.util.TextUtils.formatLiquid;
 
 public class BarrelBlockItem extends BlockItem {
@@ -23,9 +24,9 @@ public class BarrelBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         if (getBlock() instanceof AbstractStorageBlock block) {
             int capacity = StorageDefs.barrelCapacityMb(block.storageName());
-            tooltip.add(Component.translatable("tooltip.nuclearcraft.liquid_capacity",
+            tooltip.add(__("tooltip.nuclearcraft.liquid_capacity",
                     formatLiquid(capacity)).withStyle(ChatFormatting.BLUE));
         }
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
+        tooltip.add(__("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
     }
 }

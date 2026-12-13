@@ -8,6 +8,8 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import igentuman.nc.compat.PlacementRuleRecipe;
 import net.minecraft.network.chat.Component;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class PlacementRuleEmiRecipe extends BasicEmiRecipe {
     private final PlacementRuleRecipe rule;
 
@@ -23,7 +25,7 @@ public class PlacementRuleEmiRecipe extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         widgets.addSlot(inputs.get(0), 4, 4).recipeContext(this);
-        widgets.addText(Component.translatable("heat_sink.heat.descr", rule.cooling()), 27, 8, 0xFFCC8A20, false);
+        widgets.addText(__("heat_sink.heat.descr", rule.cooling()), 27, 8, 0xFFCC8A20, false);
         for (int i = 0; i < rule.conditions().size(); i++) {
             var condition = rule.conditions().get(i);
             if (!condition.alternatives().isEmpty()) {

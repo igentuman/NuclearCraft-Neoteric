@@ -13,6 +13,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class CraftDeniedScreen extends Screen {
 
     private static final int PANEL_W = 176;
@@ -30,7 +32,7 @@ public class CraftDeniedScreen extends Screen {
 
     public CraftDeniedScreen(Screen parent, List<CraftShortage<ItemStack>> items,
                              List<CraftShortage<FluidStack>> fluids, boolean tooComplex) {
-        super(Component.translatable("screen.nuclearcraft.crafter.denied_title"));
+        super(__("screen.nuclearcraft.crafter.denied_title"));
         this.parent = parent;
         this.items = items;
         this.fluids = fluids;
@@ -48,7 +50,7 @@ public class CraftDeniedScreen extends Screen {
         left = (width - PANEL_W) / 2;
         top = (height - panelH) / 2;
 
-        addRenderableWidget(Button.builder(Component.translatable("screen.nuclearcraft.crafter.back"), b -> onClose())
+        addRenderableWidget(Button.builder(__("screen.nuclearcraft.crafter.back"), b -> onClose())
                 .bounds(left + PANEL_W / 2 - 40, top + panelH - 24, 80, 20).build());
     }
 
@@ -69,7 +71,7 @@ public class CraftDeniedScreen extends Screen {
         NcPanel.drawCentered(g, font, title, left + PANEL_W / 2, top + 8, 0x404040);
 
         if (tooComplex) {
-            NcPanel.drawCentered(g, font, Component.translatable("screen.nuclearcraft.crafter.denied.too_complex"),
+            NcPanel.drawCentered(g, font, __("screen.nuclearcraft.crafter.denied.too_complex"),
                     left + PANEL_W / 2, top + 32, 0x802020);
             return;
         }
@@ -79,19 +81,19 @@ public class CraftDeniedScreen extends Screen {
             if (i < items.size()) {
                 ItemStack stack = items.get(i).stack();
                 g.renderItem(stack, left + 12, rowY);
-                g.drawString(font, Component.translatable("screen.nuclearcraft.crafter.denied.entry",
+                g.drawString(font, __("screen.nuclearcraft.crafter.denied.entry",
                         items.get(i).amount(), stack.getHoverName()), left + 34, rowY + 4, 0x404040, false);
             } else {
                 int f = i - items.size();
                 FluidStack fluid = fluids.get(f).stack();
                 GuiFluidRenderer.renderFluidTank(g, left + 12, rowY, 16, 16, fluid, Math.max(1, fluid.getAmount()));
-                g.drawString(font, Component.translatable("screen.nuclearcraft.crafter.denied.fluid_entry",
+                g.drawString(font, __("screen.nuclearcraft.crafter.denied.fluid_entry",
                         TextUtils.formatLiquid(fluids.get(f).amount()), fluid.getHoverName()), left + 34, rowY + 4, 0x404040, false);
             }
             rowY += ROW_H;
         }
         if (total() > MAX_ROWS) {
-            NcPanel.drawCentered(g, font, Component.translatable("screen.nuclearcraft.crafter.denied.more",
+            NcPanel.drawCentered(g, font, __("screen.nuclearcraft.crafter.denied.more",
                     total() - MAX_ROWS), left + PANEL_W / 2, rowY + 2, 0x606060);
         }
     }

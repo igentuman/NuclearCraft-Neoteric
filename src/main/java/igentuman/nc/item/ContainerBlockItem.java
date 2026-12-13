@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class ContainerBlockItem extends BlockItem {
 
     public ContainerBlockItem(Block block, Properties properties) {
@@ -45,7 +47,7 @@ public class ContainerBlockItem extends BlockItem {
         serverPlayer.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
-                return Component.translatable("block.nuclearcraft." + tier);
+                return __("block.nuclearcraft." + tier);
             }
 
             @Override
@@ -62,10 +64,10 @@ public class ContainerBlockItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.content_saved").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
+        tooltip.add(__("tooltip.nuclearcraft.content_saved").withStyle(ChatFormatting.GRAY));
+        tooltip.add(__("tooltip.nuclearcraft.use_wrench").withStyle(ChatFormatting.YELLOW));
         boolean magnet = isMagnetEnabled(stack);
-        tooltip.add(Component.translatable(magnet
+        tooltip.add(__(magnet
                         ? "tooltip.nuclearcraft.magnet.on"
                         : "tooltip.nuclearcraft.magnet.off")
                 .withStyle(magnet ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));

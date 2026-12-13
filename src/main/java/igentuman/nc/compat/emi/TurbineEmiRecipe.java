@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** EMI display for a multiblock turbine recipe. */
 public class TurbineEmiRecipe implements EmiRecipe {
 
@@ -78,7 +80,7 @@ public class TurbineEmiRecipe implements EmiRecipe {
         widgets.addSlot(input, 6, 4);
         widgets.addText(Component.literal("→"), WIDTH / 2 - 3, 8, 0xFF404040, false);
         widgets.addSlot(outputIngredient, WIDTH - 24, 4).recipeContext(this);
-        widgets.addText(Component.translatable("gui.nuclearcraft.turbine.power",
+        widgets.addText(__("gui.nuclearcraft.turbine.power",
                 Math.round(recipe.powerModifier() * 100) + "%"), 4, 27, 0xFF404040, false);
     }
 }

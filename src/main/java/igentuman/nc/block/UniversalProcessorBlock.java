@@ -1,5 +1,7 @@
 package igentuman.nc.block;
 
+import igentuman.nc.util.TextUtils;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import com.mojang.serialization.MapCodec;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.block_entity.UniversalProcessorBE;
@@ -165,6 +167,12 @@ public class UniversalProcessorBlock extends BaseEntityBlock {
 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(__("processor.description." + asItem().builtInRegistryHolder().getKey().location().getPath()).withStyle(ChatFormatting.GOLD));
+        String id = asItem().builtInRegistryHolder().getKey().location().getPath();
+        tooltipComponents.add(__("processor.description." + id).withStyle(ChatFormatting.GOLD));
+        var policy = ElectricalAccess.display();
+        var entry = ModEntries.get(id);
+        if (policy.eu() && entry != null && entry.energyCap() != null) {
+            tooltipComponents.add(TextUtils.electricalTier(policy.tier("processor_base", id)));
+        }
     }
 }

@@ -19,6 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 /** JEI category displaying nuclear-blast block transformations with their conversion chance. */
 public class NuclearBlastRecipeCategory implements IRecipeCategory<NuclearBlastRecipe> {
 
@@ -45,7 +47,7 @@ public class NuclearBlastRecipeCategory implements IRecipeCategory<NuclearBlastR
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gui.nuclearcraft.nuclear_blast");
+        return __("gui.nuclearcraft.nuclear_blast");
     }
 
     @Override
@@ -75,7 +77,7 @@ public class NuclearBlastRecipeCategory implements IRecipeCategory<NuclearBlastR
         slot.draw(graphics, WIDTH - 24, 4);
         graphics.drawString(Minecraft.getInstance().font, Component.literal("→"), WIDTH / 2 - 3, 8, 0x404040, false);
         graphics.drawString(Minecraft.getInstance().font,
-                Component.translatable("gui.nuclearcraft.nuclear_blast.chance", (int) Math.round(recipe.chance() * 100) + "%")
+                __("gui.nuclearcraft.nuclear_blast.chance", (int) Math.round(recipe.chance() * 100) + "%")
                         .withStyle(ChatFormatting.DARK_GRAY), 4, 28, 0x404040, false);
     }
 }

@@ -16,6 +16,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public final class ControllerSerialProvider implements SerialInterfaceProvider {
 
     private final Class<? extends OutputLevelSource> controllerType;
@@ -28,7 +30,7 @@ public final class ControllerSerialProvider implements SerialInterfaceProvider {
         this.modes = modes;
         this.defaultMode = defaultMode;
         this.documentation = new SerialProtocolDocumentationReference(
-                Component.translatable("tis3d.manual.serial_protocols." + protocol), protocol + ".md");
+                __("tis3d.manual.serial_protocols." + protocol), protocol + ".md");
     }
 
     @Override

@@ -4,6 +4,10 @@ import igentuman.nc.container.PipeConnectorContainer;
 import igentuman.nc.api.pipe.ConnectorMode;
 import igentuman.nc.api.pipe.PipeCapabilityType;
 import igentuman.nc.api.pipe.PipeNetwork;
+import igentuman.nc.api.pipe.PipeEnergyTransfer;
+import igentuman.nc.api.pipe.cap.NetworkEnergyStorage;
+import igentuman.nc.handler.energy.EnergyNeighbors;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import igentuman.nc.api.pipe.PipeNetworkManager;
 import igentuman.nc.api.pipe.RedstoneMode;
 import igentuman.nc.setup.ModEntries;
@@ -33,6 +37,10 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
     public static final int CAP_COUNT = 3;
 
     private PipeNetwork network;
+    private EnergyNeighbors energyNeighbors;
+    private final NetworkEnergyStorage[] feViews = new NetworkEnergyStorage[7];
+    private long pendingEnergy;
+    private boolean pendingEu;
     private ConnectorMode mode = ConnectorMode.DEFAULT;
     private RedstoneMode redstoneMode = RedstoneMode.ALWAYS;
     private final boolean[] enabledCaps = new boolean[CAP_COUNT];
@@ -74,6 +82,7 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
     public void setRedstoneMode(RedstoneMode redstoneMode) {
         this.redstoneMode = redstoneMode;
         setChanged();
+        if (level instanceof ServerLevel server) server.invalidateCapabilities(worldPosition);
     }
 
     public RedstoneMode cycleRedstoneMode() {
@@ -131,6 +140,51 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
         return sl.getCapability(cap, np, face.getOpposite());
     }
 
+    public boolean energyProxyAvailable() {
+        return !isRemoved() && mode == ConnectorMode.DEFAULT && isEnabled(PipeCapabilityType.ENERGY);
+    }
+
+    public IEnergyStorage feProxy(@Nullable Direction side) {
+        if (mode != ConnectorMode.DEFAULT || !isEnabled(PipeCapabilityType.ENERGY)) return null;
+        int index = side == null ? 6 : side.get3DDataValue();
+        if (feViews[index] == null) feViews[index] = new NetworkEnergyStorage(this, side);
+        return feViews[index];
+    }
+
+    public long transferEu(Direction side, boolean receive, long amount, boolean simulate) {
+        return PipeEnergyTransfer.passive(this, side, receive, true, amount, simulate);
+    }
+
+    public IEnergyStorage energyNeighbor(Direction face, boolean eu) {
+        if (!(level instanceof ServerLevel server)) return null;
+        BlockPos neighbor = worldPosition.relative(face);
+        if (!server.hasChunkAt(neighbor) || PipeNetworkManager.isPipeNode(server.getBlockState(neighbor))) return null;
+        if (energyNeighbors == null) energyNeighbors = new EnergyNeighbors(this);
+        return energyNeighbors.get(server, face, eu);
+    }
+
+    public long pendingEnergy() { return pendingEnergy; }
+    public boolean pendingEu() { return pendingEu; }
+
+    public void addPending(long fe, boolean eu) {
+        pendingEnergy += fe;
+        pendingEu = eu;
+        setChanged();
+    }
+
+    public void removePending(long fe) {
+        if (fe <= 0) return;
+        pendingEnergy -= fe;
+        setChanged();
+    }
+
+    public CompoundTag pendingTag() {
+        CompoundTag tag = new CompoundTag();
+        tag.putLong("PendingEnergy", pendingEnergy);
+        tag.putBoolean("PendingEu", pendingEu);
+        return tag;
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();
@@ -142,6 +196,7 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
     @Override
     public void setRemoved() {
         super.setRemoved();
+        energyNeighbors = null;
         if (level != null && !level.isClientSide()) {
             PipeNetworkManager.get(level.dimension()).unregisterConnectorBE(getBlockPos());
         }
@@ -150,6 +205,8 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
+        pendingEnergy = Math.max(0, tag.getLong("PendingEnergy"));
+        pendingEu = tag.getBoolean("PendingEu");
         if (tag.contains("EnabledCaps")) {
             byte mask = tag.getByte("EnabledCaps");
             for (int i = 0; i < enabledCaps.length; i++) {
@@ -178,6 +235,7 @@ public class PipeConnectorBE extends BlockEntity implements MenuProvider {
             }
         }
         tag.putByte("EnabledCaps", mask);
+        if (pendingEnergy > 0) tag.merge(pendingTag());
         tag.putInt("Mode", mode.ordinal());
         tag.putInt("RedstoneMode", redstoneMode.ordinal());
     }

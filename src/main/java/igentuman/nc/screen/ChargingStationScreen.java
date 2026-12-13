@@ -1,5 +1,6 @@
 package igentuman.nc.screen;
 
+import igentuman.nc.util.TextUtils;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.container.UniversalProcessorContainer;
 import igentuman.nc.network.PacketProcessorButtonPress;
@@ -51,7 +52,8 @@ public class ChargingStationScreen extends AbstractContainerScreen<UniversalProc
         addRenderableWidget(itemSlot);
 
         if (be.hasEnergyStorage()) {
-            addRenderableWidget(new EnergyBar(leftPos + 8, topPos + 10, () -> be.energyStorage));
+            addRenderableWidget(new EnergyBar(leftPos + 8, topPos + 10, () -> be.energyStorage)
+                    .details(() -> TextUtils.electricalDetails(be, be.energyStorage)));
         }
 
         FluidCapabilityHandler tanks = be.contentHandler.getFluidHandler();

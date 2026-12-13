@@ -1,5 +1,7 @@
 package igentuman.nc.setup;
 
+import igentuman.nc.handler.energy.ElectricalPolicy;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.compat.ponder.PonderUtil;
 import igentuman.nc.client.render.bomb.PrimedFissionBombRenderer;
@@ -212,6 +214,7 @@ public class Client {
 
     @SubscribeEvent
     static void onClientLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        ElectricalAccess.display(ElectricalPolicy.FE);
         igentuman.nc.client.gui.fission.designer.ClientFissionDesignCache.onLogout(event);
     }
 

@@ -90,7 +90,7 @@ public class FissionReactorPlanItem extends Item {
         }
         if (design.contains(FE_GEN_KEY)) {
             list.add(__("tooltip.nc.fission_reactor_plan.fe_gen",
-                    TextUtils.numberFormat(design.getInt(FE_GEN_KEY))).withStyle(ChatFormatting.GREEN));
+                    TextUtils.formatEnergyRate(design.getInt(FE_GEN_KEY))).withStyle(ChatFormatting.GREEN));
         }
         list.add(__("tooltip.nc.fission_reactor_plan.view", Component.keybind("key.use"))
                 .withStyle(ChatFormatting.GRAY));

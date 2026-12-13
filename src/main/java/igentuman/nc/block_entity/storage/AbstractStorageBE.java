@@ -34,6 +34,7 @@ public abstract class AbstractStorageBE extends GlobalBlockEntity {
         sideConfig[direction.ordinal()] = sideConfig[direction.ordinal()].next();
         setChanged();
         if (level != null) {
+            if (!level.isClientSide) level.invalidateCapabilities(worldPosition);
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
         return sideConfig[direction.ordinal()];

@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import static igentuman.nc.util.TextUtils.__;
+
 public class ParticleIngredientHelper implements IIngredientHelper<ParticleStack> {
 
     @Override
@@ -25,7 +27,7 @@ public class ParticleIngredientHelper implements IIngredientHelper<ParticleStack
         ParticleDefinition definition = Registers.PARTICLE_DEFINITION_REGISTRY.get(ingredient.particleId());
         return definition == null
                 ? ingredient.particleId().getPath()
-                : Component.translatable(definition.translationKey()).getString();
+                : __(definition.translationKey()).getString();
     }
 
     @Override

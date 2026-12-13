@@ -1,5 +1,6 @@
 package igentuman.nc.block_entity.kugelblitz;
 
+import net.minecraft.server.level.ServerLevel;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nc.util.NBTField;
@@ -25,6 +26,7 @@ public class EXPLProxyBE extends GlobalBlockEntity {
         this.core = core;
         this.corePos = core.getBlockPos();
         setChanged();
+        if (level instanceof ServerLevel server) server.invalidateCapabilities(worldPosition);
     }
 
     public BlockPos getCorePos() {
@@ -32,7 +34,8 @@ public class EXPLProxyBE extends GlobalBlockEntity {
     }
 
     public EXPLBE getCoreBE() {
-        if (core == null && level != null && !corePos.equals(BlockPos.ZERO)
+        if (core != null && core.isRemoved()) core = null;
+        if (core == null && level != null && !corePos.equals(BlockPos.ZERO) && level.hasChunkAt(corePos)
                 && level.getBlockEntity(corePos) instanceof EXPLBE be) {
             core = be;
         }

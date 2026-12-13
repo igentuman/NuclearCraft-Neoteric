@@ -7,6 +7,7 @@ import igentuman.nc.entity.anomaly.TeleportingAnomalyEntity;
 import igentuman.nc.setup.entries.Anomalies;
 import igentuman.nc.setup.level.ModDimensions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -60,6 +61,11 @@ public final class AnomalySpawnManager {
 
     private static void trySpawn(ServerLevel level, AnomalySavedData saved, AnomalyPlacement.PlannedAnomaly planned) {
         if (saved.isDestroyed(planned.cellId())) {
+            return;
+        }
+        int chunkX = SectionPos.blockToSectionCoord(planned.x());
+        int chunkZ = SectionPos.blockToSectionCoord(planned.z());
+        if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
             return;
         }
         BlockPos column = new BlockPos(planned.x(), 0, planned.z());

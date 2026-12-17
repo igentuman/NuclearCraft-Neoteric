@@ -1,0 +1,104 @@
+sourceSets {
+    smokeTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+def smokeRunId = UUID.randomUUID().toString()
+def gameTestDir = layout.buildDirectory.dir("smoke-tests/game-tests/${smokeRunId}").get().asFile
+minecraft.runs {
+    gameTestServer {
+        workingDirectory gameTestDir
+        property 'forge.enabledGameTestNamespaces', 'nuclearcraft_smoke'
+        property 'mixin.env.remapRefMap', 'true'
+        property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+        jvmArg '-Xmx2G'
+        mods {
+            nuclearcraft {
+                source sourceSets.main
+                source sourceSets.smokeTest
+            }
+        }
+    }
+}
+
+def dedicatedRuns = [
+    smokeServer: ['chunk-reload', 'sustained'],
+    smokeServerNormal: ['accelerator-normal', 'normal'],
+    smokeServerLoadOnReload: ['accelerator-load-on-reload', 'on-reload'],
+    smokeServerFission: ['fission-reload', null]
+]
+
+dedicatedRuns.each { runName, scenario ->
+    def (directory, acceleratorLoad) = scenario
+    def serverDir = layout.buildDirectory.dir("smoke-tests/${directory}/${smokeRunId}").get().asFile
+    def result = new File(serverDir, 'chunk-reload-result.txt')
+    minecraft.runs.create(runName) {
+        parent minecraft.runs.server
+        workingDirectory serverDir
+        property 'forge.logging.console.level', 'info'
+        if (acceleratorLoad != null) {
+            property 'nuclearcraft.smoke.chunkReload', result.absolutePath
+            property 'nuclearcraft.smoke.acceleratorLoad', acceleratorLoad
+        } else {
+            property 'nuclearcraft.smoke.fissionReload', result.absolutePath
+        }
+        args '--nogui'
+        mods {
+            nuclearcraft {
+                source sourceSets.main
+                source sourceSets.smokeTest
+            }
+        }
+    }
+    tasks.matching { it.name == "run${runName.capitalize()}" }.configureEach {
+        configureSmokeServer(delegate, serverDir, result, acceleratorLoad != null)
+    }
+}
+
+def configureSmokeServer(Task task, File serverDir, File result, boolean accelerator) {
+    task.doFirst {
+        serverDir.mkdirs()
+        def eula = file('server/eula.txt')
+        if (providers.gradleProperty('smokeAcceptEula').orNull == 'true') {
+            new File(serverDir, 'eula.txt').text = 'eula=true\n'
+        } else if (eula.isFile() && eula.readLines().any { it.trim() == 'eula=true' }) {
+            new File(serverDir, 'eula.txt').text = eula.text
+        } else {
+            throw new GradleException('Review the Minecraft EULA at https://aka.ms/MinecraftEULA, then run with -PsmokeAcceptEula=true or use an accepted server/eula.txt.')
+        }
+        if (accelerator) {
+            def configDir = new File(serverDir, 'config/NuclearCraft')
+            configDir.mkdirs()
+            new File(configDir, 'accelerator.toml').text = '[general]\nscale_preset = 2\n'
+        }
+        new File(serverDir, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:flat
+generate-structures=false
+view-distance=3
+simulation-distance=3
+enable-query=false
+enable-rcon=false
+'''
+    }
+    task.doLast {
+        def outcome = result.isFile() ? result.text.trim() : 'No result from Minecraft'
+        if (outcome != 'PASS') {
+            throw new GradleException("Chunk reload failed: ${outcome}. Logs: ${serverDir}/logs")
+        }
+    }
+}
+
+def dedicatedTasks = dedicatedRuns.keySet().collect { "run${it.capitalize()}".toString() }
+tasks.withType(JavaExec).matching { it.name == 'runGameTestServer' || it.name in dedicatedTasks }.configureEach {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    timeout = Duration.ofMinutes(8)
+}
+
+tasks.register('smokeTest') {
+    group = 'verification'
+    description = 'Runs the in-game NuclearCraft smoke tests in disposable Minecraft worlds.'
+    dependsOn 'runGameTestServer', dedicatedTasks
+}

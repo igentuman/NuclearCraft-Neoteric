@@ -397,6 +397,17 @@ public class FluidStackIngredientCreator implements IFluidStackIngredientCreator
         }
 
         @Override
+        public int getBatchAmount(FluidStack stack, int operations, int available) {
+            for (FluidStackIngredient ingredient : ingredients) {
+                int amount = ingredient.getBatchAmount(stack, operations, available);
+                if (amount > 0) {
+                    return amount;
+                }
+            }
+            return 0;
+        }
+
+        @Override
         public boolean hasNoMatchingInstances() {
             return Arrays.stream(ingredients).allMatch(InputIngredient::hasNoMatchingInstances);
         }

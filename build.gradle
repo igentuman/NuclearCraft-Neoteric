@@ -225,6 +225,9 @@ dependencies {
     compileOnly fg.deobf("curse.maven:refined-storage-243076:4844585")
 
     implementation fg.deobf("curse.maven:collections-of-optimizations-1630261:10145188")
+    implementation fg.deobf("curse.maven:fastchunkgen-1628827:10140982")
+    implementation fg.deobf("curse.maven:modernfix-790626:9861334")
+    implementation fg.deobf("curse.maven:radium-re-reforged-1649038:9434151")
 
     implementation fg.deobf("curse.maven:flib-661261:6369719")
     compileOnly fg.deobf("curse.maven:cyclic-239286:6373460")

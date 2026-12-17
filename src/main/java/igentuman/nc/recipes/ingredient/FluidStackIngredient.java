@@ -17,6 +17,11 @@ public abstract class FluidStackIngredient implements InputIngredient<@NotNull F
         return amount;
     }
 
+    public int getBatchAmount(FluidStack stack, int operations, int available) {
+        long required = getNeededAmount(stack) * operations;
+        return required > 0 && required <= available ? (int) required : 0;
+    }
+
     public FluidStackIngredient copy() {
         return IngredientCreatorAccess.fluid().from(this.serialize());
     }

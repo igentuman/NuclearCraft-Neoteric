@@ -21,7 +21,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
@@ -299,27 +298,28 @@ public abstract class AbstractRecipe implements Recipe<IgnoredIInventory> {
     }
 
     public boolean hasEnoughToConsume(SidedContentHandler contentHandler, int parallelProcessing) {
-        if(contentHandler.hasFluidCapability(null)) {
-            for (FluidStackIngredient inputFluid : inputFluids) {
-                FluidStackIngredient toConsume = inputFluid.copy();
-                toConsume.setAmount(inputFluid.getAmount() * parallelProcessing);
-                int i = 0;
-                assert contentHandler.fluidHandler != null;
-                boolean found = false;
-                for(FluidTank tank : contentHandler.fluidHandler.tanks) {
-                    if(contentHandler.inputFluidSlots <= i) break;
-                    FluidStack fluidStack = tank.getFluid();
-                    if(toConsume.test(fluidStack)) {
-                        found = true;
-                        break;
-                    }
-                    i++;
-                }
-                if (!found) {
-                    return false;
+        return planFluidInputs(contentHandler, parallelProcessing) != null
+                && hasEnoughItemInputs(contentHandler, parallelProcessing);
+    }
+
+    private int[] planFluidInputs(SidedContentHandler contentHandler, int parallelProcessing) {
+        int[] amounts = new int[contentHandler.inputFluidSlots];
+        ingredients:
+        for (FluidStackIngredient input : inputFluids) {
+            for (int tank = 0; tank < amounts.length; tank++) {
+                FluidStack fluid = contentHandler.fluidHandler.getFluidInSlot(tank);
+                int amount = input.getBatchAmount(fluid, parallelProcessing, fluid.getAmount() - amounts[tank]);
+                if (amount > 0) {
+                    amounts[tank] += amount;
+                    continue ingredients;
                 }
             }
+            return null;
         }
+        return amounts;
+    }
+
+    private boolean hasEnoughItemInputs(SidedContentHandler contentHandler, int parallelProcessing) {
         if(contentHandler.hasItemCapability(null)) {
             for (ItemStackIngredient inputItem : inputItems) {
                 ItemStackIngredient toConsume = inputItem.copy();
@@ -375,27 +375,14 @@ public abstract class AbstractRecipe implements Recipe<IgnoredIInventory> {
     }
 
     public boolean consumeInputs(SidedContentHandler contentHandler, int parallelProcessing) {
-        if (!hasEnoughToConsume(contentHandler, parallelProcessing)) {
+        int[] fluidAmounts = planFluidInputs(contentHandler, parallelProcessing);
+        if (fluidAmounts == null || !hasEnoughItemInputs(contentHandler, parallelProcessing)) {
             return false;
         }
-        if(contentHandler.hasFluidCapability(null)) {
-            for (FluidStackIngredient inputFluid : inputFluids) {
-                FluidStackIngredient toConsume = inputFluid.copy();
-                toConsume.setAmount(inputFluid.getAmount() * parallelProcessing);
-                int i = 0;
-                assert contentHandler.fluidHandler != null;
-                for(FluidTank tank : contentHandler.fluidHandler.tanks) {
-                    if(contentHandler.inputFluidSlots <= i) break;
-                    FluidStack fluidStack = tank.getFluid();
-                    if(toConsume.test(fluidStack)) {
-                        FluidStack holded = fluidStack.copy();
-                        holded.setAmount(toConsume.getAmount());
-                        contentHandler.fluidHandler.holdedInputs.add(holded);
-                        contentHandler.fluidHandler.tanks.get(i).drain(holded.getAmount(), EXECUTE);
-                        break;
-                    }
-                    i++;
-                }
+        for (int tank = 0; tank < fluidAmounts.length; tank++) {
+            if (fluidAmounts[tank] > 0) {
+                FluidStack drained = contentHandler.fluidHandler.tanks.get(tank).drain(fluidAmounts[tank], EXECUTE);
+                contentHandler.fluidHandler.holdedInputs.add(drained);
             }
         }
         if(contentHandler.hasItemCapability(null)) {

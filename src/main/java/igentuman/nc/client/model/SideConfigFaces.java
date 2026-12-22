@@ -8,8 +8,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,33 +33,38 @@ public final class SideConfigFaces {
                         location.withPath(path -> path.substring("models/".length(), path.length() - ".json".length())))));
     }
 
-    public static TextureAtlasSprite getFace(ModEntry entry, RelativeDirection relativeDirection) {
+    @Nullable
+    public static TextureAtlasSprite getFace(@Nullable ModEntry entry, RelativeDirection relativeDirection) {
         Minecraft minecraft = Minecraft.getInstance();
         var models = minecraft.getModelManager();
+        BakedModel missing = models.getMissingModel();
         Direction face = RelativeDirection.toAbsolute(relativeDirection, Direction.NORTH);
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(entry.block().get());
-        BakedModel override = models.getModel(ModelResourceLocation.standalone(blockId.withPrefix("side_config/")));
-        if (override != models.getMissingModel()) {
-            TextureAtlasSprite sprite = findFace(override, null, face);
+        if (entry != null && entry.block() != null) {
+            var override = ModelResourceLocation.standalone(entry.block().getId().withPrefix("side_config/"));
+            TextureAtlasSprite sprite = findFace(models.getModel(override), missing, null, face);
             if (sprite != null) return sprite;
-        }
 
-        if (!entry.customModel()) {
-            BlockState state = entry.block().get().defaultBlockState();
-            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+            if (!entry.customModel() && entry.block().isBound()) {
+                BlockState state = entry.block().get().defaultBlockState();
+                if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                    state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+                }
+                sprite = findFace(minecraft.getBlockRenderer().getBlockModel(state), missing, state, face);
+                if (sprite != null) return sprite;
             }
-            TextureAtlasSprite sprite = findFace(minecraft.getBlockRenderer().getBlockModel(state), state, face);
-            if (sprite != null) return sprite;
         }
 
-        BakedModel fallback = models.getModel(DEFAULT_MODEL);
-        TextureAtlasSprite sprite = findFace(fallback, null, face);
-        return sprite != null ? sprite : models.getMissingModel().getParticleIcon(ModelData.EMPTY);
+        TextureAtlasSprite sprite = findFace(models.getModel(DEFAULT_MODEL), missing, null, face);
+        if (sprite != null) return sprite;
+        return missing != null ? missing.getParticleIcon(ModelData.EMPTY) : null;
     }
 
     @Nullable
-    private static TextureAtlasSprite findFace(BakedModel model, @Nullable BlockState state, Direction face) {
+    static TextureAtlasSprite findFace(@Nullable BakedModel model, @Nullable BakedModel missing,
+                                       @Nullable BlockState state, Direction face) {
+        // Some model loaders return null instead of the missing model for absent overrides.
+        if (model == null || model == missing) return null;
+
         RandomSource random = RandomSource.create(42);
         var quads = new ArrayList<>(model.getQuads(state, face, random, ModelData.EMPTY, null));
         random.setSeed(42);

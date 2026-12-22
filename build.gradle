@@ -219,6 +219,8 @@ dependencies {
     implementation "curse.maven:ftb-quests-forge-289412:8885017"
     implementation "curse.maven:ftb-library-forge-404465:9008089"
 
+    implementation "curse.maven:modernfix-790626:9861439"
+
     def modernIndustrialization = "curse.maven:modern-industrialization-405388:9878258"
     def grandPower = "dev.technici4n:GrandPower:3.0.0"
     compileOnly modernIndustrialization

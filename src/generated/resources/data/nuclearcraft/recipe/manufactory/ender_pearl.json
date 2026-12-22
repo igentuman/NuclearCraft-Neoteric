@@ -9,7 +9,7 @@
     }
   ],
   "type": "nuclearcraft:manufactory",
-  "energy_per_tick": 25,
+  "energy_per_tick": 30,
   "item_inputs": [
     {
       "count": 1,

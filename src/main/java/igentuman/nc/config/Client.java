@@ -7,6 +7,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class Client {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+    public enum EnergyUnit { FE, EU }
+
+    public static final ModConfigSpec.EnumValue<EnergyUnit> PREFERRED_ENERGY_UNIT;
     public static final ModConfigSpec.EnumValue<NukeQuality> NUKE_QUALITY;
     public static final ModConfigSpec.IntValue NUKE_MATURE_HOLD_SECONDS;
     public static final ModConfigSpec.BooleanValue NUKE_THERMAL_REFRACTION;
@@ -14,12 +17,19 @@ public class Client {
 
     public static final ModConfigSpec SPEC;
 
+    public static volatile EnergyUnit preferredEnergyUnit = EnergyUnit.FE;
     public static NukeQuality nukeQuality = NukeQuality.AUTO;
     public static int nukeMatureHoldSeconds = 300;
     public static boolean nukeThermalRefraction = true;
     public static boolean nukeHudFlash = true;
 
     static {
+        BUILDER.push("energy");
+        PREFERRED_ENERGY_UNIT = BUILDER
+                .comment("Applies only when the server supports both FE and EU (fe_eu). EU also shows energy tiers.")
+                .defineEnum("preferred_energy_unit", EnergyUnit.FE);
+        BUILDER.pop();
+
         BUILDER.push("nuke");
         NUKE_QUALITY = BUILDER
                 .comment("AUTO follows Minecraft graphics: FAST uses LOW, FANCY and FABULOUS use HIGH. LOW, BALANCED and HIGH override it.")
@@ -39,6 +49,7 @@ public class Client {
     }
 
     public static void refresh() {
+        preferredEnergyUnit = PREFERRED_ENERGY_UNIT.get();
         nukeQuality = NUKE_QUALITY.get();
         nukeMatureHoldSeconds = NUKE_MATURE_HOLD_SECONDS.get();
         nukeThermalRefraction = NUKE_THERMAL_REFRACTION.get();

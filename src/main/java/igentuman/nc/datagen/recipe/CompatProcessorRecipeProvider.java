@@ -55,10 +55,10 @@ public class CompatProcessorRecipeProvider implements DataProvider {
 
         saves.add(save(output, "create", ALLOY_SMELTER, "brass_ingot",
                 List.of(tag("c:ingots/copper", 1), tag("c:ingots/zinc", 1)), tag("c:ingots/brass", 2),
-                300, ModRecipeProvider.ENERGY + 5));
+                300, ModRecipeProvider.ALLOY_SMELTER_ENERGY));
         saves.add(save(output, "create", ALLOY_SMELTER, "andesite_alloy",
                 List.of(item("minecraft:andesite", 1), tag("c:nuggets/iron", 1)), item("create:andesite_alloy", 1),
-                300, ModRecipeProvider.ENERGY + 5));
+                300, ModRecipeProvider.ALLOY_SMELTER_ENERGY));
         saves.add(save(output, "create", PRESSURIZER, "brass_sheet",
                 List.of(tag("c:ingots/brass", 1)), tag("c:plates/brass", 1)));
         saves.add(save(output, "create", ASSEMBLER, "rose_quartz",
@@ -74,7 +74,7 @@ public class CompatProcessorRecipeProvider implements DataProvider {
         }
         saves.add(save(output, "immersiveengineering", ALLOY_SMELTER, "constantan_ingot",
                 List.of(tag("c:ingots/copper", 1), tag("c:ingots/nickel", 1)), tag("c:ingots/constantan", 2),
-                300, ModRecipeProvider.ENERGY + 5));
+                300, ModRecipeProvider.ALLOY_SMELTER_ENERGY));
         for (String material : List.of("iron", "steel")) {
             saves.add(save(output, "immersiveengineering", ASSEMBLER, "component_" + material,
                     List.of(tag("c:plates/" + material, 4), tag("c:ingots/copper", 1)),
@@ -144,7 +144,7 @@ public class CompatProcessorRecipeProvider implements DataProvider {
     private CompletableFuture<?> save(CachedOutput output, String modId, String processor, String name,
                                       List<JsonObject> itemInputs, JsonObject result) {
         return save(output, modId, processor, name, itemInputs, result,
-                ModRecipeProvider.TIME, ModRecipeProvider.ENERGY + (processor.equals(ASSEMBLER) ? 25 : 0));
+                ModRecipeProvider.TIME, processor.equals(ASSEMBLER) ? ModRecipeProvider.ASSEMBLER_ENERGY : ModRecipeProvider.ENERGY);
     }
 
     private CompletableFuture<?> save(CachedOutput output, String modId, String processor, String name,

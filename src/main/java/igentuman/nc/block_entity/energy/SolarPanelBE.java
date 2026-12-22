@@ -10,7 +10,7 @@ public class SolarPanelBE extends AbstractEnergyBE {
     private final int generation;
 
     public SolarPanelBE(BlockEntityType<?> type, BlockPos pos, BlockState state, String name) {
-        super(type, pos, state, name, EnergyGenDefs.solarGeneration(name) * 32);
+        super(type, pos, state, name, bufferCapacity(EnergyGenDefs.solarGeneration(name), 32));
         this.generation = EnergyGenDefs.solarGeneration(name);
     }
 

@@ -32,7 +32,7 @@ public record PacketElectricalPolicy(ElectricalPolicy policy) implements CustomP
     private static PacketElectricalPolicy decode(RegistryFriendlyByteBuf buf) {
         var mode = buf.readEnum(ElectricalPolicy.Mode.class);
         boolean available = buf.readBoolean();
-        int ratio = Math.clamp(buf.readVarInt(), 1, 1_000);
+        int ratio = Math.clamp(buf.readVarInt(), 1, ElectricalPolicy.MAX_FE_PER_EU);
         var tiers = readTiers(buf);
         var overrides = readTiers(buf);
         var limits = new EnumMap<Tier, Long>(Tier.class);

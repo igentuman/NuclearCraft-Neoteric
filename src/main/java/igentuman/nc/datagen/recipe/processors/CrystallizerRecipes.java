@@ -11,9 +11,9 @@ import static igentuman.nc.datagen.recipe.ModRecipeProvider.*;
 public class CrystallizerRecipes {
 
     public static void crystallizer(RecipeOutput out) {
-        crystal(out, "salt",             Fluids.WATER,                   10000, ModRecipeProvider.part("salt", 1), 500, 125);
-        crystal(out, "redstone",         fluidOf("redstone"),            MOLTEN_INGOT, van(Items.REDSTONE, 1), 100, 25);
-        crystal(out, "glowstone",        fluidOf("glowstone"),           MOLTEN_INGOT, van(Items.GLOWSTONE_DUST, 1), 100, 25);
+        crystal(out, "salt",             Fluids.WATER,                   10000, ModRecipeProvider.part("salt", 1), 500, 130);
+        crystal(out, "redstone",         fluidOf("redstone"),            MOLTEN_INGOT, van(Items.REDSTONE, 1), 100, 30);
+        crystal(out, "glowstone",        fluidOf("glowstone"),           MOLTEN_INGOT, van(Items.GLOWSTONE_DUST, 1), 100, 30);
         crystal(out, "lapis",            fluidOf("lapis"),               MOLTEN_INGOT, van(Items.LAPIS_LAZULI, 1));
         crystal(out, "sulfur",           fluidOf("sulfur"),              MOLTEN_INGOT, ModRecipeProvider.dust("sulfur", 1));
         crystal(out, "boron_nitride",    fluidOf("boron_nitride_solution"), 250, ModRecipeProvider.dust("boron_nitride", 1));
@@ -23,10 +23,10 @@ public class CrystallizerRecipes {
         crystal(out, "calcium_sulfate",  fluidOf("calcium_sulfate_solution"), 250, ModRecipeProvider.dust("calcium_sulfate", 1));
         crystal(out, "sodium_fluoride",  fluidOf("sodium_fluoride_solution"), 250, ModRecipeProvider.dust("sodium_fluoride", 1));
         crystal(out, "potassium_fluoride", fluidOf("potassium_fluoride_solution"), 250, ModRecipeProvider.dust("potassium_fluoride", 1));
-        crystal(out, "sodium_hydroxide", fluidOf("sodium_hydroxide_solution"), 250, ModRecipeProvider.dust("sodium_hydroxide", 1), 100, 25);
-        crystal(out, "potassium_hydroxide", fluidOf("potassium_hydroxide_solution"), MOLTEN_INGOT, ModRecipeProvider.dust("potassium_hydroxide", 1), 100, 25);
-        crystal(out, "borax",            fluidOf("borax_solution"),      250, ModRecipeProvider.dust("borax", 1), 100, 25);
-        crystal(out, "irradiated_borax", fluidOf("irradiated_borax_solution"), 250, ModRecipeProvider.dust("irradiated_borax", 1), 100, 25);
+        crystal(out, "sodium_hydroxide", fluidOf("sodium_hydroxide_solution"), 250, ModRecipeProvider.dust("sodium_hydroxide", 1), 100, 30);
+        crystal(out, "potassium_hydroxide", fluidOf("potassium_hydroxide_solution"), MOLTEN_INGOT, ModRecipeProvider.dust("potassium_hydroxide", 1), 100, 30);
+        crystal(out, "borax",            fluidOf("borax_solution"),      250, ModRecipeProvider.dust("borax", 1), 100, 30);
+        crystal(out, "irradiated_borax", fluidOf("irradiated_borax_solution"), 250, ModRecipeProvider.dust("irradiated_borax", 1), 100, 30);
         crystal(out, "polonium",         fluidOf("polonium"),            1000, i(modItem("mekanism:pellet_polonium"), 1), 600);
 
         for (String material : LeacherRecipes.SLURRY_MATERIALS) {

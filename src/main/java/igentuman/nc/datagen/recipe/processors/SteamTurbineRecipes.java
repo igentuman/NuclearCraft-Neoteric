@@ -11,6 +11,6 @@ public class SteamTurbineRecipes {
 
     public static void steamTurbine(RecipeOutput out) {
         fluid2fluid(out, STEAM_TURBINE, "steam",               fluidOf("steam"),               100, Fluids.WATER,          100, 20);
-        fluid2fluid(out, STEAM_TURBINE, "high_pressure_steam",  fluidOf("high_pressure_steam"), 100, fluidOf("exhaust_steam"), 100, 40, 55);
+        fluid2fluid(out, STEAM_TURBINE, "high_pressure_steam",  fluidOf("high_pressure_steam"), 100, fluidOf("exhaust_steam"), 100, 40, 60);
     }
 }

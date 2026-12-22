@@ -1,6 +1,6 @@
 {
   "type": "nuclearcraft:crystallizer",
-  "energy_per_tick": 125,
+  "energy_per_tick": 130,
   "fluid_inputs": [
     {
       "amount": 10000,

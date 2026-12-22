@@ -93,7 +93,7 @@ public class Common {
         BUILDER.push("qnp");
         QNP_ENERGY_STORAGE = BUILDER
                 .comment("QNP internal FE capacity")
-                .defineInRange("energy_storage", 2097152, 1, Integer.MAX_VALUE);
+                .defineInRange("energy_storage", 2_100_000, 1, Integer.MAX_VALUE);
         QNP_ENERGY_PER_BLOCK = BUILDER
                 .comment("FE consumed per block mined")
                 .defineInRange("energy_per_block", 400, 1, Integer.MAX_VALUE);
@@ -151,7 +151,7 @@ public class Common {
         BUILDER.push("energy_storage");
         LIGHTNING_ROD_CHARGE = BUILDER
                 .comment("FE added to a battery block when lightning strikes a lightning rod attached to it. 0 disables")
-                .defineInRange("lightning_rod_charge", 1048576, 0, Integer.MAX_VALUE);
+                .defineInRange("lightning_rod_charge", 1_050_000, 0, Integer.MAX_VALUE);
         StorageDefs.BATTERIES.forEach((name, def) -> BATTERY_CAPACITY.put(name, BUILDER
                 .comment("FE capacity")
                 .defineInRange(name, def[0], 1, Integer.MAX_VALUE)));

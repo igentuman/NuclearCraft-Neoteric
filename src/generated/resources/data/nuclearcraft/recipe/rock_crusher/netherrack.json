@@ -9,7 +9,7 @@
     }
   ],
   "type": "nuclearcraft:rock_crusher",
-  "energy_per_tick": 105,
+  "energy_per_tick": 110,
   "item_inputs": [
     {
       "count": 2,

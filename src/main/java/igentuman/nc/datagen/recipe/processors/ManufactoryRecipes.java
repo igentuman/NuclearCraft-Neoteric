@@ -32,15 +32,15 @@ public class ManufactoryRecipes {
 
         grind(out, id, "coal",          Items.COAL,     dust("coal"),     1, 100);
         grind(out, id, "coal_graphite", dust("coal"),   dust("graphite"), 1, 100);
-        grind(out, id, "charcoal",      Items.CHARCOAL, dust("charcoal"), 1, 100, 25);
-        grind(out, id, "diamond",       Items.DIAMOND,  dust("diamond"),  1, 300, 75);
+        grind(out, id, "charcoal",      Items.CHARCOAL, dust("charcoal"), 1, 100, 30);
+        grind(out, id, "diamond",       Items.DIAMOND,  dust("diamond"),  1, 300, 80);
         grind(out, id, "emerald",       Items.EMERALD,  dust("emerald"),  1, 240, 60);
-        grind(out, id, "ender_pearl",   Items.ENDER_PEARL, dust("enderium"), 1, 240, 25);
+        grind(out, id, "ender_pearl",   Items.ENDER_PEARL, dust("enderium"), 1, 240, 30);
         grind(out, id, "quartz",        Items.QUARTZ,   dust("quartz"),   1);
         grind(out, id, "lapis",         Items.LAPIS_LAZULI, dust("lapis"), 1);
         grind(out, id, "obsidian",      Items.OBSIDIAN, dust("obsidian"), 1, 400);
         grind(out, id, "end_stone",     Items.END_STONE, dust("end_stone"), 1);
-        grind(out, id, "glowstone",     Items.GLOWSTONE, Items.GLOWSTONE_DUST, 4, 100, 25);
+        grind(out, id, "glowstone",     Items.GLOWSTONE, Items.GLOWSTONE_DUST, 4, 100, 30);
         grind(out, id, "cobblestone",   Items.COBBLESTONE, Items.SAND,  1);
         grind(out, id, "gravel",        Items.GRAVEL,      Items.FLINT, 1);
         grind(out, id, "blaze_rod",     Items.BLAZE_ROD,   Items.BLAZE_POWDER, 4);
@@ -55,13 +55,13 @@ public class ManufactoryRecipes {
         grind(out, id, "carobbiite",  gem("carobbiite"),  dust("potassium_fluoride"), 1);
 
         grind(out, id, "silicon_boule", part("silicon_boule"), part("silicon_wafer"), 2);
-        grind(out, id, "roasted_cocoa_beans", part("roasted_cocoa_beans"), part("ground_cocoa_nibs"), 1, 100, 25);
+        grind(out, id, "roasted_cocoa_beans", part("roasted_cocoa_beans"), part("ground_cocoa_nibs"), 1, 100, 30);
 
         rec(out, id, "rotten_flesh", new I[]{van(Items.ROTTEN_FLESH, 4)}, NF, new I[]{van(Items.LEATHER, 1)}, NF, 100);
-        rec(out, id, "sugar_cane",   new I[]{van(Items.SUGAR_CANE, 2)},   NF, new I[]{ModRecipeProvider.part("bioplastic", 1)}, NF, 200, 25);
-        rec(out, id, "porkchop",     new I[]{van(Items.PORKCHOP, 1)},     NF, new I[]{ModRecipeProvider.part("gelatin", 8)},    NF, 100, 25);
-        rec(out, id, "salmon",       new I[]{van(Items.SALMON, 1)},       NF, new I[]{ModRecipeProvider.part("gelatin", 2)},    NF, 100, 25);
-        rec(out, id, "cod",          new I[]{van(Items.COD, 1)},          NF, new I[]{ModRecipeProvider.part("gelatin", 2)},    NF, 100, 25);
-        rec(out, id, "wheat_seeds",  new I[]{van(Items.WHEAT_SEEDS, 1)},  NF, new I[]{ModRecipeProvider.part("flour", 2)},      NF, 100, 25);
+        rec(out, id, "sugar_cane",   new I[]{van(Items.SUGAR_CANE, 2)},   NF, new I[]{ModRecipeProvider.part("bioplastic", 1)}, NF, 200, 30);
+        rec(out, id, "porkchop",     new I[]{van(Items.PORKCHOP, 1)},     NF, new I[]{ModRecipeProvider.part("gelatin", 8)},    NF, 100, 30);
+        rec(out, id, "salmon",       new I[]{van(Items.SALMON, 1)},       NF, new I[]{ModRecipeProvider.part("gelatin", 2)},    NF, 100, 30);
+        rec(out, id, "cod",          new I[]{van(Items.COD, 1)},          NF, new I[]{ModRecipeProvider.part("gelatin", 2)},    NF, 100, 30);
+        rec(out, id, "wheat_seeds",  new I[]{van(Items.WHEAT_SEEDS, 1)},  NF, new I[]{ModRecipeProvider.part("flour", 2)},      NF, 100, 30);
     }
 }

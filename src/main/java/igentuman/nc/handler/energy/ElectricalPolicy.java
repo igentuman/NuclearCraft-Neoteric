@@ -4,6 +4,7 @@ import java.util.Map;
 
 public record ElectricalPolicy(Mode mode, boolean miAvailable, int fePerEu,
                                Map<String, Tier> tiers, Map<String, Tier> overrides, Map<Tier, Long> limits) {
+    public static final int MAX_FE_PER_EU = 1_000;
     public static final ElectricalPolicy FE = new ElectricalPolicy(Mode.FE, false, 10, Map.of(), Map.of(), Map.of());
 
     public ElectricalPolicy {

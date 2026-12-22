@@ -72,6 +72,8 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 
     public static final int TIME = 200;
     public static final int ENERGY = 50;
+    public static final int ASSEMBLER_ENERGY = ENERGY + 30;
+    public static final int ALLOY_SMELTER_ENERGY = ENERGY + 10;
     public static final int MOLTEN_INGOT = 90;
     public static final int MOLTEN_NUGGET = 10;
 
@@ -175,7 +177,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 
     public static void crush(RecipeOutput out, String name, Item in, int inN, I[] outs, int... modifiers) {
         int time = modifiers.length>0 ? modifiers[0] : TIME;
-        int power = modifiers.length>1 ? modifiers[1] : ENERGY + 55;
+        int power = modifiers.length>1 ? modifiers[1] : ENERGY + 60;
         rec(out, "rock_crusher", name, new I[]{i(in, inN)}, NF, outs, NF, time, power);
     }
 
@@ -188,7 +190,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 
     public static void assemble(RecipeOutput out, String name, Item o, int on, I[] ins, int... modifiers) {
         int time = modifiers.length>0 ? modifiers[0] : TIME;
-        int power = modifiers.length>1 ? modifiers[1] : ENERGY + 25;
+        int power = modifiers.length>1 ? modifiers[1] : ASSEMBLER_ENERGY;
         rec(out, "assembler", name, ins, NF, new I[]{i(o, on)}, NF, time, power);
     }
 
@@ -234,7 +236,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                        ItemLike output, int outCount, ItemLike a, int aCount, ItemLike b, int bCount, int...modifiers) {
         if (output == null || a == null || b == null) return;
         int time = modifiers.length>0 ? modifiers[0] : TIME;
-        int power = modifiers.length>1 ? modifiers[1] : ENERGY + 5;
+        int power = modifiers.length>1 ? modifiers[1] : ALLOY_SMELTER_ENERGY;
         UniversalProcessorRecipeBuilder.processor(processor)
                 .itemInput(a, aCount)
                 .itemInput(b, bCount)

@@ -13,7 +13,7 @@ public class RtgBE extends AbstractEnergyBE {
     private final String isotope;
 
     public RtgBE(BlockEntityType<?> type, BlockPos pos, BlockState state, String name) {
-        super(type, pos, state, name, EnergyGenDefs.rtgGeneration(name) * 8);
+        super(type, pos, state, name, bufferCapacity(EnergyGenDefs.rtgGeneration(name), 8));
         this.generation = EnergyGenDefs.rtgGeneration(name);
         this.radiation = EnergyGenDefs.rtgRadiation(name);
         this.isotope = EnergyGenDefs.rtgIsotope(name);

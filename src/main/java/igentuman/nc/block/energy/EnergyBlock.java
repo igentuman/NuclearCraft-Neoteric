@@ -3,10 +3,11 @@ package igentuman.nc.block.energy;
 import com.mojang.serialization.MapCodec;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.block_entity.energy.AbstractEnergyBE;
+import igentuman.nc.network.PacketEnergyStored;
 import igentuman.nc.setup.ModEntries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -57,7 +58,7 @@ public class EnergyBlock extends BaseEntityBlock {
                 : EnergyGenDefs.solarGeneration(name);
         tooltip.add(__(key, TextUtils.formatEnergyRate(generation)).withStyle(ChatFormatting.GRAY));
         var policy = ElectricalAccess.display();
-        if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("generator", name)));
+        if (TextUtils.showsEu(policy)) tooltip.add(TextUtils.electricalTier(policy.tier("generator", name)));
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
@@ -75,10 +76,8 @@ public class EnergyBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbstractEnergyBE be) {
-            player.sendSystemMessage(__("tooltip.nuclearcraft.energy_stored",
-                    TextUtils.formatElectrical(be.energyStorage.getEnergyStoredL(), false, ElectricalAccess.server()),
-                    TextUtils.formatElectrical(be.energyStorage.getMaxEnergyStoredL(), false, ElectricalAccess.server())).withStyle(ChatFormatting.BLUE));
+        if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof AbstractEnergyBE be) {
+            PacketEnergyStored.send(serverPlayer, be, be.energyStorage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

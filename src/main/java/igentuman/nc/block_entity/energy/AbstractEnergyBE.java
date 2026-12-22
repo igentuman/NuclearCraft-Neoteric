@@ -1,6 +1,8 @@
 package igentuman.nc.block_entity.energy;
 
 import igentuman.nc.block_entity.GlobalBlockEntity;
+import igentuman.nc.handler.energy.ElectricalPolicy;
+import igentuman.nc.handler.energy.EnergyTransfers;
 import igentuman.nc.handler.energy.LargeEnergyStorage;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nr.api.RadiationProfile;
@@ -17,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import igentuman.nc.handler.energy.EnergyTransfers;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,6 +34,12 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
     protected AbstractEnergyBE(BlockEntityType<?> type, BlockPos pos, BlockState state, String name, int capacity) {
         super(type, pos, state, name);
         this.energyStorage = LargeEnergyStorage.create(capacity, 0, capacity, this::setChanged);
+    }
+
+    protected static int bufferCapacity(int generation, int ticks) {
+        if (generation == 0) return 0;
+        long minimum = (long) ElectricalPolicy.MAX_FE_PER_EU + generation;
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(minimum, (long) generation * ticks));
     }
 
     @Nullable
@@ -52,7 +59,7 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
         int generated = generate();
         if (generated > 0) {
             int max = energyStorage.getMaxEnergyStored();
-            energyStorage.setEnergyStored(Math.min(max, energyStorage.getEnergyStored() + generated));
+            energyStorage.setEnergyStored(Math.min(max, energyStorage.getEnergyStoredL() + generated));
             setChanged();
         }
         pushEnergy();
@@ -123,6 +130,10 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("Energy")) {
             energyStorage.deserializeNBT(registries, tag.get("Energy"));
+            // Older generators saved buffers smaller than one EU. Preserve their charge on upgrade.
+            if (energyStorage.getMaxEnergyStoredL() < energyStorage.extractionLimit()) {
+                energyStorage.setCapacity(energyStorage.extractionLimit());
+            }
         }
     }
 }

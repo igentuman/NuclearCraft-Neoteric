@@ -1,6 +1,6 @@
 {
   "type": "nuclearcraft:chemical_reactor",
-  "energy_per_tick": 25,
+  "energy_per_tick": 30,
   "fluid_inputs": [
     {
       "amount": 90,

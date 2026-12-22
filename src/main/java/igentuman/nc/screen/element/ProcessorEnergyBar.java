@@ -76,7 +76,7 @@ public class ProcessorEnergyBar extends AbstractWidget {
             tooltip.add(Component.literal(TextUtils.formatEnergy(stored) + " / " + TextUtils.formatEnergy(max)));
             tooltip.add(__("tooltip.nuclearcraft.energy_per_tick", TextUtils.formatEnergyRate(processorBE.getEnergyPerTick())));
             tooltip.add(__("tooltip.nuclearcraft.speed_multiplier", processorBE.speedMultiplier));
-            if (policy.eu()) {
+            if (TextUtils.showsEu(policy)) {
                 var tier = ElectricalAccess.tier(policy, processorBE);
                 tooltip.addAll(TextUtils.electricalDetails(processorBE, processorBE.energyStorage));
                 if (tier != ElectricalPolicy.Tier.SUPERCONDUCTOR) {

@@ -2,9 +2,9 @@ package igentuman.nc.block.storage;
 
 import igentuman.nc.block_entity.storage.AbstractStorageBE;
 import igentuman.nc.block_entity.storage.BatteryBE;
-import net.minecraft.ChatFormatting;
+import igentuman.nc.network.PacketEnergyStored;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
@@ -13,11 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-
-import igentuman.nc.handler.energy.ElectricalAccess;
-import igentuman.nc.util.TextUtils;
-
-import static igentuman.nc.util.TextUtils.__;
 
 public class BatteryBlock extends AbstractStorageBlock {
 
@@ -46,10 +41,8 @@ public class BatteryBlock extends AbstractStorageBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BatteryBE battery) {
-            player.sendSystemMessage(__("tooltip.nuclearcraft.energy_stored",
-                    TextUtils.formatElectrical(battery.energyStorage.getEnergyStoredL(), false, ElectricalAccess.server()),
-                    TextUtils.formatElectrical(battery.energyStorage.getMaxEnergyStoredL(), false, ElectricalAccess.server())).withStyle(ChatFormatting.BLUE));
+        if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof BatteryBE battery) {
+            PacketEnergyStored.send(serverPlayer, battery, battery.energyStorage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

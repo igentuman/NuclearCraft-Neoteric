@@ -1,6 +1,6 @@
 {
   "type": "nuclearcraft:pump",
-  "energy_per_tick": 275,
+  "energy_per_tick": 280,
   "fluid_outputs": [
     {
       "amount": 500,

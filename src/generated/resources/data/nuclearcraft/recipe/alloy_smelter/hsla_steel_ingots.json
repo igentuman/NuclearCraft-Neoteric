@@ -9,7 +9,7 @@
     }
   ],
   "type": "nuclearcraft:alloy_smelter",
-  "energy_per_tick": 125,
+  "energy_per_tick": 130,
   "item_inputs": [
     {
       "count": 15,

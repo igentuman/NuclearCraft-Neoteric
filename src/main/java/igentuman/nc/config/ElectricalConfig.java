@@ -44,7 +44,7 @@ public final class ElectricalConfig {
                 .define("entry_tiers", ElectricalConfig::defaultEntries, value -> value instanceof Config);
         builder.push("transfer_limits");
         for (Tier tier : Tier.values()) {
-            LIMITS.put(tier, builder.defineInRange(tier.id, tier.defaultLimit, 1, Long.MAX_VALUE / 1_000));
+            LIMITS.put(tier, builder.defineInRange(tier.id, tier.defaultLimit, 1, Long.MAX_VALUE / ElectricalPolicy.MAX_FE_PER_EU));
         }
         SPEC = builder.pop(2).build();
     }

@@ -21,7 +21,7 @@
     }
   ],
   "type": "nuclearcraft:assembler",
-  "energy_per_tick": 75,
+  "energy_per_tick": 80,
   "item_inputs": [
     {
       "count": 1,

@@ -171,7 +171,7 @@ public class UniversalProcessorBlock extends BaseEntityBlock {
         tooltipComponents.add(__("processor.description." + id).withStyle(ChatFormatting.GOLD));
         var policy = ElectricalAccess.display();
         var entry = ModEntries.get(id);
-        if (policy.eu() && entry != null && entry.energyCap() != null) {
+        if (TextUtils.showsEu(policy) && entry != null && entry.energyCap() != null) {
             tooltipComponents.add(TextUtils.electricalTier(policy.tier("processor_base", id)));
         }
     }

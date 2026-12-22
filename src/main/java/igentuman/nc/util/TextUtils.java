@@ -1,5 +1,7 @@
 package igentuman.nc.util;
 
+import igentuman.nc.config.Client;
+import igentuman.nc.config.Client.EnergyUnit;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import igentuman.nc.handler.energy.LargeEnergyStorage;
 import igentuman.nc.handler.energy.ElectricalPolicy;
@@ -184,18 +186,23 @@ public class TextUtils
 		return formatElectrical(energy, true, ElectricalAccess.display());
 	}
 
-	public static String formatElectrical(double energy, boolean rate,
-										  ElectricalPolicy policy) {
+	public static boolean showsEu(ElectricalPolicy policy) {
+		return switch (policy.mode()) {
+			case FE, DISABLED -> false;
+			case EU -> true;
+			case BOTH -> Client.preferredEnergyUnit == EnergyUnit.EU;
+		};
+	}
+
+	public static String formatElectrical(double energy, boolean rate, ElectricalPolicy policy) {
 		String suffix = rate ? "/t" : "";
-		String fe = formatElectricalUnit(energy, "FE" + suffix);
-		if (!policy.eu()) return fe;
-		String eu = formatElectricalUnit(energy / policy.fePerEu(), "EU" + suffix);
-		return policy.fe() ? fe + " (" + eu + ")" : eu;
+		return showsEu(policy) ? formatElectricalUnit(energy / policy.fePerEu(), "EU" + suffix)
+				: formatElectricalUnit(energy, "FE" + suffix);
 	}
 
 	public static List<Component> electricalDetails(BlockEntity block, LargeEnergyStorage storage) {
 		var policy = ElectricalAccess.display();
-		if (!policy.eu() || storage == null) return List.of();
+		if (!showsEu(policy) || storage == null) return List.of();
 		var tier = ElectricalAccess.tier(policy, block);
 		long limit = policy.limit(tier);
 		long input = Math.min(storage.insertionLimit() / policy.fePerEu(), limit);

@@ -29,6 +29,7 @@ public class PipeConnectorScreen extends AbstractContainerScreen<PipeConnectorCo
 
     private Button modeButton;
     private Button redstoneButton;
+    private CapabilityCheckbox energyCheckbox;
 
     public PipeConnectorScreen(PipeConnectorContainer container, Inventory inv, Component name) {
         super(container, inv, name);
@@ -46,10 +47,7 @@ public class PipeConnectorScreen extends AbstractContainerScreen<PipeConnectorCo
                     leftPos + 10, topPos + 18 + row * 11, 52, 12,
                     capabilityLabel(type), buttonIdFor(type),
                     () -> menu.isCapabilityEnabled(type)));
-            var policy = ElectricalAccess.display();
-            if (type == PipeCapabilityType.ENERGY && policy.eu()) {
-                box.setTooltip(Tooltip.create(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector"))));
-            }
+            if (type == PipeCapabilityType.ENERGY) energyCheckbox = box;
         }
         modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> send(PipeConnectorContainer.BTN_MODE))
                 .bounds(leftPos + 92, topPos + 58, 78, 20)
@@ -87,6 +85,12 @@ public class PipeConnectorScreen extends AbstractContainerScreen<PipeConnectorCo
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         modeButton.setMessage(modeLabel());
         redstoneButton.setMessage(redstoneLabel());
+        var policy = ElectricalAccess.display();
+        boolean showTier = TextUtils.showsEu(policy);
+        if (showTier != (energyCheckbox.getTooltip() != null)) {
+            energyCheckbox.setTooltip(showTier
+                    ? Tooltip.create(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector"))) : null);
+        }
         super.render(graphics, mouseX, mouseY, partialTicks);
         renderTooltip(graphics, mouseX, mouseY);
     }

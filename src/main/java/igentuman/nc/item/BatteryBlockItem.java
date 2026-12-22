@@ -26,7 +26,7 @@ public class BatteryBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         if (getBlock() instanceof AbstractStorageBlock block) {
             var policy = ElectricalAccess.display();
-            if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("battery", block.storageName())));
+            if (TextUtils.showsEu(policy)) tooltip.add(TextUtils.electricalTier(policy.tier("battery", block.storageName())));
             int capacity = StorageDefs.batteryStorage(block.storageName());
             tooltip.add(__("tooltip.nuclearcraft.energy_capacity",
                     formatEnergy(capacity)).withStyle(ChatFormatting.BLUE));

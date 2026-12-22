@@ -263,7 +263,7 @@ public class PipeConnectorBlock extends Block implements EntityBlock {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(TextUtils.applyFormat(__("block.nuclearcraft.pipe_connector.desc"), ChatFormatting.GRAY));
         var policy = ElectricalAccess.display();
-        if (policy.eu()) tooltip.add(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector")));
+        if (TextUtils.showsEu(policy)) tooltip.add(TextUtils.electricalTier(policy.tier("pipe", "pipe_connector")));
         CustomData charge = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (charge != null) {
             long pending = charge.copyTag().getLong("PendingEnergy");

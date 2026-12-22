@@ -24,8 +24,8 @@ public class AlloySmelterRecipes {
         alloy(out, id, "steel_charcoal",        ingot("steel"),            1, dust("charcoal"),          3, dust("iron"),      1);
         alloy(out, id, "bronze",                ingot("bronze"),           4, dust("copper"),        3, dust("tin"),       1);
         alloy(out, id, "ferroboron",            ingot("ferroboron"),       2, dust("boron"),         1, dust("steel"),     1);
-        alloy(out, id, "hard_carbon",           ingot("hard_carbon"),      2, dust("graphite"),      1, dust("diamond"),   1, 200, 75);
-        alloy(out, id, "tough_alloy",           ingot("tough_alloy"),      2, dust("ferroboron"),    1, dust("lithium"),   1, 300, 75);
+        alloy(out, id, "hard_carbon",           ingot("hard_carbon"),      2, dust("graphite"),      1, dust("diamond"),   1, 200, 80);
+        alloy(out, id, "tough_alloy",           ingot("tough_alloy"),      2, dust("ferroboron"),    1, dust("lithium"),   1, 300, 80);
         alloy(out, id, "magnesium_diboride",    ingot("magnesium_diboride"), 3, dust("magnesium"),   1, dust("boron"),     2);
         alloy(out, id, "lithium_manganese_dioxide", ingot("lithium_manganese_dioxide"), 2, dust("lithium"), 1, dust("manganese_dioxide"), 1, 300);
         alloy(out, id, "lithium_manganese_oxide", ingot("lithium_manganese_oxide"), 2, dust("lithium"), 1, dust("manganese_oxide"), 1, 300);
@@ -46,11 +46,11 @@ public class AlloySmelterRecipes {
         alloy(out, id, "niobium_tin_ingots",       ingot("niobium_tin"),       3, ingot("niobium"),         2, ingot("tin"),       1, 800);
         alloy(out, id, "electrum_ingots",          ingot("electrum"),          2, Items.GOLD_INGOT,         1, ingot("silver"),    1, 600);
         alloy(out, id, "stainless_steel_ingots",   ingot("stainless_steel"),   2, ingot("steel"),           1, ingot("chromium"),  1, 800);
-        alloy(out, id, "thermoconducting_ingots",  ingot("thermoconducting"),  2, ingot("extreme"),         1, gem("boron_arsenide"), 1, 400, 75);
+        alloy(out, id, "thermoconducting_ingots",  ingot("thermoconducting"),  2, ingot("extreme"),         1, gem("boron_arsenide"), 1, 400, 80);
         alloy(out, id, "steel_ingots",             ingot("steel"),             1, dust("coal"),             3, Items.IRON_INGOT,   1, 300);
         alloy(out, id, "bronze_ingots",            ingot("bronze"),            4, Items.COPPER_INGOT,       3, ingot("tin"),       1, 300);
         alloy(out, id, "ferroboron_ingots",        ingot("ferroboron"),        2, ingot("boron"),           1, ingot("steel"),     1, 300);
-        alloy(out, id, "tough_alloy_ingots",       ingot("tough_alloy"),       2, ingot("ferroboron"),      1, ingot("lithium"),   1, 340, 75);
+        alloy(out, id, "tough_alloy_ingots",       ingot("tough_alloy"),       2, ingot("ferroboron"),      1, ingot("lithium"),   1, 340, 80);
         alloy(out, id, "magnesium_diboride_ingots", ingot("magnesium_diboride"), 3, ingot("magnesium"),     1, ingot("boron"),     2, 300);
         alloy(out, id, "lithium_manganese_dioxide_ingots", ingot("lithium_manganese_dioxide"), 2, ingot("lithium"), 1, ingot("manganese_dioxide"), 1, 360);
         alloy(out, id, "lithium_manganese_oxide_ingots", ingot("lithium_manganese_oxide"), 2, ingot("lithium"), 1, ingot("manganese_oxide"), 1, 360);
@@ -59,6 +59,6 @@ public class AlloySmelterRecipes {
         alloy(out, id, "lead_platinum_ingots",     ingot("lead_platinum"),     4, ingot("lead"),            3, ingot("platinum"),  1, 300);
         alloy(out, id, "extreme_ingots",           ingot("extreme"),           2, ingot("tough_alloy"),     1, ingot("hard_carbon"), 1, 300);
         alloy(out, id, "zircaloy_ingots",          ingot("zircaloy"),          8, ingot("zirconium"),       7, ingot("tin"),       1, 300);
-        alloy(out, id, "hsla_steel_ingots",        ingot("hsla_steel"),       16, Items.IRON_INGOT,        15, ingot("carbon_manganese"), 1, 1700, 125);
+        alloy(out, id, "hsla_steel_ingots",        ingot("hsla_steel"),       16, Items.IRON_INGOT,        15, ingot("carbon_manganese"), 1, 1700, 130);
     }
 }

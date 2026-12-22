@@ -19,14 +19,14 @@ public final class NukeTimeline {
     public static final float FLASH_RADIUS = 0.45f;
     public static final float FIREBALL_RADIUS = 0.75f;
     public static final float CAP_RADIUS = 1.6f;
-    public static final float CAP_HEIGHT = 2.5f;
-    public static final float CAP_THICKNESS = 0.55f;
+    public static final float CAP_HEIGHT = 2.2f;
+    public static final float CAP_THICKNESS = 0.82f;
     public static final float STEM_RADIUS = 0.3f;
     public static final float MATURE_GROWTH = 0.15f;
     public static final float MATURE_ASCENT = 0.2f;
     public static final float CAP_SEED = 0.6f;
     public static final float BASE_SPREAD = 0.2f;
-    public static final float BASE_FLATTEN = 0.25f;
+    public static final float BASE_FLATTEN = 0.48f;
     public static final float BASE_COOLING = 4.5f;
 
     public static final float THERMAL_SPEED = 6f;

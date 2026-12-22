@@ -60,7 +60,7 @@ public final class NukeVisualState {
         capRadius = Mth.lerp(morph, seed, CAP_RADIUS * r) * grow;
         capThickness = Mth.lerp(morph, seed, CAP_THICKNESS * r) * grow;
         capCenterY = Mth.lerp(morph, 0f, CAP_HEIGHT * r) + MATURE_ASCENT * r * growth;
-        rimRadius = morph * 0.45f * CAP_THICKNESS * r * grow;
+        rimRadius = morph * 0.56f * CAP_THICKNESS * r * grow;
         stemRadius = STEM_RADIUS * r * smootherstep(morph * 4f) * grow;
 
         thermalRadius = thermalRadius(age, r);
@@ -86,7 +86,7 @@ public final class NukeVisualState {
     }
 
     public float capExtent() {
-        return Math.max(capRadius + rimRadius, baseRadius) * BOUNDS_MARGIN + 0.1f * r;
+        return Math.max(capRadius + 0.7f * capThickness, 1.65f * baseRadius) + 0.03f * r;
     }
 
     public void pack(float[] out, ActiveBomb bomb, Vec3 camera, float detailBias) {

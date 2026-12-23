@@ -1,0 +1,19 @@
+{
+  "name": "Reactor Designer",
+  "icon": "nuclearcraft:fission_reactor_designer",
+  "category": "nuclearcraft:fission",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "blocks/1",
+      "header": "Designer Terminal",
+      "block": "nuclearcraft:fission_reactor_designer",
+      "text": "Place the $(thing)Fission Reactor Designer$() and right-click it to open the editor. Use $(thing)New$() to set the interior dimensions, then lay out fuel cells, moderators, heatsinks, and other components layer by layer."
+    },
+    {
+      "type": "text",
+      "header": "Check the Layout",
+      "text": "Select the fuel you plan to use and check the estimated heat, cooling, and output. Components that fail placement checks are outlined in red. Use $(thing)Save$() to write the layout to a Fission Reactor Plan. You can reopen it in the Designer or use it in the Reactor Builder."
+    }
+  ]
+}

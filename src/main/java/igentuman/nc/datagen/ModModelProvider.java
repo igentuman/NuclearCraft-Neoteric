@@ -84,6 +84,9 @@ import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant
 public class ModModelProvider extends ModelProvider {
     private static final String TRANSPARENT_BLOCKS =
             ".*glass|.*cell.*|.*photon.*|.*event_horizon_stabilizer.*|.*quantum_transformer.*";
+    private static final ModelTemplate POWERED_PROCESSOR = new ModelTemplate(
+            Optional.of(rl("block/processor/powered_front")), Optional.empty(),
+            TextureSlot.SIDE, TextureSlot.FRONT, TextureSlot.BOTTOM, TextureSlot.TOP);
 
     private final ResourceManager existing;
 
@@ -411,7 +414,7 @@ public class ModModelProvider extends ModelProvider {
             Identifier frontPowered = textureExists("block/processor/" + path + "_powered")
                     ? rl("block/processor/" + path + "_powered") : front;
             idle = orientableWithBottom(path, side, front, bottom, top);
-            powered = orientableWithBottom(path + "_powered", side, frontPowered, bottom, top);
+            powered = orientableWithBottom(POWERED_PROCESSOR, path + "_powered", side, frontPowered, bottom, top);
         }
         forAllStates(block, state -> variant(state.getValue(UniversalProcessorBlock.POWERED) ? powered : idle,
                 0, yRotation(state.getValue(UniversalProcessorBlock.FACING))));
@@ -907,7 +910,12 @@ public class ModModelProvider extends ModelProvider {
     }
 
     private Identifier orientableWithBottom(String path, Identifier side, Identifier front, Identifier bottom, Identifier top) {
-        return ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.create(rl("block/" + path), new TextureMapping()
+        return orientableWithBottom(ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM, path, side, front, bottom, top);
+    }
+
+    private Identifier orientableWithBottom(ModelTemplate template, String path, Identifier side, Identifier front,
+                                            Identifier bottom, Identifier top) {
+        return template.create(rl("block/" + path), new TextureMapping()
                 .put(TextureSlot.SIDE, material(side))
                 .put(TextureSlot.FRONT, material(front))
                 .put(TextureSlot.BOTTOM, material(bottom))

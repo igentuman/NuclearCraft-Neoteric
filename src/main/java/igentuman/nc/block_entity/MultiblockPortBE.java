@@ -2,11 +2,13 @@ package igentuman.nc.block_entity;
 
 import igentuman.nc.api.particle.IParticleHandler;
 import igentuman.nc.container.MultiblockPortContainer;
+import igentuman.nc.multiblock.MultiblockHandler;
 import igentuman.nc.util.NBTField;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -26,6 +28,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
+import static net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
+
 /** Base block entity for non-controller multiblock parts (ports); proxies capabilities to its controller. */
 public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider {
 
@@ -38,6 +44,7 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     @Nullable
     @NBTField(syncToClient = true)
     public BlockPos controllerPos;
+    private boolean controllerChanged;
     private boolean sampleControlSignal;
     private int controlSignalSample;
 
@@ -49,11 +56,15 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel serverLevel) {
-            BlockPos owner = igentuman.nc.multiblock.MultiblockHandler.getControllerForPos(serverLevel, worldPosition);
-            if (owner != null) setControllerPos(owner);
+            BlockPos owner = MultiblockHandler.getControllerForPort(serverLevel, worldPosition, name);
+            if (owner != null || !keepsControllerBeforeFormation()) setControllerPos(owner);
             MultiblockControllerBE controller = controller();
-            if (controller != null && controller.structureFormed()) configureFromController(controller);
+            if (owner != null && controller != null) configureFromController(controller);
         }
+    }
+
+    protected boolean keepsControllerBeforeFormation() {
+        return false;
     }
 
     @Override
@@ -61,18 +72,23 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
         controlSignalSample = sampleControlSignal && controllerPos != null && level != null
                 ? level.getBestNeighborSignal(worldPosition) : 0;
         if (wasChanged) {
-            wasChanged = false;
             setChanged();
+            wasChanged = false;
+        }
+        if (controllerChanged && level instanceof ServerLevel serverLevel) {
+            controllerChanged = false;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), UPDATE_CLIENTS);
         }
     }
 
     public void setControllerPos(@Nullable BlockPos pos) {
-        boolean changed = !java.util.Objects.equals(controllerPos, pos);
-        if (changed) controlSignalSample = 0;
+        if (Objects.equals(controllerPos, pos)) return;
+        controlSignalSample = 0;
         if (pos == null) sampleControlSignal = false;
-        this.controllerPos = pos;
-        if (changed && level != null) level.invalidateCapabilities(worldPosition);
+        controllerPos = pos;
+        controllerChanged = true;
         markDirty();
+        if (level instanceof ServerLevel serverLevel) serverLevel.invalidateCapabilities(worldPosition);
     }
 
     public void configureFromController(MultiblockControllerBE controller) {
@@ -117,7 +133,7 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     public MultiblockControllerBE controller() {
         if (controllerPos == null || level == null || !level.hasChunkAt(controllerPos)) return null;
         BlockEntity be = level.getBlockEntity(controllerPos);
-        return be instanceof MultiblockControllerBE c ? c : null;
+        return be instanceof MultiblockControllerBE c && !c.isRemoved() ? c : null;
     }
 
     private static final String[] NO_REDSTONE_MODES = new String[0];
@@ -179,7 +195,7 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     protected ResourceHandler<FluidResource> resolveFluidHandler(@Nullable Direction side) {
         if (isRemoved()) return null;
         MultiblockControllerBE c = controller();
-        return c != null && !c.isRemoved() ? c.getFluidHandler(side) : super.getFluidHandler(side);
+        return c != null ? c.getFluidHandler(side) : super.getFluidHandler(side);
     }
 
     @Nullable
@@ -196,7 +212,7 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     private EnergyHandler resolveEnergyHandler(@Nullable Direction side) {
         if (isRemoved()) return null;
         MultiblockControllerBE c = controller();
-        return c != null && !c.isRemoved() ? c.getEnergyHandler(side) : super.getEnergyHandler(side);
+        return c != null ? c.getEnergyHandler(side) : super.getEnergyHandler(side);
     }
 
     @Override
@@ -208,12 +224,17 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
     @Override
     protected void loadTagData(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadTagData(tag, registries);
-        if (tag.contains("controllerPos")) controllerPos = BlockPos.of(tag.getLongOr("controllerPos", 0L));
+        controllerPos = tag.getLong("controllerPos").map(BlockPos::of).orElse(null);
     }
 
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.nuclearcraft." + name);
+    }
+
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        if (menu instanceof MultiblockPortContainer portMenu) portMenu.writeOpeningData(buffer);
     }
 
     @Nullable

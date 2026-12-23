@@ -27,7 +27,6 @@ in vec2 texCoord;
 
 out vec4 fragColor;
 
-const int MAX_VOLUMES = 4;
 const int MAX_INTERVALS = 8;
 const int MAX_STEPS = 128;
 const float FAR = 1.0e6;
@@ -37,8 +36,8 @@ const float NOISE_GRID = 8.0;
 const float NOISE_TILE = 66.0;
 const float NOISE_ATLAS = 528.0;
 const float FLOW_PERIOD = 6.0;
-const float AERIAL_EXTINCTION = 9.0;
-const float GROUND_EXTINCTION = 5.0;
+const float AERIAL_EXTINCTION = 13.0;
+const float GROUND_EXTINCTION = 3.8;
 const vec3 SMOKE_ALBEDO = vec3(0.56, 0.52, 0.49);
 const vec3 DUST_ALBEDO = vec3(0.52, 0.44, 0.35);
 const vec3 SUN_COLOR = vec3(1.0, 0.95, 0.86);
@@ -78,11 +77,9 @@ struct Sample {
     vec3 emission;
     vec3 albedo;
     float ambient;
-    float underGlow;
-    float smokeFill;
+    float sunlight;
 };
 
-Volume volumes[MAX_VOLUMES];
 vec2 intervals[MAX_INTERVALS];
 
 Volume unpack(mat4 a, mat4 b) {
@@ -117,13 +114,21 @@ Volume unpack(mat4 a, mat4 b) {
     return v;
 }
 
+// Read uniforms directly to avoid dynamically indexing a per-fragment array in the ray march.
+Volume volumeAt(int i) {
+    if (i == 0) return unpack(ShapeA0, ShapeB0);
+    if (i == 1) return unpack(ShapeA1, ShapeB1);
+    if (i == 2) return unpack(ShapeA2, ShapeB2);
+    return unpack(ShapeA3, ShapeB3);
+}
+
 vec3 viewPosition(vec2 uv, float depth) {
     vec4 p = InverseProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
 }
 
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+float interleavedGradientNoise(vec2 p) {
+    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
 float smin(float a, float b, float k) {
@@ -160,11 +165,12 @@ vec2 intersectBox(vec3 ro, vec3 inv, vec3 lo, vec3 hi) {
 vec2 aerialShape(Volume v, vec3 q, float rho) {
     vec3 c = q - vec3(0.0, v.capY, 0.0);
     float ry = c.y > 0.0 ? v.capThickness : v.capThickness * mix(1.0, 0.65, v.morph);
-    float e = length(c / vec3(v.capRadius, ry, v.capRadius));
-    float d = (e - 1.0) * min(v.capRadius, ry);
+    // Use a steeper outer wall so displacement rounds the lip without stretching it into spikes.
+    float e = length(vec2(rho / v.capRadius, c.y / ry));
+    float d = (e - 1.0) * mix(ry, v.capRadius, smoothstep(0.55, 1.0, rho / v.capRadius));
     if (v.rim > 1.0e-3) {
-        float rimMajor = max(v.capRadius - v.rim * 1.1, 0.0);
-        float rimY = v.capY - 0.25 * v.capThickness;
+        float rimMajor = max(v.capRadius - v.rim, 0.0);
+        float rimY = v.capY - 0.12 * v.capThickness;
         float dRim = length(vec2(rho - rimMajor, q.y - rimY)) - v.rim;
         d = smin(d, dRim, 0.5 * v.rim);
     }
@@ -172,7 +178,9 @@ vec2 aerialShape(Volume v, vec3 q, float rho) {
         float base = v.groundY - 0.1 * v.r;
         float span = max(v.capY - base, 1.0e-3);
         float h = clamp((q.y - base) / span, 0.0, 1.0);
-        float flare = 1.0 + 1.2 * pow(1.0 - h, 3.0);
+        float flare = 1.0 + 1.1 * (1.0 - h) * (1.0 - h) + 1.35 * smoothstep(0.48, 0.94, h);
+        float collar = (h - 0.45) * 13.0;
+        flare += 0.65 * exp(-collar * collar);
         vec2 bend = vec2(sin(h * 2.5 + v.seed * 6.2831), cos(h * 2.1 + v.seed * 4.0)) * v.stem * 0.3 * h;
         float dStem = max(length(q.xz - bend) - v.stem * flare, max(base - q.y, q.y - v.capY));
         d = smin(d, dStem, v.stem * 0.9);
@@ -200,22 +208,115 @@ vec3 flowVelocity(Volume v, vec3 q, float rho) {
     return velocity * v.r * (1.0 - 0.4 * v.growth);
 }
 
-vec2 flowNoise(Volume v, vec3 q, float rho, float scale) {
+vec2 flowNoise(Volume v, vec3 q, float rho, out vec3 m0, out vec3 m1, out float w0) {
     vec3 velocity = flowVelocity(v, q, rho);
     float tau = v.age / FLOW_PERIOD;
     float p0 = fract(tau);
     float p1 = fract(tau + 0.5);
-    float w0 = 1.0 - abs(2.0 * p0 - 1.0);
+    w0 = 1.0 - abs(2.0 * p0 - 1.0);
+    // Keep billows attached to the rising head as it separates from the fireball.
+    q.y -= v.capY;
+    float scale = 0.54 / v.r;
     vec3 base = seedOffset(v);
-    vec3 m0 = (q - velocity * p0 * FLOW_PERIOD) * scale + base + floor(tau) * vec3(0.37, 0.11, 0.53);
-    vec3 m1 = (q - velocity * p1 * FLOW_PERIOD) * scale + base + floor(tau + 0.5) * vec3(0.37, 0.11, 0.53) + 0.5;
+    m0 = (q - velocity * p0 * FLOW_PERIOD) * scale + base + floor(tau) * vec3(0.37, 0.11, 0.53);
+    m1 = (q - velocity * p1 * FLOW_PERIOD) * scale + base + floor(tau + 0.5) * vec3(0.37, 0.11, 0.53) + 0.5;
     return mix(noiseAt(m1), noiseAt(m0), w0);
 }
 
+float billows(vec2 n) {
+    return 1.35 * (n.x - 0.6) + 0.88 * (n.y - 0.5);
+}
+
 vec3 fireColor(float t) {
-    vec3 c = mix(vec3(0.35, 0.05, 0.01), vec3(1.0, 0.42, 0.07), smoothstep(0.0, 0.4, t));
-    c = mix(c, vec3(1.0, 0.82, 0.48), smoothstep(0.4, 0.95, t));
-    return mix(c, vec3(1.0), smoothstep(0.95, 3.0, t));
+    vec3 orange = mix(vec3(0.85, 0.09, 0.012), vec3(1.0, 0.34, 0.055), smoothstep(0.3, 1.1, t));
+    return mix(orange, vec3(1.0, 0.82, 0.48), smoothstep(1.05, 2.3, t)) * (t * t * 1.7);
+}
+
+// Both layers return extinction and temperature, then evaluate blends them by density.
+vec2 sampleCloud(Volume v, vec3 q, float rho, float fireLife, bool detailed, inout Sample s) {
+    if (rho >= v.capExtent || q.y < v.bottom || q.y > v.top) return vec2(0.0);
+    vec2 shape = aerialShape(v, q, rho);
+    float baseWeight = shape.y;
+    float capLevel = (q.y - v.capY) / v.capThickness;
+    float head = smoothstep(-1.25, -0.4, capLevel);
+    float local = mix(mix(v.stem, v.capThickness, head), v.baseHeight, baseWeight);
+    float amp = 0.61 * local;
+    if (shape.x >= amp) return vec2(0.0);
+
+    vec3 m0, m1;
+    float w;
+    vec2 n = flowNoise(v, q, rho, m0, m1, w);
+    float relief = billows(n);
+    float depth = amp * relief - shape.x;
+    float soft = 0.12 * local + 0.012 * v.r;
+    if (depth <= -soft) return vec2(0.0);
+
+    float detail = n.y;
+    if (detailed && v.detail > 0.0) {
+        vec3 uv = q / (0.55 * v.r) + seedOffset(v) * 1.7;
+        uv.y -= v.age * 0.035 + v.capY / (0.55 * v.r);
+        detail = mix(detail, noiseAt(uv).g, v.detail);
+        depth += (detail - 0.5) * 1.8 * soft;
+    }
+    if (depth <= 0.0) return vec2(0.0);
+    float density = smoothstep(0.0, soft, depth);
+    float core = smoothstep(0.0, 0.5 * local + soft, depth);
+    float sigma = density * AERIAL_EXTINCTION / v.r * (1.0 - 0.3 * v.growth);
+
+    // Estimate local sunlight from the same advected noise, independent of the broad shadow.
+    vec3 offset = Light.xyz * 0.055;
+    float sunRelief = billows(mix(noiseAt(m1 + offset), noiseAt(m0 + offset), w));
+    s.sunlight = clamp(0.56 + (relief - sunRelief) * 3.2 + 1.35 * (detail - n.y), 0.04, 1.55) * (1.0 - 0.75 * core);
+    s.ambient = mix(0.38, 1.1, smoothstep(-0.75, 0.95, capLevel));
+    s.ambient = mix(s.ambient, 0.75, baseWeight);
+
+    // Hot gas shows through gaps in the cooler skin and feeds the underside of the cap.
+    float pockets = clamp(0.74 + 0.62 * (0.5 - detail) - 0.78 * relief + 0.38 * core, 0.1, 1.6);
+    float underside = 1.0 - smoothstep(-0.7, 0.15, capLevel + relief * 0.58);
+    float inner = 1.0 - smoothstep(0.36, 1.07, rho / v.capRadius);
+    float column = 1.0 - smoothstep(0.9, 2.15, rho / max(v.stem, 0.01 * v.r));
+    float feed = max(inner * underside, column * (1.0 - head));
+    feed *= mix(0.38, 1.0, smoothstep(0.12, 0.53, q.y / max(v.capY, 0.01 * v.r)));
+    float furnace = v.morph * fireLife * feed * (1.0 - baseWeight * 0.75);
+    float hot = mix(v.heat, v.baseHeat, baseWeight);
+    // Hot seams cool faster than the rising column.
+    float fissures = smoothstep(0.065, 0.49, -relief + 0.68 * (0.5 - detail));
+    hot += 1.04 * fissures * fireLife * (1.0 - 0.55 * smoothstep(8.0, 20.0, v.age))
+            * (1.0 - 0.6 * baseWeight) * (1.0 - 0.55 * furnace);
+    float fireball = (1.0 - smoothstep(2.0, 7.5, v.age)) * smoothstep(0.1, 3.0, v.age);
+    float temperature = (2.15 * hot + 1.35 * furnace + 0.9 * fireball) * pockets + 0.36 * furnace + v.flash * 4.0;
+    return vec2(sigma, temperature);
+}
+
+vec2 sampleDust(Volume v, vec3 q, float rho, float fireLife, out float sunlight) {
+    sunlight = 1.0;
+    if (v.groundRadius <= 0.5 || v.groundIntensity <= 1.0e-3 || rho >= v.groundExtent
+            || q.y >= max(v.groundY, v.groundRingY) + 1.2 * v.r) return vec2(0.0);
+    float g = v.groundRadius;
+    float ground = mix(v.groundY, v.groundRingY, clamp(rho / max(g, 1.0), 0.0, 1.0));
+    float gy = q.y - ground;
+    float frontOffset = (rho - g) / (0.1 * g + 0.08 * v.r);
+    float front = exp(-frontOffset * frontOffset);
+    float inside = 1.0 - smoothstep(g * 0.98, g * 1.06, rho);
+    float centralOffset = rho / (0.9 * v.r);
+    float central = exp(-centralOffset * centralOffset);
+    float life = sqrt(v.groundIntensity);
+    float skirt = (rho / v.r - 1.25) * 1.55;
+    float height = v.r * (0.08 * inside + 0.32 * front + 0.26 * central
+            + 0.23 * inside * exp(-skirt * skirt)) * (0.4 + 0.6 * life);
+    if (height <= 0.05 || gy <= -0.3 * v.r || gy >= height * 1.6) return vec2(0.0);
+
+    vec3 drift = vec3(q.x, 0.0, q.z) * (0.27 * g / max(rho, 0.8 * g)) / v.r + vec3(0.0, v.age * 0.04, 0.0);
+    vec2 n = noiseAt(vec3(q.x, q.y * 1.2, q.z) / (0.98 * v.r) + seedOffset(v) * 0.7 - drift);
+    float h = height * clamp(0.95 + 1.15 * billows(n), 0.2, 1.6);
+    float contact = 1.0 - smoothstep(1.5 * v.r, 3.0 * v.r, -v.groundY);
+    float density = clamp((h - gy) / (0.65 * h + 0.5), 0.0, 1.0) * max(inside, front)
+            * smoothstep(-0.3 * v.r, 0.0, gy) * life * contact;
+    float sigma = density * GROUND_EXTINCTION / v.r;
+    float crest = smoothstep(0.15, 0.95, gy / max(h, 0.01));
+    float temperature = fireLife * (0.13 + 0.45 * crest + 0.52 * central + 0.30 * n.y);
+    sunlight = 0.28 + 0.9 * crest;
+    return vec2(sigma, temperature);
 }
 
 Sample evaluate(Volume v, vec3 p, bool detailed) {
@@ -224,112 +325,37 @@ Sample evaluate(Volume v, vec3 p, bool detailed) {
     s.emission = vec3(0.0);
     s.albedo = SMOKE_ALBEDO;
     s.ambient = 1.0;
-    s.underGlow = 0.0;
-    s.smokeFill = 0.0;
+    s.sunlight = 1.0;
     vec3 q = p - v.center;
     float rho = length(q.xz);
-
-    vec2 shape = aerialShape(v, q, rho);
-    float d = shape.x;
-    float baseWeight = shape.y;
-    float thickness = min(v.capRadius, v.capThickness);
-    float local = v.stem > 1.0e-3
-            ? mix(v.stem, thickness, smoothstep(v.capY - v.capThickness - v.stem, v.capY - 0.5 * v.capThickness, q.y))
-            : thickness;
-    local = mix(local, min(v.baseRadius, v.baseHeight), baseWeight);
-    float amp = 0.4 * local;
-    float soft = 0.25 * amp + 0.02 * v.r;
-    float aerialSigma = 0.0;
-    float aerialTemp = 0.0;
-    float stemTint = 0.0;
-    if (d < 1.1 * amp) {
-        vec2 n = flowNoise(v, q, rho, 1.0 / (1.4 * v.r));
-        float dn = d + (0.55 - n.x) * amp * 2.0;
-        float density = clamp(-dn / soft, 0.0, 1.0);
-        if (density > 0.0) {
-            float erosion = n.y;
-            if (detailed && v.detail > 0.0 && density < 1.0) {
-                erosion = mix(erosion, noiseAt(q / (0.45 * v.r) + seedOffset(v) * 1.7 - vec3(0.0, v.age * 0.004, 0.0)).g, 0.5 * v.detail);
-            }
-            density = clamp(density - (1.0 - density) * erosion * 0.8, 0.0, 1.0);
-            float core = clamp(-dn / (amp * 1.5 + soft), 0.0, 1.0);
-            float cy = clamp((q.y - v.capY) / v.capThickness, 0.0, 1.0);
-            float by = clamp(q.y / v.baseHeight, 0.0, 1.0);
-            float turbulence = mix(0.25, 1.0, core) * (0.6 + 0.8 * n.x);
-            float capTemp = v.heat * turbulence * (1.0 - 0.35 * cy * v.morph);
-            float baseTemp = v.baseHeat * turbulence * (1.0 - 0.3 * by * v.morph);
-            aerialTemp = mix(capTemp, baseTemp, baseWeight) + v.flash * (0.6 + 0.4 * core) * 5.0;
-            float fireLife = 1.0 - smoothstep(6.0, 55.0, v.age);
-            float capLevel = (q.y - v.capY) / v.capThickness;
-            float capUnderside = smoothstep(-1.35, -0.7, capLevel)
-                    * (1.0 - smoothstep(-0.4, 0.25, capLevel));
-            float capInterior = 1.0 - smoothstep(0.45, 0.95, rho / v.capRadius);
-            float capFire = (1.0 - baseWeight) * capUnderside * capInterior;
-            float stemShape = v.morph * (1.0 - smoothstep(0.45, 1.2, rho / max(v.stem, 0.05 * v.r)))
-                    * (1.0 - smoothstep(0.1, 0.75, q.y / max(v.capY, 0.1 * v.r)));
-            float stemFire = 0.65 * stemShape;
-            stemTint = stemShape * (1.0 - smoothstep(10.0, 20.0, v.age));
-            float baseFire = baseWeight * (1.0 - smoothstep(0.4, 0.95, rho / v.baseRadius))
-                    * (1.0 - smoothstep(0.0, 0.85, q.y / v.baseHeight));
-            aerialTemp = max(aerialTemp, fireLife * max(capFire, max(stemFire, baseFire)));
-            aerialSigma = density * AERIAL_EXTINCTION / v.r * (1.0 - 0.3 * v.growth);
-            float floorY = v.capY - v.capThickness;
-            float capAmbient = mix(0.35, 1.0, clamp((q.y - floorY) / (2.0 * v.capThickness), 0.0, 1.0));
-            float baseAmbient = mix(0.45, 1.0, clamp(0.5 + 0.5 * q.y / v.baseHeight, 0.0, 1.0));
-            s.ambient = mix(capAmbient, baseAmbient, baseWeight);
-            float capUnder = 1.0 - clamp((q.y - floorY) / v.capThickness, 0.0, 1.0);
-            s.underGlow = v.groundIntensity * mix(capUnder, 1.0 - by, baseWeight);
-        }
-    }
-
-    float groundSigma = 0.0;
-    float groundTemp = 0.0;
-    if (v.groundRadius > 0.5 && v.groundIntensity > 1.0e-3) {
-        float g = v.groundRadius;
-        float ground = mix(v.groundY, v.groundRingY, clamp(rho / max(g, 1.0), 0.0, 1.0));
-        float gy = q.y - ground;
-        float frontOffset = (rho - g) / (0.1 * g + 0.08 * v.r);
-        float front = exp(-frontOffset * frontOffset);
-        float inside = 1.0 - smoothstep(g * 0.98, g * 1.06, rho);
-        float centralOffset = rho / (0.9 * v.r);
-        float central = exp(-centralOffset * centralOffset);
-        float life = sqrt(v.groundIntensity);
-        float height = v.r * (0.18 * (0.35 + 0.65 * front) * inside + 0.18 * front + 0.45 * central) * (0.4 + 0.6 * life);
-        if (height > 0.05 && gy > -0.3 * v.r && gy < height * 1.6) {
-            vec3 drift = vec3(0.0, v.age * 0.01, 0.0);
-            vec2 n = noiseAt(vec3(q.x, q.y * 1.6, q.z) / (0.9 * v.r) + seedOffset(v) * 0.7 - drift);
-            float h = height * (0.6 + 0.8 * n.x);
-            float contact = 1.0 - smoothstep(1.5 * v.r, 3.0 * v.r, -v.groundY);
-            float density = clamp((h - gy) / (0.35 * h + 0.5), 0.0, 1.0) * max(inside, front)
-                    * smoothstep(-0.3 * v.r, 0.0, gy) * life * contact;
-            groundSigma = density * GROUND_EXTINCTION / v.r;
-            groundTemp = v.groundIntensity * front * (1.0 - clamp(gy / max(height, 1.0), 0.0, 1.0)) * 1.4 * n.x;
-        }
-    }
-
-    float sigma = (aerialSigma + groundSigma) * v.fade;
-    s.sigma = sigma;
+    float fireLife = 1.0 - smoothstep(5.0, 38.0, v.age);
+    vec2 cloud = sampleCloud(v, q, rho, fireLife, detailed, s);
+    float dustLight;
+    vec2 dust = sampleDust(v, q, rho, fireLife, dustLight);
+    float sigma = cloud.x + dust.x;
     if (sigma <= 0.0) return s;
-    float wa = aerialSigma / (aerialSigma + groundSigma);
-    float temp = mix(groundTemp, aerialTemp, wa);
+    s.sigma = sigma * v.fade;
+    float wa = cloud.x / sigma;
     s.albedo = mix(DUST_ALBEDO, SMOKE_ALBEDO, wa);
-    float matureSmoke = smoothstep(12.0, 35.0, v.age);
-    s.smokeFill = 0.48 * matureSmoke * smoothstep(0.7, 1.0, v.fade) * wa;
-    s.ambient = mix(0.6, s.ambient, wa);
-    s.underGlow *= wa;
-    vec3 flameColor = mix(fireColor(temp), vec3(0.9, 0.18, 0.04), 0.65 * stemTint * wa);
-    s.emission = flameColor * (temp * temp * 2.0 + temp * 0.2);
+    s.ambient = mix(0.65, s.ambient, wa);
+    s.sunlight = mix(dustLight, s.sunlight, wa);
+    s.emission = fireColor(mix(dust.y, cloud.y, wa));
     return s;
 }
 
 float shadowDensity(vec3 p) {
     float sigma = 0.0;
     for (int i = 0; i < VolumeCount; i++) {
-        Volume v = volumes[i];
+        Volume v = volumeAt(i);
         vec3 q = p - v.center;
-        vec2 shape = aerialShape(v, q, length(q.xz));
-        float thickness = mix(min(v.capRadius, v.capThickness), min(v.baseRadius, v.baseHeight), shape.y);
-        sigma += clamp(-shape.x / (0.5 * thickness), 0.0, 1.0) * AERIAL_EXTINCTION / v.r * v.fade;
+        // Broad occlusion only. Surface detail is sampled along the light in evaluate().
+        float rho2 = dot(q.xz, q.xz);
+        float cy = (q.y - v.capY) / v.capThickness;
+        float by = q.y / v.baseHeight;
+        float cap = 1.0 - rho2 / (v.capRadius * v.capRadius) - cy * cy;
+        float base = 1.0 - rho2 / (v.baseRadius * v.baseRadius) - by * by;
+        float stem = q.y < v.capY && q.y > v.groundY ? 1.0 - rho2 / (v.stem * v.stem + 0.001) : 0.0;
+        sigma += clamp(max(max(cap, base), stem) * 2.0, 0.0, 1.0) * 7.0 / v.r * v.fade;
     }
     return sigma;
 }
@@ -351,7 +377,7 @@ int collectIntervals(vec3 ro, vec3 rd, float limit) {
     vec3 inv = 1.0 / rd;
     int count = 0;
     for (int i = 0; i < VolumeCount; i++) {
-        Volume v = volumes[i];
+        Volume v = volumeAt(i);
         vec3 lo = v.center + vec3(-v.capExtent, v.bottom, -v.capExtent);
         vec3 hi = v.center + vec3(v.capExtent, v.top, v.capExtent);
         vec2 hit = intersectBox(ro, inv, lo, hi);
@@ -360,7 +386,7 @@ int collectIntervals(vec3 ro, vec3 rd, float limit) {
         if (hit.y > hit.x) intervals[count++] = hit;
         if (v.groundRadius > 0.5 && v.groundIntensity > 1.0e-3) {
             float g0 = min(v.groundY, v.groundRingY) - 0.3 * v.r;
-            float g1 = max(v.groundY, v.groundRingY) + 1.1 * v.r;
+            float g1 = max(v.groundY, v.groundRingY) + v.r * mix(1.2, 0.7, smoothstep(1.6, 3.8, v.groundRadius / v.r));
             lo = v.center + vec3(-v.groundExtent, g0, -v.groundExtent);
             hi = v.center + vec3(v.groundExtent, g1, v.groundExtent);
             hit = intersectBox(ro, inv, lo, hi);
@@ -392,24 +418,21 @@ int collectIntervals(vec3 ro, vec3 rd, float limit) {
 vec3 halo(vec3 ro, vec3 rd, float sceneDistance) {
     vec3 glow = vec3(0.0);
     for (int i = 0; i < VolumeCount; i++) {
-        Volume v = volumes[i];
-        if (v.flash <= 1.0e-3) continue;
-        vec3 oc = v.center - ro;
+        Volume v = volumeAt(i);
+        float afterglow = 1.0 - smoothstep(1.0, 20.0, v.age);
+        if (afterglow <= 0.0) continue;
+        vec3 oc = v.center - ro + vec3(0.0, 0.68 * v.capY, 0.0);
         float along = max(dot(oc, rd), 0.0);
         float miss = length(oc - rd * along);
-        float visible = sceneDistance < along - v.fireball ? 0.1 : 1.0;
+        float visible = smoothstep(-v.fireball - 0.01, 0.0, sceneDistance - along);
         float width = 2.5 * v.fireball + 1.0;
-        glow += vec3(1.0, 0.95, 0.85) * v.flash * v.fade * exp(-miss * miss / (width * width)) * 1.5 * visible;
+        vec3 tint = vec3(1.0, 0.26, 0.04) * afterglow * 0.29 + vec3(1.0, 0.95, 0.85) * v.flash * 1.5;
+        glow += tint * v.fade * exp(-miss * miss / (width * width)) * visible;
     }
     return glow;
 }
 
 void main() {
-    volumes[0] = unpack(ShapeA0, ShapeB0);
-    volumes[1] = unpack(ShapeA1, ShapeB1);
-    volumes[2] = unpack(ShapeA2, ShapeB2);
-    volumes[3] = unpack(ShapeA3, ShapeB3);
-
     ivec2 depthSize = textureSize(DepthSampler, 0);
     ivec2 pixel = clamp(ivec2(texCoord * vec2(depthSize)), ivec2(0), depthSize - 1);
     vec2 uv = (vec2(pixel) + 0.5) / vec2(depthSize);
@@ -433,10 +456,10 @@ void main() {
     float total = 0.0;
     float minR = FAR;
     for (int i = 0; i < count; i++) total += intervals[i].y - intervals[i].x;
-    for (int i = 0; i < VolumeCount; i++) minR = min(minR, volumes[i].r);
+    for (int i = 0; i < VolumeCount; i++) minR = min(minR, volumeAt(i).r);
     float dt = max(total / float(max(MaxSamples, 1)), 0.01 * minR);
-    float probeStep = 0.3 * minR;
-    float jitter = hash(gl_FragCoord.xy);
+    float probeStep = 1.8 * minR / float(max(LightProbes, 1));
+    float jitter = mix(0.5, interleavedGradientNoise(gl_FragCoord.xy), 0.52);
     float cosTheta = dot(rd, Light.xyz);
     float phase = mix(1.0, phaseHG(cosTheta, 0.35), 0.6);
     vec3 ambientColor = mix(vec3(0.62), Ambient.rgb, 0.55) * Ambient.w;
@@ -456,13 +479,12 @@ void main() {
             float sigma = 0.0;
             vec3 source = vec3(0.0);
             for (int i = 0; i < VolumeCount; i++) {
-                Sample smp = evaluate(volumes[i], p, transmittance > 0.2);
+                Sample smp = evaluate(volumeAt(i), p, transmittance > 0.2);
                 if (smp.sigma <= 0.0) continue;
                 if ((occupied & 1) == 0) lastShadow = shadow(p, probeStep);
                 occupied++;
-                vec3 lit = sunColor * lastShadow * phase * 1.2 + ambientColor * smp.ambient * 0.8
-                        + vec3(1.0, 0.42, 0.12) * smp.underGlow * 0.35;
-                lit = max(lit, vec3(smp.smokeFill));
+                vec3 lit = sunColor * lastShadow * smp.sunlight * phase * 1.8
+                        + (ambientColor * 0.64 + 0.12) * smp.ambient;
                 sigma += smp.sigma;
                 source += smp.sigma * (smp.albedo * lit + smp.emission);
             }

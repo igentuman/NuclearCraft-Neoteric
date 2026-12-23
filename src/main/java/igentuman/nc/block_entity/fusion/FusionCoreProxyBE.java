@@ -16,6 +16,11 @@ public class FusionCoreProxyBE extends MultiblockPortBE {
     }
 
     @Override
+    protected boolean keepsControllerBeforeFormation() {
+        return true;
+    }
+
+    @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (level instanceof ServerLevel && controllerPos != null

@@ -102,8 +102,8 @@ public class CreativeParticleSourceBE extends UniversalProcessorBE {
 
     @Override
     public void serverTick() {
-        if (!(level instanceof ServerLevel serverLevel) || !ModEntries.isEnabled(name)) return;
-        boolean sent = sendParticle(serverLevel);
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        boolean sent = ModEntries.isEnabled(name) && sendParticle(serverLevel);
         BlockState state = getBlockState();
         if (state.hasProperty(UniversalProcessorBlock.POWERED)
                 && state.getValue(UniversalProcessorBlock.POWERED) != sent) {

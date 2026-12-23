@@ -37,6 +37,7 @@ public class AnalyzerBE extends UniversalProcessorBE {
     @Override
     public void serverTick() {
         if (worldPosition.equals(alreadySearched)) {
+            setPoweredState(false);
             return;
         }
         if (recipeInfo.recipe == null && contentHandler.hasItemCapability()) {

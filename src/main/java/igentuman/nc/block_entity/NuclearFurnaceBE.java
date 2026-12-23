@@ -1,6 +1,5 @@
 package igentuman.nc.block_entity;
 
-import igentuman.nc.block.UniversalProcessorBlock;
 import igentuman.nc.handler.sided.ItemCapabilityHandler;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nc.util.NBTField;
@@ -38,6 +37,8 @@ public class NuclearFurnaceBE extends UniversalProcessorBE {
     public int burnDuration = 0;
     @NBTField(syncToClient = true)
     public int cookTime = 0;
+    @NBTField(syncToClient = true)
+    private boolean smelting;
 
     private boolean furnaceValidatorsInstalled = false;
 
@@ -50,9 +51,19 @@ public class NuclearFurnaceBE extends UniversalProcessorBE {
         return false;
     }
 
+    public boolean isSmelting() {
+        return smelting;
+    }
+
     @Override
     public void serverTick() {
-        if (name != null && !ModEntries.isEnabled(name)) return;
+        if (name != null && !ModEntries.isEnabled(name)) {
+            if (smelting) {
+                smelting = false;
+                syncFurnaceState();
+            }
+            return;
+        }
         installFurnaceValidators();
         contentHandler.tick();
 
@@ -71,7 +82,9 @@ public class NuclearFurnaceBE extends UniversalProcessorBE {
             changed = true;
         }
 
-        if (burnTime > 0 && canBurn) {
+        boolean lit = burnTime > 0;
+        boolean processing = lit && canBurn;
+        if (processing) {
             cookTime = Math.min(COOK_TIME_TOTAL, cookTime + 1);
             if (cookTime >= COOK_TIME_TOTAL && smeltOne(recipe)) {
                 cookTime = 0;
@@ -85,19 +98,26 @@ public class NuclearFurnaceBE extends UniversalProcessorBE {
         progress = cookTime;
         if (previousBurnTime != burnTime || previousCookTime != cookTime) setChanged();
 
-        if (wasLit != (burnTime > 0)) {
-            updateLitState(burnTime > 0);
+        if (wasLit != lit) {
+            setPoweredState(lit);
+            changed = true;
+        }
+        if (smelting != processing) {
+            smelting = processing;
             changed = true;
         }
 
-        if (changed) wasChanged = true;
-        if (wasChanged) {
-            setChanged();
-            if (level != null) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
-            wasChanged = false;
+        if (changed || wasChanged) {
+            syncFurnaceState();
         }
+    }
+
+    private void syncFurnaceState() {
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+        wasChanged = false;
     }
 
     private void installFurnaceValidators() {
@@ -169,14 +189,5 @@ public class NuclearFurnaceBE extends UniversalProcessorBE {
             transaction.commit();
         }
         return true;
-    }
-
-    private void updateLitState(boolean lit) {
-        if (level == null) return;
-        BlockState state = getBlockState();
-        if (!state.hasProperty(UniversalProcessorBlock.POWERED)) return;
-        if (state.getValue(UniversalProcessorBlock.POWERED) != lit) {
-            level.setBlock(worldPosition, state.setValue(UniversalProcessorBlock.POWERED, lit), Block.UPDATE_ALL);
-        }
     }
 }

@@ -75,10 +75,16 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
 
     @Override
     public void serverTick() {
-        if (name != null && !ModEntries.isEnabled(name)) return;
+        if (name != null && !ModEntries.isEnabled(name)) {
+            setPoweredState(false);
+            return;
+        }
         installSlotValidators();
         installCatalystListener();
-        if (redstoneMode == 1 && level != null && !level.hasNeighborSignal(worldPosition)) return;
+        if (redstoneMode == 1 && level != null && !level.hasNeighborSignal(worldPosition)) {
+            setPoweredState(false);
+            return;
+        }
         refreshCatalysts();
         recipeInfo.resetCatalystModifiers();
         for (Catalyst catalyst : activeCatalysts.values()) catalyst.preTick();
@@ -89,7 +95,7 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
         enrgyPerTick = (long) recipeInfo.energyPerTick * recipeInfo.multiplier;
         super.serverTick();
         for (Catalyst catalyst : activeCatalysts.values()) catalyst.postTick();
-        updatePoweredState();
+        setPoweredState(recipeInfo.active);
     }
 
     @Override
@@ -102,11 +108,10 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
         setChanged();
     }
 
-    protected void updatePoweredState() {
+    protected void setPoweredState(boolean powered) {
         if (level == null || level.isClientSide()) return;
         BlockState state = getBlockState();
         if (!state.hasProperty(UniversalProcessorBlock.POWERED)) return;
-        boolean powered = recipeInfo.active;
         if (state.getValue(UniversalProcessorBlock.POWERED) != powered) {
             level.setBlock(worldPosition, state.setValue(UniversalProcessorBlock.POWERED, powered), Block.UPDATE_ALL);
         }

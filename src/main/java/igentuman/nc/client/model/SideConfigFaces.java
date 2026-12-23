@@ -11,7 +11,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,47 +52,52 @@ public final class SideConfigFaces {
         registered = java.util.Set.copyOf(ids);
     }
 
-    public static TextureAtlasSprite getFace(ModEntry entry, RelativeDirection relativeDirection) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ModelManager models = minecraft.getModelManager();
+    @Nullable
+    public static TextureAtlasSprite getFace(@Nullable ModEntry entry, RelativeDirection relativeDirection) {
+        ModelManager models = Minecraft.getInstance().getModelManager();
         Direction face = RelativeDirection.toAbsolute(relativeDirection, Direction.NORTH);
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(entry.block().get());
-        QuadCollection override = standalone(models, blockId.withPrefix("side_config/"));
-        if (override != null) {
-            TextureAtlasSprite sprite = findFace(override.getQuads(face), override.getQuads(null), face);
+        if (entry != null && entry.block() != null) {
+            Identifier override = entry.block().getId().withPrefix("side_config/");
+            TextureAtlasSprite sprite = standaloneFace(models, override, face);
             if (sprite != null) return sprite;
+
+            if (!entry.customModel() && entry.block().isBound()) {
+                sprite = blockFace(models, entry.block().get().defaultBlockState(), face);
+                if (sprite != null) return sprite;
+            }
         }
 
-        if (!entry.customModel()) {
-            BlockState state = entry.block().get().defaultBlockState();
-            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
-            }
-            List<BlockStateModelPart> parts = new ArrayList<>();
-            models.getBlockStateModelSet().get(state)
-                    .collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(42), parts);
-            List<BakedQuad> culled = new ArrayList<>();
-            List<BakedQuad> unculled = new ArrayList<>();
-            for (BlockStateModelPart part : parts) {
-                culled.addAll(part.getQuads(face));
-                unculled.addAll(part.getQuads(null));
-            }
-            TextureAtlasSprite sprite = findFace(culled, unculled, face);
-            if (sprite != null) return sprite;
-        }
-
-        QuadCollection fallback = standalone(models, DEFAULT_MODEL);
-        if (fallback != null) {
-            TextureAtlasSprite sprite = findFace(fallback.getQuads(face), fallback.getQuads(null), face);
-            if (sprite != null) return sprite;
-        }
-        return models.getBlockStateModelSet().missingModel().particleMaterial().sprite();
+        TextureAtlasSprite fallback = standaloneFace(models, DEFAULT_MODEL, face);
+        if (fallback != null) return fallback;
+        var missing = models.getBlockStateModelSet().missingModel();
+        return missing == null ? null : missing.particleMaterial().sprite();
     }
 
     @Nullable
-    private static QuadCollection standalone(ModelManager models, Identifier modelId) {
+    private static TextureAtlasSprite blockFace(ModelManager models, BlockState state, Direction face) {
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        }
+        var modelSet = models.getBlockStateModelSet();
+        var model = modelSet.get(state);
+        if (model == null || model == modelSet.missingModel()) return null;
+
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(42), parts);
+        List<BakedQuad> culled = new ArrayList<>();
+        List<BakedQuad> unculled = new ArrayList<>();
+        for (BlockStateModelPart part : parts) {
+            culled.addAll(part.getQuads(face));
+            unculled.addAll(part.getQuads(null));
+        }
+        return findFace(culled, unculled, face);
+    }
+
+    @Nullable
+    private static TextureAtlasSprite standaloneFace(ModelManager models, Identifier modelId, Direction face) {
         if (!registered.contains(modelId)) return null;
-        return models.getStandaloneModel(key(modelId));
+        QuadCollection model = models.getStandaloneModel(key(modelId));
+        return model == null ? null : findFace(model.getQuads(face), model.getQuads(null), face);
     }
 
     @Nullable

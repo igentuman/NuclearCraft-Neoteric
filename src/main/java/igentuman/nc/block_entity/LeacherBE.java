@@ -79,6 +79,8 @@ public class LeacherBE extends UniversalProcessorBE {
         if (leacherState == POSITION_IS_CORRECT) {
             gatherOre();
             super.serverTick();
+        } else {
+            setPoweredState(false);
         }
     }
 

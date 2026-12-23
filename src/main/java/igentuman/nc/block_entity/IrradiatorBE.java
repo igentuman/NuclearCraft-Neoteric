@@ -39,7 +39,8 @@ public class IrradiatorBE extends UniversalProcessorBE {
             }
         }
 
-        if (irradiativeFlux > 0 && fuelMultiplier > 0) {
+        boolean hasFlux = irradiativeFlux > 0 && fuelMultiplier > 0;
+        if (hasFlux) {
             recipeInfo.multiplier = Math.max(1, (int) Math.ceil(speedMultiplier()));
             recipeInfo.energyPerTick = 0;
             contentHandler.tick();
@@ -47,9 +48,9 @@ public class IrradiatorBE extends UniversalProcessorBE {
         } else {
             contentHandler.tick();
         }
+        setPoweredState(hasFlux && recipeInfo.active);
 
         if (wasFlux != irradiativeFlux || Double.compare(wasFuel, fuelMultiplier) != 0) {
-            updatePoweredState();
             setChanged();
         }
     }

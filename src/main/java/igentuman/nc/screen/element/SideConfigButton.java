@@ -40,7 +40,9 @@ public class SideConfigButton extends AbstractWidget {
         SlotModePair.SlotMode mode = screen.getSlotMode(direction, slotId);
         var entry = ModEntries.get(screen.getMenu().getBlockEntity().name);
         var face = SideConfigFaces.getFace(entry, SidedContentHandler.RelativeDirection.values()[direction]);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, face, getX(), getY(), getWidth(), getHeight());
+        if (face != null) {
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, face, getX(), getY(), getWidth(), getHeight());
+        }
         guiGraphics.fill(getX(), getY(), getX() + 16, getY() + 16, mode.getColor());
 
         if (isHovered()) {

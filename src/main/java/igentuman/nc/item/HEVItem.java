@@ -135,31 +135,27 @@ public class HEVItem extends Item {
         }
 
         if (isChest) {
-            // Grants flight through NeoForge's attribute, so creative/spectator flight is left alone;
-            // ServerPlayer stops flying on its own once no source grants it.
-            AttributeInstance flightAttr = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
-            if (flightAttr != null) {
-                boolean hasFlight = flightAttr.hasModifier(FLIGHT_ID);
-                if (qeCharged && !hasFlight) {
-                    flightAttr.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
-                } else if (!qeCharged && hasFlight) {
-                    flightAttr.removeModifier(FLIGHT_ID);
-                }
-            }
             if (qeCharged && player.getAbilities().flying && gameTime % 20 == 0) {
                 setQeCharge(stack, getQeCharge(stack) - 1);
             }
+            syncArmorAttributes(player);
+        }
+    }
 
-            AttributeInstance armorAttr = player.getAttribute(Attributes.ARMOR);
-            if (armorAttr != null) {
-                boolean allQeCharged = allPiecesQeCharged(player);
-                boolean hasBonus = armorAttr.hasModifier(ARMOR_BONUS_ID);
-                if (allQeCharged && !hasBonus) {
-                    armorAttr.addTransientModifier(new AttributeModifier(ARMOR_BONUS_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
-                } else if (!allQeCharged && hasBonus) {
-                    armorAttr.removeModifier(ARMOR_BONUS_ID);
-                }
-            }
+    public static void syncArmorAttributes(Player player) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        // ServerPlayer stops flying when the last flight source is removed.
+        syncBonus(player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT), FLIGHT_ID,
+                chest.getItem() instanceof HEVItem && isQeCharged(chest));
+        syncBonus(player.getAttribute(Attributes.ARMOR), ARMOR_BONUS_ID, allPiecesQeCharged(player));
+    }
+
+    private static void syncBonus(@Nullable AttributeInstance attribute, Identifier id, boolean enabled) {
+        if (attribute == null || attribute.hasModifier(id) == enabled) return;
+        if (enabled) {
+            attribute.addTransientModifier(new AttributeModifier(id, 1.0, AttributeModifier.Operation.ADD_VALUE));
+        } else {
+            attribute.removeModifier(id);
         }
     }
 

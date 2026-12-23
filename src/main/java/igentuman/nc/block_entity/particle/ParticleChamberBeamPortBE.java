@@ -102,8 +102,10 @@ public class ParticleChamberBeamPortBE extends ParticleChamberPortBE implements 
     @Override
     protected void saveTagData(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveTagData(tag, registries);
-        tag.putString("particlePortMode", particlePort.mode().getSerializedName());
-        tag.putInt("particlePortChannel", particlePort.channel());
+        if (particlePort.isConfigured()) {
+            tag.putString("particlePortMode", particlePort.mode().getSerializedName());
+            tag.putInt("particlePortChannel", particlePort.channel());
+        }
     }
 
     @Override

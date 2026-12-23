@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -91,8 +92,9 @@ public final class MultiblockHandler {
     }
 
     public static void trackBlockChange(Level level, BlockPos pos, BlockState previousState, BlockState currentState) {
-        if (level.isClientSide() || !isStructuralChange(previousState, currentState)) return;
-        observeBlockChange(level, pos);
+        if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread()
+                || !isStructuralChange(previousState, currentState)) return;
+        notifyWatchers(server, pos, true);
     }
 
     static boolean isStructuralChange(BlockState previousState, BlockState currentState) {
@@ -101,7 +103,7 @@ public final class MultiblockHandler {
 
     public static void observeBlockChange(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread()) return;
-        notifyWatchers(server, pos);
+        notifyWatchers(server, pos, false);
     }
 
     @SubscribeEvent
@@ -125,7 +127,7 @@ public final class MultiblockHandler {
     }
 
     private static void observeBeforeChange(ServerLevel level, BlockPos pos) {
-        if (isWatched(level, pos) && level.hasChunkAt(pos)) observeBlockChange(level, pos);
+        if (!watchersAt(level, pos).isEmpty() && level.hasChunkAt(pos)) observeBlockChange(level, pos);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -182,9 +184,9 @@ public final class MultiblockHandler {
         return false;
     }
 
-    private static boolean isWatched(ServerLevel level, BlockPos pos) {
+    private static Set<MultiblockInstance> watchersAt(ServerLevel level, BlockPos pos) {
         Map<Long, Set<MultiblockInstance>> watchers = WATCHERS.get(level.dimension());
-        return watchers != null && watchers.containsKey(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
+        return watchers == null ? Set.of() : watchers.getOrDefault(ChunkPos.pack(pos), Set.of());
     }
 
     /** Initialize a new multiblock at the controller position. Validation happens on the next tick. */
@@ -344,12 +346,10 @@ public final class MultiblockHandler {
         instance.watchedChunks.clear();
     }
 
-    private static void notifyWatchers(ServerLevel level, BlockPos pos) {
-        Map<Long, Set<MultiblockInstance>> watchers = WATCHERS.get(level.dimension());
-        if (watchers == null) return;
-        Set<MultiblockInstance> instances = watchers.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
-        if (instances == null || instances.isEmpty()) return;
-        for (MultiblockInstance instance : instances) instance.observeChange(level, pos);
+    private static void notifyWatchers(ServerLevel level, BlockPos pos, boolean structuralChange) {
+        for (MultiblockInstance instance : watchersAt(level, pos)) {
+            instance.observeChange(level, pos, structuralChange);
+        }
     }
 
     public static MultiblockInstance getInstance(ServerLevel level, BlockPos controllerPos) {
@@ -358,18 +358,28 @@ public final class MultiblockHandler {
     }
 
     public static BlockPos getControllerForPos(ServerLevel level, BlockPos pos) {
-        Map<Long, Set<MultiblockInstance>> watchers = WATCHERS.get(level.dimension());
-        Set<MultiblockInstance> watching = watchers == null ? null
-                : watchers.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
-        if (watching == null) return null;
         long key = pos.asLong();
         BlockPos match = null;
-        for (MultiblockInstance instance : watching) {
+        for (MultiblockInstance instance : watchersAt(level, pos)) {
             if (!instance.formed || instance.dirty || instance.disposed) continue;
             if (instance.cache.ports().contains(key)) return instance.cache.controllerPos();
             if (match == null && instance.cache.contains(pos)) match = instance.cache.controllerPos();
         }
         return match;
+    }
+
+    @Nullable
+    public static BlockPos getControllerForPort(ServerLevel level, BlockPos pos, String portName) {
+        long key = pos.asLong();
+        for (MultiblockInstance instance : watchersAt(level, pos)) {
+            if (!instance.formed || instance.dirty || instance.disposed || !instance.cache.ports().contains(key)) {
+                continue;
+            }
+            for (var port : instance.entry.portEntries()) {
+                if (port.name().equals(portName)) return instance.cache.controllerPos();
+            }
+        }
+        return null;
     }
 
     static void sendFormed(ServerLevel level, BlockPos controllerPos, AbstractMultiblockCache cache) {
@@ -426,13 +436,14 @@ public final class MultiblockHandler {
             this.formed = false;
         }
 
-        void observeChange(ServerLevel level, BlockPos pos) {
+        void observeChange(ServerLevel level, BlockPos pos, boolean structuralChange) {
             if (disposed) return;
             AbstractMultiblockCache abstractCache = cache;
             if (formed && !abstractCache.containsExpanded(pos, 1)) return;
             BlockState known = abstractCache.knownState(pos);
-            if (known == null && formed && !busy.get()) return;
-            if (known != null && level.hasChunkAt(pos)
+            if (known == null && formed && !busy.get()
+                    && !(structuralChange && abstractCache.contains(pos))) return;
+            if (!structuralChange && known != null && level.hasChunkAt(pos)
                     && StructuralBlockState.equivalent(known, level.getBlockState(pos))) return;
             abstractCache.invalidate(pos);
             pendingChanges.add(pos.asLong());

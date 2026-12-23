@@ -5,6 +5,7 @@ import igentuman.nc.config.Common;
 import igentuman.nc.handler.command.DetonateCommand;
 import igentuman.nc.handler.storage.ContainerSyncDispatcher;
 import igentuman.nc.item.ContainerBlockItem;
+import igentuman.nc.item.HEVItem;
 import igentuman.nc.item.MultitoolItem;
 import igentuman.nc.item.ResoniteCrystalItem;
 import igentuman.nc.particle.ParticleTransfer;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -116,6 +118,15 @@ public class ServerEvents {
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         DetonateCommand.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!event.getSlot().isArmor()) return;
+        if (event.getFrom().getItem() instanceof HEVItem || event.getTo().getItem() instanceof HEVItem) {
+            HEVItem.syncArmorAttributes(player);
+        }
     }
 
     @SubscribeEvent

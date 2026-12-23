@@ -1,0 +1,29 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/cube_all",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "nuclearcraft:block/processor/side",
+		"1": "nuclearcraft:block/processor/back",
+		"2": "nuclearcraft:block/processor/front",
+		"3": "nuclearcraft:block/processor/top",
+		"4": "nuclearcraft:block/processor/bottom",
+		"particle": "nuclearcraft:block/processor/side"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [0, 0, 0.25],
+			"to": [16, 16, 16],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#2"},
+				"east": {"uv": [0, 0, 15.875, 16], "texture": "#0"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#1"},
+				"west": {"uv": [0.125, 0, 16, 16], "texture": "#0"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#3"},
+				"down": {"uv": [0, 0, 16, 15.875], "texture": "#4"}
+			}
+		}
+	]
+}

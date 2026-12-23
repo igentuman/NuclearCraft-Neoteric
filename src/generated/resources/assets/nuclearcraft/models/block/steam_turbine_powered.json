@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/orientable_with_bottom",
+  "parent": "nuclearcraft:block/processor/powered_front",
   "textures": {
     "bottom": "nuclearcraft:block/processor/bottom",
     "front": "nuclearcraft:block/processor/steam_turbine_powered",

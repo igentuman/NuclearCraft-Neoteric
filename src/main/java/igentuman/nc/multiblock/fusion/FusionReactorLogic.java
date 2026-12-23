@@ -74,6 +74,8 @@ public class FusionReactorLogic extends AbstractMultiblockLogic<FusionReactorCac
             idle(be);
         }
         be.setPowered(be.running);
+        // The same buffer supplies the magnet and amplifier startup charge.
+        if (be.functionalBlocksCharge >= 100) pushEnergy(level, be, cache, 0);
     }
 
     private void seedRuntime(FusionReactorControllerBE be) {

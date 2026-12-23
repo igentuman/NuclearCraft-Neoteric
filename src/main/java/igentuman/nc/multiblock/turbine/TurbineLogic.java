@@ -74,6 +74,7 @@ public class TurbineLogic extends AbstractMultiblockLogic<TurbineCache> {
         be.setPowered(realFlow > 0);
         // Create kinetic output is deferred; the core FE and rotation display remain active.
         be.updateRuntimeDisplay(tc, rotationSpeed, (int) Math.min(realFlow, maxFlow), (int) maxFlow, genPerTick, maxGen);
+        pushEnergy(level, be, tc, 0);
     }
 
     private static double coilsDrag(TurbineCache tc) {

@@ -65,6 +65,7 @@ public class FissionReactorLogic extends AbstractMultiblockLogic<FissionReactorC
         if (be.isRedstoneActivated() && !be.forceShutdown) tick(be, cache);
         else idle(be);
         be.updateHeatDisplay(heat);
+        if (!be.isSteamMode()) pushEnergy(level, be, cache, 0);
     }
 
     private void seedHeat(FissionReactorControllerBE be) {

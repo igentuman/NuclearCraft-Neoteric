@@ -98,16 +98,18 @@ public class KugelblitzLogic extends AbstractMultiblockLogic<KugelblitzCache> {
         }
         handleLaserBurst(level, center);
 
+        long reserve = 0;
         if (mass > 0) {
             updateBlackhole(level, terminal, cache, center);
             handleMeltdown(level, center);
-            processTransmutation(level, terminal, cache);
+            reserve = processTransmutation(level, terminal, cache);
             if (mass > 0 && stability < 40 && center != null && hasBlackhole(level, center)) {
                 level.gameEvent(null, Registers.BLACKHOLE_VIBRATION, center);
             }
         }
         terminal.setPowered(mass > 0 && energyPerTick > 0);
         publish(terminal);
+        pushEnergy(level, terminal, cache, reserve);
     }
 
     public void idle(ChamberTerminalBE terminal) {
@@ -291,25 +293,27 @@ public class KugelblitzLogic extends AbstractMultiblockLogic<KugelblitzCache> {
         return ticksNeeded > 0 ? (int) ((double) ticksProcessed / ticksNeeded * 100) : 0;
     }
 
-    private void processTransmutation(ServerLevel level, ChamberTerminalBE terminal, KugelblitzCache cache) {
+    /** Keep one step's cost so a slow generator can accumulate enough FE to make progress. */
+    private long processTransmutation(ServerLevel level, ChamberTerminalBE terminal, KugelblitzCache cache) {
         ItemCapabilityHandler inventory = terminal.items();
-        if (inventory == null) return;
+        if (inventory == null) return 0;
         if (currentRecipe != null && isProcessComplete()) {
             handleRecipeOutput(level, terminal, inventory);
         }
         if (currentRecipe == null) {
             updateRecipe(level, terminal, inventory);
         }
-        if (currentRecipe != null && !isProcessComplete()) {
-            double multiplier = Math.log10(Math.max(1, cache.transformers)) * (100 - terminal.energyConvertionRate) / 100D;
-            int step = (int) Math.max(1, multiplier);
-            LargeEnergyStorage storage = terminal.energyStorage;
-            if (processEnergy > 0 && storage != null) {
-                if (storage.getEnergyStored() < (long) processEnergy * step) return;
-                storage.setEnergyStored(storage.getEnergyStored() - processEnergy * step);
-            }
-            ticksProcessed = Math.min(ticksNeeded, ticksProcessed + step);
+        if (currentRecipe == null || isProcessComplete()) return 0;
+        double multiplier = Math.log10(Math.max(1, cache.transformers)) * (100 - terminal.energyConvertionRate) / 100D;
+        int step = (int) Math.max(1, multiplier);
+        long cost = (long) Math.max(0, processEnergy) * step;
+        LargeEnergyStorage storage = terminal.energyStorage;
+        if (cost > 0 && storage != null) {
+            if (storage.getEnergyStored() < cost) return cost;
+            storage.drainEnergy(cost);
         }
+        ticksProcessed = Math.min(ticksNeeded, ticksProcessed + step);
+        return isProcessComplete() ? 0 : cost;
     }
 
     private void updateRecipe(ServerLevel level, ChamberTerminalBE terminal, ItemCapabilityHandler inventory) {

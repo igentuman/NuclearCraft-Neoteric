@@ -170,6 +170,7 @@ FE/t = (10,000,000,000 / max(mass, 100,000,000)) × 1,000
 through the terminal or ports. The displayed Output is the calculated generation
 rate, before transformation costs and available buffer space. A full buffer
 discards excess generation while mass loss continues.
+Automatic output reserves FE for the next transformation step.
 
 ## Quantum transformation recipes: linked to the seed
 

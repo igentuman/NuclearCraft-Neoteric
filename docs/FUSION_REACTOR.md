@@ -146,7 +146,7 @@ tanks. All connections share the same storage:
 Each tank holds **100,000 mB**. The energy buffer holds **2,048,000,000 FE**;
 the core's declared transfer limits are **1,000,000 FE/t input** and
 **100,000,000 FE/t output**. Actual transfer also depends on cables and side
-configuration.
+configuration. Automatic FE output starts at full charge.
 
 Both fuel tanks must contain a valid pair in sufficient recipe quantities.
 The pair works in either order. For example, the default Deuterium-Tritium

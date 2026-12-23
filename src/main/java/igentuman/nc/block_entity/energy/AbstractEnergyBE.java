@@ -1,6 +1,7 @@
 package igentuman.nc.block_entity.energy;
 
 import igentuman.nc.block_entity.GlobalBlockEntity;
+import igentuman.nc.handler.energy.BlockEnergyTransfer;
 import igentuman.nc.handler.energy.LargeEnergyStorage;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nr.api.RadiationProfile;
@@ -17,8 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +60,7 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
             energyStorage.addEnergy(generated);
             setChanged();
         }
-        pushEnergy();
+        if (level != null) BlockEnergyTransfer.push(level, worldPosition, energyStorage);
         emitRadiation();
         if (wasChanged && level != null) {
             wasChanged = false;
@@ -71,18 +70,6 @@ public abstract class AbstractEnergyBE extends GlobalBlockEntity {
 
     @Override
     public void clientTick() {
-    }
-
-    private void pushEnergy() {
-        if (level == null || energyStorage.getEnergyStored() <= 0) return;
-        int rate = energyStorage.getMaxEnergyStored();
-        for (Direction direction : Direction.values()) {
-            EnergyHandler neighbour = level.getCapability(
-                    Capabilities.Energy.BLOCK, worldPosition.relative(direction), direction.getOpposite());
-            if (neighbour == null) continue;
-            if (energyStorage.getAmountAsLong() <= 0) return;
-            EnergyHandlerUtil.move(energyStorage, neighbour, rate, null);
-        }
     }
 
     protected void assertRadiationSource(RadiationProfile profile) {

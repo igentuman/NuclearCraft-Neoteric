@@ -2,6 +2,7 @@ package igentuman.nc.api.multiblock;
 
 import igentuman.nc.block_entity.MultiblockControllerBE;
 import igentuman.nc.block_entity.MultiblockPortBE;
+import igentuman.nc.handler.energy.BlockEnergyTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import java.util.function.Predicate;
 
 public abstract class AbstractMultiblockLogic<C extends AbstractMultiblockCache> implements IMultiblockLogic {
 
@@ -29,6 +31,25 @@ public abstract class AbstractMultiblockLogic<C extends AbstractMultiblockCache>
     }
 
     public void tickServer(ServerLevel level, BlockPos controllerPos, C cache) {
+    }
+
+    protected final void pushEnergy(ServerLevel level, MultiblockControllerBE controller, C cache, long reserve) {
+        if (controller.isRemoved() || controller.energyStorage == null) return;
+        int budget = controller.energyStorage.getExtractableEnergy(reserve);
+        if (budget == 0) return;
+
+        BlockPos origin = controller.getBlockPos();
+        Set<Long> ports = cache.ports();
+        // Adjacent core proxies can accept FE into the same buffer we are extracting from.
+        Predicate<BlockPos> internal = pos -> origin.equals(pos) || ports.contains(pos.asLong());
+        budget = BlockEnergyTransfer.pushFrom(level, origin, controller.energyStorage, budget, internal);
+        for (long key : ports) {
+            if (budget == 0) break;
+            BlockPos pos = BlockPos.of(key);
+            MultiblockPortBE port = portAt(level, pos);
+            if (port == null || port.isRemoved() || !origin.equals(port.getControllerPos())) continue;
+            budget = BlockEnergyTransfer.pushFrom(level, pos, controller.energyStorage, budget, internal);
+        }
     }
 
     public void resetRuntime() {

@@ -77,6 +77,11 @@ public class LargeEnergyStorage implements ILongEnergyStorage, ValueIOSerializab
     public boolean canExtract() { return maxExtract > 0; }
     public boolean canReceive() { return maxReceive > 0; }
 
+    public int getExtractableEnergy(long reserve) {
+        checkNonNegative(reserve);
+        return (int) Math.clamp(energy - reserve, 0L, Math.min(maxExtract, Integer.MAX_VALUE));
+    }
+
     @Override
     public int insert(int amount, TransactionContext transaction) {
         return (int) insertLong(amount, transaction);

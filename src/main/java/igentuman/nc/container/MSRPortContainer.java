@@ -7,9 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
@@ -19,7 +17,7 @@ import net.minecraftforge.items.wrapper.InvWrapper;
 import static igentuman.nc.NuclearCraft.MODID;
 import static igentuman.nc.util.TextUtils.__;
 
-public class MSRPortContainer extends AbstractContainerMenu {
+public class MSRPortContainer extends MultiblockInventoryContainer {
     protected final MSRPortBE portBE;
     protected final Player playerEntity;
     protected final String name = "msr_port";
@@ -45,37 +43,8 @@ public class MSRPortContainer extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(Player pPlayer, int index) {
-        if (portBE.controller() == null) return ItemStack.EMPTY;
-        ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
-        if (slot != null && slot.hasItem()) {
-            ItemStack stack = slot.getItem();
-            itemstack = stack.copy();
-            if (slot instanceof NCSlotItemHandler.Output || slot instanceof NCSlotItemHandler.Input) {
-                if (!this.moveItemStackTo(stack, 0, 36, true)) {
-                    return ItemStack.EMPTY;
-                }
-            } else {
-                if (!this.moveItemStackTo(stack, slots.size() - 2, slots.size(), true)) {
-                    return ItemStack.EMPTY;
-                }
-            }
-
-            if (stack.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
-            } else {
-                slot.setChanged();
-            }
-
-            if (stack.getCount() == itemstack.getCount()) {
-                return ItemStack.EMPTY;
-            }
-
-            slot.onTake(pPlayer, stack);
-        }
-
-        return itemstack;
+    public ItemStack quickMoveStack(Player player, int index) {
+        return portBE.isConnectedToController() ? super.quickMoveStack(player, index) : ItemStack.EMPTY;
     }
 
     @Override

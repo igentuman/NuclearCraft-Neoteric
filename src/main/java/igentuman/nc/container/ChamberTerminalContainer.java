@@ -6,9 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -21,7 +19,7 @@ import static igentuman.nc.multiblock.kugelblitz.KugelblitzRegistration.CHAMBER_
 import static igentuman.nc.multiblock.kugelblitz.KugelblitzRegistration.KUGELBLITZ_BLOCKS;
 import static igentuman.nc.util.TextUtils.*;
 
-public class ChamberTerminalContainer extends AbstractContainerMenu {
+public class ChamberTerminalContainer extends MultiblockInventoryContainer {
 
     protected final ChamberTerminalBE blockEntity;
     protected final Player playerEntity;
@@ -39,39 +37,6 @@ public class ChamberTerminalContainer extends AbstractContainerMenu {
             addSlot(new NCSlotItemHandler.Input(h, 0, 135, 80));
             addSlot(new NCSlotItemHandler.Output(h, 1, 189, 80));
         });
-    }
-
-    @Override
-    public ItemStack quickMoveStack(Player pPlayer, int index) {
-        ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
-        if (slot != null && slot.hasItem()) {
-            ItemStack stack = slot.getItem();
-            itemstack = stack.copy();
-            if(slot instanceof NCSlotItemHandler.Output || slot instanceof NCSlotItemHandler.Input) {
-                if (!this.moveItemStackTo(stack, 0, 36, true)) {
-                    return ItemStack.EMPTY;
-                }
-            } else {
-                if (!this.moveItemStackTo(stack, slots.size()-2, slots.size(), true)) {
-                    return ItemStack.EMPTY;
-                }
-            }
-
-            if (stack.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
-            } else {
-                slot.setChanged();
-            }
-
-            if (stack.getCount() == itemstack.getCount()) {
-                return ItemStack.EMPTY;
-            }
-
-            slot.onTake(pPlayer, stack);
-        }
-
-        return itemstack;
     }
 
     @Override

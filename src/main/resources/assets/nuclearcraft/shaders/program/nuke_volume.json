@@ -15,6 +15,9 @@
     },
     {
       "name": "NoiseSampler"
+    },
+    {
+      "name": "SurfaceSampler"
     }
   ],
   "uniforms": [

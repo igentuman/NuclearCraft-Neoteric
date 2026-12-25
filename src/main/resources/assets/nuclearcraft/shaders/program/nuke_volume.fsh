@@ -2,6 +2,7 @@
 
 uniform sampler2D DepthSampler;
 uniform sampler2D NoiseSampler;
+uniform sampler2D SurfaceSampler;
 uniform mat4 InverseProjection;
 uniform mat4 InverseView;
 uniform mat4 ShapeA0;
@@ -31,7 +32,7 @@ const float NOISE_TILE = 66.0;
 const float NOISE_ATLAS = 528.0;
 const float FLOW_PERIOD = 6.0;
 const float AERIAL_EXTINCTION = 13.0;
-const float GROUND_EXTINCTION = 3.8;
+const float GROUND_EXTINCTION = 4.75;
 const vec3 SMOKE_ALBEDO = vec3(0.56, 0.52, 0.49);
 const vec3 DUST_ALBEDO = vec3(0.52, 0.44, 0.35);
 const vec3 SUN_COLOR = vec3(1.0, 0.95, 0.86);
@@ -64,6 +65,10 @@ struct Volume {
     float baseRadius;
     float baseHeight;
     float baseHeat;
+    float surfaceSlot;
+    float surfaceScale;
+    float groundMin;
+    float groundMax;
 };
 
 struct Sample {
@@ -76,7 +81,7 @@ struct Sample {
 
 vec2 intervals[MAX_INTERVALS];
 
-Volume unpack(mat4 a, mat4 b) {
+Volume unpack(mat4 a, mat4 b, float slot) {
     Volume v;
     v.center = a[0].xyz;
     v.r = max(a[0].w, 1.0);
@@ -105,15 +110,19 @@ Volume unpack(mat4 a, mat4 b) {
     v.baseRadius = max(b[2].z, 1.0e-3);
     v.baseHeight = max(b[2].w, 1.0e-3);
     v.baseHeat = b[3].x;
+    v.surfaceSlot = slot;
+    v.surfaceScale = b[3].y;
+    v.groundMin = b[3].z;
+    v.groundMax = b[3].w;
     return v;
 }
 
 // Read uniforms directly to avoid dynamically indexing a per-fragment array in the ray march.
 Volume volumeAt(int i) {
-    if (i == 0) return unpack(ShapeA0, ShapeB0);
-    if (i == 1) return unpack(ShapeA1, ShapeB1);
-    if (i == 2) return unpack(ShapeA2, ShapeB2);
-    return unpack(ShapeA3, ShapeB3);
+    if (i == 0) return unpack(ShapeA0, ShapeB0, 0.0);
+    if (i == 1) return unpack(ShapeA1, ShapeB1, 1.0);
+    if (i == 2) return unpack(ShapeA2, ShapeB2, 2.0);
+    return unpack(ShapeA3, ShapeB3, 3.0);
 }
 
 vec3 viewPosition(vec2 uv, float depth) {
@@ -282,13 +291,22 @@ vec2 sampleCloud(Volume v, vec3 q, float rho, float fireLife, bool detailed, ino
     return vec2(sigma, temperature);
 }
 
+float surfaceHeight(Volume v, vec2 xz, float rho) {
+    // Each square in the atlas uses the same cell centers as SurfaceHeightCache.
+    vec2 size = vec2(textureSize(SurfaceSampler, 0));
+    vec2 cell = clamp((xz * v.surfaceScale + 0.5) * size.x, vec2(0.5), vec2(size.x - 0.5));
+    cell.y += v.surfaceSlot * size.x;
+    vec2 surface = textureLod(SurfaceSampler, cell / size, 0.0).rg;
+    float fallback = mix(v.groundY, v.groundRingY, clamp(rho / max(v.groundRadius, 1.0), 0.0, 1.0));
+    return surface.x + (1.0 - surface.y) * fallback;
+}
+
 vec2 sampleDust(Volume v, vec3 q, float rho, float fireLife, out float sunlight) {
     sunlight = 1.0;
     if (v.groundRadius <= 0.5 || v.groundIntensity <= 1.0e-3 || rho >= v.groundExtent
-            || q.y >= max(v.groundY, v.groundRingY) + 1.2 * v.r) return vec2(0.0);
+            || q.y <= v.groundMin - 0.3 * v.r || q.y >= v.groundMax + 1.2 * v.r) return vec2(0.0);
     float g = v.groundRadius;
-    float ground = mix(v.groundY, v.groundRingY, clamp(rho / max(g, 1.0), 0.0, 1.0));
-    float gy = q.y - ground;
+    float gy = q.y - surfaceHeight(v, q.xz, rho);
     float frontOffset = (rho - g) / (0.1 * g + 0.08 * v.r);
     float front = exp(-frontOffset * frontOffset);
     float inside = 1.0 - smoothstep(g * 0.98, g * 1.06, rho);
@@ -379,8 +397,8 @@ int collectIntervals(vec3 ro, vec3 rd, float limit) {
         hit.y = min(hit.y, limit);
         if (hit.y > hit.x) intervals[count++] = hit;
         if (v.groundRadius > 0.5 && v.groundIntensity > 1.0e-3) {
-            float g0 = min(v.groundY, v.groundRingY) - 0.3 * v.r;
-            float g1 = max(v.groundY, v.groundRingY) + v.r * mix(1.2, 0.7, smoothstep(1.6, 3.8, v.groundRadius / v.r));
+            float g0 = v.groundMin - 0.3 * v.r;
+            float g1 = v.groundMax + v.r * mix(1.2, 0.7, smoothstep(1.6, 3.8, v.groundRadius / v.r));
             lo = v.center + vec3(-v.groundExtent, g0, -v.groundExtent);
             hi = v.center + vec3(v.groundExtent, g1, v.groundExtent);
             hit = intersectBox(ro, inv, lo, hi);

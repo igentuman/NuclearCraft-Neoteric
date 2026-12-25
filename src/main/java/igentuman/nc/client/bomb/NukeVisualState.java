@@ -126,8 +126,8 @@ public final class NukeVisualState {
         out[26] = baseRadius;
         out[27] = baseHeight;
         out[28] = baseHeat;
-        out[29] = 0f;
-        out[30] = 0f;
-        out[31] = 0f;
+        out[29] = 0.5f / bomb.surface.extent();
+        out[30] = Math.min(groundOffsetY, bomb.surface.minOffset());
+        out[31] = Math.max(groundOffsetY, bomb.surface.maxOffset());
     }
 }

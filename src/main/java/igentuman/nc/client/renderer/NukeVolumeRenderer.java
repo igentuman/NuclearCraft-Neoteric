@@ -2,6 +2,7 @@ package igentuman.nc.client.renderer;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.client.bomb.ActiveBomb;
@@ -19,13 +20,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 import java.io.IOException;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.NuclearCraft.rl;
+import static igentuman.nc.client.bomb.SurfaceHeightCache.GRID;
 
 public final class NukeVolumeRenderer {
 
@@ -43,6 +48,9 @@ public final class NukeVolumeRenderer {
     private static PostPass volumePass;
     private static PostPass compositePass;
     private static int depthTexture;
+    private static int surfaceTexture;
+    private static final FloatBuffer SURFACE_DATA = BufferUtils.createFloatBuffer(GRID * GRID * 2);
+    private static final int[] SURFACE_TICKS = new int[MAX_DETAILED];
 
     private static final List<ActiveBomb> CANDIDATES = new ArrayList<>();
     private static final List<ActiveBomb> SELECTED = new ArrayList<>(MAX_DETAILED);
@@ -83,6 +91,14 @@ public final class NukeVolumeRenderer {
             volumePass = new PostPass(resources, "nuclearcraft:nuke_volume", main, volumeOut, false);
             volumePass.addAuxAsset("DepthSampler", NukeVolumeRenderer::depthTexture, main.width, main.height);
             volumePass.addAuxAsset("NoiseSampler", NukeVolumeRenderer::noiseTexture, 0, 0);
+            surfaceTexture = GlStateManager._genTexture();
+            GlStateManager._bindTexture(surfaceTexture);
+            GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RG32F, GRID, GRID * MAX_DETAILED, 0,
+                    GL30.GL_RG, GL11.GL_FLOAT, null);
+            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            GlStateManager._bindTexture(0);
+            volumePass.addAuxAsset("SurfaceSampler", () -> surfaceTexture, GRID, GRID * MAX_DETAILED);
 
             compositePass = new PostPass(resources, "nuclearcraft:nuke_composite", thermalOut, compositeOut, false);
             compositePass.addAuxAsset("VolumeSampler", () -> volumeOut.getColorTextureId(), volumeOut.width, volumeOut.height);
@@ -236,11 +252,31 @@ public final class NukeVolumeRenderer {
         effect.safeGetUniform("ThermalCount").set(count);
     }
 
+    private static void uploadSurface(ActiveBomb bomb, int slot) {
+        if (bomb.visual.groundIntensity <= 0f) {
+            SURFACE_TICKS[slot] = -1;
+            return;
+        }
+        // Selection order can change between frames even while the game is paused.
+        if (slot < PREVIOUS.size() && PREVIOUS.get(slot) == bomb && SURFACE_TICKS[slot] == bomb.tickCounter) return;
+
+        bomb.surface.writeHeights(SURFACE_DATA.clear());
+        GlStateManager._bindTexture(surfaceTexture);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
+        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, slot * GRID, GRID, GRID,
+                GL30.GL_RG, GL11.GL_FLOAT, SURFACE_DATA.flip());
+        GlStateManager._bindTexture(0);
+        SURFACE_TICKS[slot] = bomb.tickCounter;
+    }
+
     private static void uploadVolumes(EffectInstance effect, Vec3 camera, Client.NukeQuality quality) {
         float detail = quality.detail;
         for (int i = 0; i < MAX_DETAILED; i++) {
             if (i < SELECTED.size()) {
                 ActiveBomb bomb = SELECTED.get(i);
+                uploadSurface(bomb, i);
                 bomb.visual.pack(PACKED, bomb, camera, detail);
                 effect.safeGetUniform(SHAPE_A[i]).set(SCRATCH.set(PACKED, 0));
                 effect.safeGetUniform(SHAPE_B[i]).set(SCRATCH.set(PACKED, 16));
@@ -285,6 +321,8 @@ public final class NukeVolumeRenderer {
         if (thermalOut != null) thermalOut.destroyBuffers();
         if (volumeOut != null) volumeOut.destroyBuffers();
         if (compositeOut != null) compositeOut.destroyBuffers();
+        if (surfaceTexture != 0) GlStateManager._deleteTexture(surfaceTexture);
+        surfaceTexture = 0;
         thermalPass = null;
         volumePass = null;
         compositePass = null;

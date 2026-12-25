@@ -13,7 +13,7 @@
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:ancient_debris"
+      "tag": "c:ores/netherite_scrap"
     }
   ],
   "item_outputs": [

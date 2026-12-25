@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:technical_water"
+      "tag": "c:technical_water"
     }
   ],
   "fluid_outputs": [

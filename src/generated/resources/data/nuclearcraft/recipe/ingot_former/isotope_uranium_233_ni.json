@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_uranium_233_ni"
+      "tag": "c:molten_uranium_233_ni"
     }
   ],
   "item_outputs": [

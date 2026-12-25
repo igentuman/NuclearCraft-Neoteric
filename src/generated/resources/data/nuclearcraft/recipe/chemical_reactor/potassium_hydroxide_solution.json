@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 45,
-      "fluid": "nuclearcraft:potassium_fluoride_solution"
+      "tag": "c:potassium_fluoride_solution"
     },
     {
       "amount": 500,
-      "fluid": "minecraft:water"
+      "tag": "c:water"
     }
   ],
   "fluid_outputs": [

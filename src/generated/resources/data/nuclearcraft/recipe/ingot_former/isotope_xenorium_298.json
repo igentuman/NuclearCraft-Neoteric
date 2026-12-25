@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_xenorium_298"
+      "tag": "c:molten_xenorium_298"
     }
   ],
   "item_outputs": [

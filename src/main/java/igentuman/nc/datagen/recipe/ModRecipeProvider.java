@@ -22,6 +22,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 import org.jspecify.annotations.NonNull;
 
@@ -357,12 +359,27 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         if (item == Items.REDSTONE_BLOCK) return blockTag("redstone");
         if (item == Items.COAL_BLOCK) return blockTag("coal");
         if (item == Items.QUARTZ_BLOCK) return blockTag("quartz");
+        if (item == Items.ANCIENT_DEBRIS) return Tags.Items.ORES_NETHERITE_SCRAP;
+        if (item == Items.OBSIDIAN) return Tags.Items.OBSIDIANS_NORMAL;
+        if (item == Items.COBBLESTONE) return Tags.Items.COBBLESTONES_NORMAL;
+        if (item == Items.SAND) return Tags.Items.SANDS_COLORLESS;
+        if (item == Items.GRAVEL) return Tags.Items.GRAVELS;
+        if (item == Items.NETHERRACK) return Tags.Items.NETHERRACKS;
+        if (item == Items.END_STONE) return Tags.Items.END_STONES;
+        if (item == Items.ENDER_PEARL) return Tags.Items.ENDER_PEARLS;
+        if (item == Items.BLAZE_ROD) return Tags.Items.RODS_BLAZE;
+        if (item == Items.BONE) return Tags.Items.BONES;
+        if (item == Items.LEATHER) return Tags.Items.LEATHERS;
+        if (item == Items.SUGAR_CANE) return Tags.Items.CROPS_SUGAR_CANE;
+        if (item == Items.WHEAT_SEEDS) return Tags.Items.SEEDS_WHEAT;
         return null;
     }
 
     /** Returns the common tag generated for a concrete NuclearCraft material fluid. */
     public static TagKey<Fluid> fluidTag(Fluid fluid) {
         if (fluid == null) return null;
+        if (fluid == Fluids.WATER) return Tags.Fluids.WATER;
+        if (fluid == Fluids.LAVA) return Tags.Fluids.LAVA;
         for (MaterialEntry material : materials()) {
             TagKey<Fluid> tag = fluidTag(material, fluid);
             if (tag != null) return tag;

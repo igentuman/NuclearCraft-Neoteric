@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_neptunium_237_za"
+      "tag": "c:molten_neptunium_237_za"
     }
   ],
   "item_outputs": [

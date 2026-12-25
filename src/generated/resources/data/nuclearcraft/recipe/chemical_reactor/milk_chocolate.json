@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:dark_chocolate"
+      "tag": "c:dark_chocolate"
     },
     {
       "amount": 250,
-      "fluid": "nuclearcraft:pasteurized_milk"
+      "tag": "c:pasteurized_milk"
     }
   ],
   "fluid_outputs": [

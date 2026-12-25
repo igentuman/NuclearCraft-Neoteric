@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_plutonium_238_za"
+      "tag": "c:molten_plutonium_238_za"
     }
   ],
   "item_outputs": [

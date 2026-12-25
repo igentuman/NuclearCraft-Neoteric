@@ -1,15 +1,24 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:sands/colorless"
+      }
+    }
+  ],
   "type": "nuclearcraft:manufactory",
   "energy_per_tick": 50,
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:cobblestone"
+      "tag": "c:cobblestones/normal"
     }
   ],
   "item_outputs": [
     {
-      "item": "minecraft:sand"
+      "tag": "c:sands/colorless"
     }
   ],
   "process_time": 200

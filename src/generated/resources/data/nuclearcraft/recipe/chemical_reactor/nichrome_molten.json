@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_iron"
+      "tag": "c:molten_iron"
     },
     {
       "amount": 360,
-      "fluid": "nuclearcraft:molten_chromium"
+      "tag": "c:molten_chromium"
     }
   ],
   "fluid_outputs": [

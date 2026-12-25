@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 30,
-      "fluid": "nuclearcraft:molten_plutonium_241_za"
+      "tag": "c:molten_plutonium_241_za"
     },
     {
       "amount": 270,
-      "fluid": "nuclearcraft:molten_plutonium_242_za"
+      "tag": "c:molten_plutonium_242_za"
     }
   ],
   "fluid_outputs": [

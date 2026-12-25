@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 50,
-      "fluid": "nuclearcraft:nuclear_waste"
+      "tag": "c:nuclear_waste"
     }
   ],
   "fluid_outputs": [

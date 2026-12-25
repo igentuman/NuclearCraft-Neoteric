@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:hydrogen"
+      "tag": "c:hydrogen"
     }
   ],
   "fluid_outputs": [

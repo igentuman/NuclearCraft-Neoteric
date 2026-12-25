@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_uranium_235_ox"
+      "tag": "c:molten_uranium_235_ox"
     },
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_uranium_238_ox"
+      "tag": "c:molten_uranium_238_ox"
     }
   ],
   "fluid_outputs": [

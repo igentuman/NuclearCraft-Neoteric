@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:gelatin"
+      "tag": "c:gelatin"
     }
   ],
   "item_outputs": [

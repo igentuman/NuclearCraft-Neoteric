@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:carbon"
+      "tag": "c:carbon"
     }
   ],
   "item_inputs": [

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 810,
-      "fluid": "nuclearcraft:molten_depleted_fuel_americium_lea_242"
+      "tag": "c:molten_depleted_fuel_americium_lea_242"
     }
   ],
   "fluid_outputs": [

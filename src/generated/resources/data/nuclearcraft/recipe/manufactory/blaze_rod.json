@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:blaze_rod"
+      "tag": "c:rods/blaze"
     }
   ],
   "item_outputs": [

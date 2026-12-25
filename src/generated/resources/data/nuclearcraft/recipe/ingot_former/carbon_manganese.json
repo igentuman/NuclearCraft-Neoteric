@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_carbon_manganese"
+      "tag": "c:molten_carbon_manganese"
     }
   ],
   "item_outputs": [

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:exhaust_steam"
+      "tag": "c:exhaust_steam"
     }
   ],
   "fluid_outputs": [

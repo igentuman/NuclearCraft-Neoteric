@@ -43,7 +43,7 @@ public class CompatProcessorRecipeProvider implements DataProvider {
         for (String processor : List.of("logic", "calculation", "engineering")) {
             saves.add(save(output, "ae2", ASSEMBLER, processor + "_processor",
                     List.of(item("ae2:printed_" + processor + "_processor", 1),
-                            item("ae2:printed_silicon", 1), item("minecraft:redstone", 1)),
+                            item("ae2:printed_silicon", 1), tag("c:dusts/redstone", 1)),
                     item("ae2:" + processor + "_processor", 1)));
         }
         saves.add(save(output, "ae2", ASSEMBLER, "formation_core",

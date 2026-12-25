@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_extreme"
+      "tag": "c:molten_extreme"
     },
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_boron_arsenide"
+      "tag": "c:molten_boron_arsenide"
     }
   ],
   "fluid_outputs": [

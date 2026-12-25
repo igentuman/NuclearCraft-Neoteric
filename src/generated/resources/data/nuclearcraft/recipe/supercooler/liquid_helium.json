@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:helium"
+      "tag": "c:helium"
     }
   ],
   "fluid_outputs": [

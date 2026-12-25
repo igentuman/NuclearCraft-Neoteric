@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_tough_alloy"
+      "tag": "c:molten_tough_alloy"
     }
   ],
   "item_outputs": [

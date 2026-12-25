@@ -1,5 +1,6 @@
 package igentuman.nc.compat;
 
+import igentuman.nc.recipe.TagOutputResolver;
 import igentuman.nc.recipe.UniversalProcessorRecipe;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -21,7 +22,8 @@ public record ProcessorRecipeStacks(List<List<ItemStack>> itemInputs, List<List<
         }
         List<List<FluidStack>> fluidInputs = new ArrayList<>();
         for (SizedFluidIngredient input : recipe.getFluidInputs()) {
-            List<FluidStack> options = Arrays.stream(input.getFluids()).filter(stack -> !stack.isEmpty()).toList();
+            List<FluidStack> options = Arrays.stream(input.getFluids()).filter(stack -> !stack.isEmpty())
+                    .sorted(TagOutputResolver.fluidPriority()).toList();
             if (!options.isEmpty()) fluidInputs.add(options);
         }
         List<ItemStack> itemOutputs = new ArrayList<>();

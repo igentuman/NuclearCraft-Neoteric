@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_baratol"
+      "tag": "c:molten_baratol"
     }
   ],
   "item_outputs": [

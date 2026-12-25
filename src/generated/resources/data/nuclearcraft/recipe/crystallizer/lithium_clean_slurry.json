@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 400,
-      "fluid": "nuclearcraft:lithium_clean_slurry"
+      "tag": "c:lithium_clean_slurry"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:nitrogen"
+      "tag": "c:nitrogen"
     },
     {
       "amount": 750,
-      "fluid": "nuclearcraft:hydrogen"
+      "tag": "c:hydrogen"
     }
   ],
   "fluid_outputs": [

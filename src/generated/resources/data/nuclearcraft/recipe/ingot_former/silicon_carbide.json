@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_silicon_carbide"
+      "tag": "c:molten_silicon_carbide"
     }
   ],
   "item_outputs": [

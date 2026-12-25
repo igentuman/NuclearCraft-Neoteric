@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_manganese_dioxide"
+      "tag": "c:molten_manganese_dioxide"
     }
   ],
   "item_outputs": [

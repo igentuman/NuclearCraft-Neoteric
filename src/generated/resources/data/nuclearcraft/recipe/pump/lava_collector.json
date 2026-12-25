@@ -3,7 +3,7 @@
   "energy_per_tick": 500,
   "fluid_outputs": [
     {
-      "fluid": "minecraft:lava"
+      "tag": "c:lava"
     }
   ],
   "item_inputs": [

@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_beryllium"
+      "tag": "c:molten_beryllium"
     }
   ],
   "item_outputs": [

@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 400,
-      "fluid": "nuclearcraft:gold_clean_slurry"
+      "tag": "c:gold_clean_slurry"
     }
   ],
   "item_outputs": [

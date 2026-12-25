@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_titanium"
+      "tag": "c:molten_titanium"
     }
   ],
   "item_outputs": [

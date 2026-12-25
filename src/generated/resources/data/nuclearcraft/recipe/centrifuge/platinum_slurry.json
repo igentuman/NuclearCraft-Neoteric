@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:platinum_slurry"
+      "tag": "c:platinum_slurry"
     }
   ],
   "fluid_outputs": [

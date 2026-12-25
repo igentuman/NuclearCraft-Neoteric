@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_potassium_iodide"
+      "tag": "c:molten_potassium_iodide"
     }
   ],
   "item_outputs": [

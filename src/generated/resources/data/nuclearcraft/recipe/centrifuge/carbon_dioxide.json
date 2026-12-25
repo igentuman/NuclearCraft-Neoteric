@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:carbon_dioxide"
+      "tag": "c:carbon_dioxide"
     }
   ],
   "fluid_outputs": [

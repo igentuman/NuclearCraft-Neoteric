@@ -33,6 +33,10 @@ public class TagOutputResolver {
         return priorityIndex.getOrDefault(namespace, Integer.MAX_VALUE);
     }
 
+    public static Comparator<FluidStack> fluidPriority() {
+        return Comparator.comparingInt(stack -> rank(BuiltInRegistries.FLUID.getKey(stack.getFluid()).getNamespace()));
+    }
+
     public static ItemStack resolveItem(TagKey<Item> tag, int count) {
         Optional<HolderSet.Named<Item>> set = BuiltInRegistries.ITEM.getTag(tag);
         if (set.isEmpty()) return ItemStack.EMPTY;

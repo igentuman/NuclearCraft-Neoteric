@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:chocolate_liquor"
+      "tag": "c:chocolate_liquor"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:sodium_fluoride_solution"
+      "tag": "c:sodium_fluoride_solution"
     },
     {
       "amount": 2000,
-      "fluid": "nuclearcraft:boric_acid"
+      "tag": "c:boric_acid"
     }
   ],
   "fluid_outputs": [

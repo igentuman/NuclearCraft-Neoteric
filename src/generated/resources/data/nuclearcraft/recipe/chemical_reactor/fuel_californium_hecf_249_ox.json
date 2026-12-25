@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_californium_249_ox"
+      "tag": "c:molten_californium_249_ox"
     },
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_californium_252_ox"
+      "tag": "c:molten_californium_252_ox"
     }
   ],
   "fluid_outputs": [

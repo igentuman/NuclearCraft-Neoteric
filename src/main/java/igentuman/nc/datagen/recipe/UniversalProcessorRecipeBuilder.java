@@ -76,13 +76,13 @@ public class UniversalProcessorRecipeBuilder implements RecipeBuilder {
     // --- Fluid inputs ---
 
     public UniversalProcessorRecipeBuilder fluidInput(Fluid fluid, int amount) {
-        fluidInputs.add(SizedFluidIngredient.of(fluid, amount));
+        TagKey<Fluid> tag = fluidTag(fluid);
+        fluidInputs.add(tag == null ? SizedFluidIngredient.of(fluid, amount) : SizedFluidIngredient.of(tag, amount));
         return this;
     }
 
     public UniversalProcessorRecipeBuilder fluidInput(FluidStack fluidStack) {
-        fluidInputs.add(SizedFluidIngredient.of(fluidStack.getFluid(), fluidStack.getAmount()));
-        return this;
+        return fluidInput(fluidStack.getFluid(), fluidStack.getAmount());
     }
 
     public UniversalProcessorRecipeBuilder fluidInput(TagKey<Fluid> tag, int amount) {

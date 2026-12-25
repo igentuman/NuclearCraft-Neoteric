@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_berkelium_248_za"
+      "tag": "c:molten_berkelium_248_za"
     },
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_berkelium_247_za"
+      "tag": "c:molten_berkelium_247_za"
     }
   ],
   "fluid_outputs": [

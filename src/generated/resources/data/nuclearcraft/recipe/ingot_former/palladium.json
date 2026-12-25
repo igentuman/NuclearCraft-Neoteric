@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_palladium"
+      "tag": "c:molten_palladium"
     }
   ],
   "item_outputs": [

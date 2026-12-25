@@ -13,7 +13,7 @@
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:obsidian"
+      "tag": "c:obsidians/normal"
     }
   ],
   "item_outputs": [

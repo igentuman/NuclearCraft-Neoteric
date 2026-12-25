@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_gold"
+      "tag": "c:molten_gold"
     },
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_silver"
+      "tag": "c:molten_silver"
     }
   ],
   "fluid_outputs": [

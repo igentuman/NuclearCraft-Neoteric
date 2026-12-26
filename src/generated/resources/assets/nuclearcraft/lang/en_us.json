@@ -2262,6 +2262,7 @@
   "itemGroup.nuclearcraft.heat_exchanger": "NuclearCraft: Heat Exchanger",
   "itemGroup.nuclearcraft.kugelblitz": "NuclearCraft: Kugelblitz Chamber",
   "itemGroup.nuclearcraft.particle_chamber": "NuclearCraft: Particle Chambers",
+  "itemGroup.nuclearcraft.turbine": "NuclearCraft: Turbine",
   "jei.category.nuclearcraft.cooler_placement": "Cooler Placement",
   "jei.category.nuclearcraft.fuel_info": "Fuel Variants",
   "jei.category.nuclearcraft.heat_sink_placement": "Heat Sink Placement",

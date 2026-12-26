@@ -702,6 +702,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.turbine.blades", "Blades");
         add("screen.nuclearcraft.turbine.max_output", "Max Output");
         add("itemGroup.nuclearcraft.heat_exchanger", "NuclearCraft: Heat Exchanger");
+        add("itemGroup.nuclearcraft.turbine", "NuclearCraft: Turbine");
         add("multiblock.nuclearcraft.heat_exchanger", "Heat Exchanger");
         add("screen.nuclearcraft.heat_exchanger", "Heat Exchanger");
         add("screen.nuclearcraft.heat_exchanger.blocks", "Heat Exchangers: %s");

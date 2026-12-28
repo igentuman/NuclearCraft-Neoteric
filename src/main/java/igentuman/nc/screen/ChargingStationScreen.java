@@ -70,7 +70,7 @@ public class ChargingStationScreen extends AbstractContainerScreen<UniversalProc
         addRenderableWidget(new ProcessorImageButton(
                 leftPos + imageWidth - 48, topPos + 74,
                 U_SIDE_CONFIG, V_SIDE_CONFIG,
-                () -> Minecraft.getInstance().setScreen(new SideConfigSlotSelectionScreen(this)),
+                () -> Minecraft.getInstance().gui.setScreen(new SideConfigSlotSelectionScreen(this)),
                 List.of(__("screen.nuclearcraft.side_config"))
         ));
 

@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_osmium"
+      "tag": "c:molten_osmium"
     }
   ],
   "item_outputs": [

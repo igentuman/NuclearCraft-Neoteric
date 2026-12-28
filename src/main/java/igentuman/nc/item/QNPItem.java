@@ -1,5 +1,6 @@
 package igentuman.nc.item;
 
+import com.mojang.datafixers.util.Pair;
 import igentuman.nc.config.Common;
 import igentuman.nc.setup.NCSounds;
 import igentuman.nc.setup.Registers;
@@ -15,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -177,8 +177,8 @@ public class QNPItem extends Item {
     public List<ItemStack> mineArea(BlockPos pos, Level worldIn, LivingEntity entityLiving, BlockHitResult blockResult, ItemStack stack, List<ItemStack> totalDrops) {
         Direction facing = blockResult.getDirection();
         Mode miningMode = getMode(stack);
-        Tuple<BlockPos, BlockPos> area = getArea(pos, facing, miningMode.radius, miningMode.depth);
-        BlockPos.betweenClosed(area.getA(), area.getB()).forEach(blockPos -> {
+        Pair<BlockPos, BlockPos> area = getArea(pos, facing, miningMode.radius, miningMode.depth);
+        BlockPos.betweenClosed(area.getFirst(), area.getSecond()).forEach(blockPos -> {
             if (enoughEnergy(stack) && worldIn.getBlockEntity(blockPos) == null && !worldIn.isEmptyBlock(blockPos)) {
                 BlockState tempState = worldIn.getBlockState(blockPos);
                 if (!tempState.is(BlockTags.MINEABLE_WITH_PICKAXE) && !tempState.is(BlockTags.MINEABLE_WITH_SHOVEL)) return;
@@ -186,7 +186,7 @@ public class QNPItem extends Item {
                 harvestBlock(blockPos.immutable(), worldIn, entityLiving, stack, false, totalDrops);
             }
         });
-        worldIn.getEntitiesOfClass(ExperienceOrb.class, AABB.encapsulatingFullBlocks(area.getA(), area.getB()).inflate(1))
+        worldIn.getEntitiesOfClass(ExperienceOrb.class, AABB.encapsulatingFullBlocks(area.getFirst(), area.getSecond()).inflate(1))
                 .forEach(orb -> orb.teleportTo(entityLiving.getX(), entityLiving.getY(), entityLiving.getZ()));
         return totalDrops;
     }

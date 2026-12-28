@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:oxygen_difluoride"
+      "tag": "c:oxygen_difluoride"
     },
     {
       "amount": 250,
-      "fluid": "nuclearcraft:sulfur_dioxide"
+      "tag": "c:sulfur_dioxide"
     }
   ],
   "fluid_outputs": [

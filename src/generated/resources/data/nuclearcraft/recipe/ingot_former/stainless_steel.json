@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_stainless_steel"
+      "tag": "c:molten_stainless_steel"
     }
   ],
   "item_outputs": [

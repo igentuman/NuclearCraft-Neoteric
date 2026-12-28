@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:marshmallow"
+      "tag": "c:marshmallow"
     }
   ],
   "item_outputs": [

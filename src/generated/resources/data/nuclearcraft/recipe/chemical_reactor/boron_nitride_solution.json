@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "fluid": "nuclearcraft:boric_acid"
+      "tag": "c:boric_acid"
     },
     {
       "amount": 500,
-      "fluid": "nuclearcraft:ammonia"
+      "tag": "c:ammonia"
     }
   ],
   "fluid_outputs": [
@@ -17,7 +17,7 @@
       "tag": "c:boron_nitride_solution"
     },
     {
-      "fluid": "minecraft:water"
+      "tag": "c:water"
     }
   ],
   "process_time": 100

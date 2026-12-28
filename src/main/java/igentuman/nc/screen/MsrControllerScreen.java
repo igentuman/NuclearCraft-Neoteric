@@ -12,8 +12,6 @@ import igentuman.nc.screen.element.MsrVoidFuelButton;
 import igentuman.nc.screen.element.TemperatureBar;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nc.util.GuiFluidRenderer;
-import igentuman.nc.util.GuiText;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -141,7 +139,7 @@ public class MsrControllerScreen extends MultiblockControllerScreen {
                 : (c.isCritical() ? __("msr.critical") : __("msr.subcritical"));
         g.text(font, __("msr.reactivity", numberFormat(c.getReactivity())), 18, y, 0xFF00FF00, false);
         g.text(font, __("msr.status", status), 18, y + 12,
-                GuiText.legacy(c.isCritical() ? 0x00ff00 : ChatFormatting.WHITE.getColor()), false);
+                c.isCritical() ? 0xFF00FF00 : 0xFFFFFFFF, false);
         g.text(font, __("msr.temperature", scaledFormat(c.getTemperature())), 18, y + 22,
                 c.getTemperature() < MsrControllerBE.MAX_TEMPERATURE ? 0xFF00FF00 : 0xFFFF0000, false);
         g.text(font, __("msr.depletion", numberFormat(c.getDepletion())), 18, y + 32, 0xFF00FF00, false);

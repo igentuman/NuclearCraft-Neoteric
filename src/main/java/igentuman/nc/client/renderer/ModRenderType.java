@@ -1,13 +1,15 @@
 package igentuman.nc.client.renderer;
 
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import igentuman.nc.compat.iris.IrisCompat;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -33,11 +35,12 @@ public final class ModRenderType {
             .withLocation(rl("pipeline/billboard"))
             .withVertexShader(rl("core/rendertype_billboard"))
             .withFragmentShader(rl("core/rendertype_billboard"))
-            .withSampler("Sampler0")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build();
 
     /** Opaque, double-sided black hole core that writes colour and depth. */
@@ -51,8 +54,9 @@ public final class ModRenderType {
     /** Additive (lightning blend) accretion disk that writes colour only. */
     public static final RenderPipeline BLACK_HOLE_DISK_PIPELINE = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(rl("pipeline/black_hole_disk"))
-            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.LIGHTNING), ColorTargetState.WRITE_COLOR))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withColorTargetState(new ColorTargetState(
+                    Optional.of(BlendFunction.LIGHTNING), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .withCull(false)
             .build();
 
@@ -87,7 +91,6 @@ public final class ModRenderType {
                     .withTexture("Sampler0", texture)
                     .affectsCrumbling()
                     .sortOnUpload()
-                    .bufferSize(256)
                     .createRenderSetup()));
 
     // Iris maps the built-in emissive entity pipeline to the shader pack's entity program.
@@ -95,16 +98,15 @@ public final class ModRenderType {
             IrisCompat.shaderPackInUse() ? RenderTypes.entityTranslucentEmissive(texture) : BILLBOARD_CUSTOM.apply(texture);
 
     public static final RenderType BLACK_HOLE_CORE = RenderType.create("nc_black_hole_core",
-            RenderSetup.builder(BLACK_HOLE_CORE_PIPELINE).bufferSize(4096).createRenderSetup());
+            RenderSetup.builder(BLACK_HOLE_CORE_PIPELINE).createRenderSetup());
 
     public static final RenderType BLACK_HOLE_DISK = RenderType.create("nc_black_hole_disk",
-            RenderSetup.builder(BLACK_HOLE_DISK_PIPELINE).bufferSize(8192).sortOnUpload().createRenderSetup());
+            RenderSetup.builder(BLACK_HOLE_DISK_PIPELINE).sortOnUpload().createRenderSetup());
 
     private static RenderType blockType(String name, RenderPipeline pipeline, boolean translucent) {
         RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
                 .useLightmap()
-                .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-                .bufferSize(RenderType.SMALL_BUFFER_SIZE);
+                .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS);
         if (translucent) setup.sortOnUpload();
         return RenderType.create(name, setup.createRenderSetup());
     }

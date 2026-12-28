@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft_heat_exchanger",
   "key": {
     "B": "minecraft:cauldron",

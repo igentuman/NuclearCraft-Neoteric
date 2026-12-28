@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "C": "nuclearcraft:lithium_ion_cell",
     "P": "nuclearcraft:plate_basic",

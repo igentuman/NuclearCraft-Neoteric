@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:cryotheum"
+      "tag": "c:cryotheum"
     }
   ],
   "item_inputs": [

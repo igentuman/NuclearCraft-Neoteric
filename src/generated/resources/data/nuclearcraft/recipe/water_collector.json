@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft",
   "key": {
     "B": "minecraft:nautilus_shell",

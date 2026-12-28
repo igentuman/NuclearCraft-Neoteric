@@ -87,12 +87,12 @@ public class SideConfigSlotSelectionScreen extends Screen {
             SlotWidget btn = new SlotWidget(se.x(), se.y(), BTN + 2, BTN + 2, Component.empty());
             if (se.isFluid()) btn.fluid(); else btn.item();
             if (se.output()) btn.output();
-            btn.onPress(() -> Minecraft.getInstance().setScreen(new SideConfigScreen(parentScreen, slotId)));
+            btn.onPress(() -> Minecraft.getInstance().gui.setScreen(new SideConfigScreen(parentScreen, slotId)));
             addRenderableWidget(btn);
         }
 
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("X"), btn ->
-                        Minecraft.getInstance().setScreen(parentScreen))
+                        Minecraft.getInstance().gui.setScreen(parentScreen))
                 .pos(winX + WIN_W - 14, winY + 2)
                 .size(12, 12)
                 .build());
@@ -107,7 +107,7 @@ public class SideConfigSlotSelectionScreen extends Screen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(parentScreen);
+        Minecraft.getInstance().gui.setScreen(parentScreen);
     }
 
     @Override

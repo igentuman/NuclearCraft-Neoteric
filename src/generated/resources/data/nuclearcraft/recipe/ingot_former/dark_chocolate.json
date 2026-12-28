@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:dark_chocolate"
+      "tag": "c:dark_chocolate"
     }
   ],
   "item_outputs": [

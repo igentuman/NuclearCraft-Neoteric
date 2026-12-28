@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 50,
-      "fluid": "nuclearcraft:liquid_helium"
+      "tag": "c:liquid_helium"
     }
   ],
   "item_inputs": [

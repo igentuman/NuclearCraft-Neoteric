@@ -8,7 +8,8 @@ import igentuman.nc.client.renderer.ModRenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelSet;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.block.model.BlockStateModelWrapper;
 import net.minecraft.client.renderer.block.model.EmptyBlockModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -52,8 +52,7 @@ public class StructurePreviewPipRenderer extends PictureInPictureRenderer<Struct
     private static int liveRenderers;
     private boolean closed;
 
-    public StructurePreviewPipRenderer(MultiBufferSource.BufferSource bufferSource) {
-        super(bufferSource);
+    public StructurePreviewPipRenderer() {
         liveRenderers++;
     }
 
@@ -63,68 +62,46 @@ public class StructurePreviewPipRenderer extends PictureInPictureRenderer<Struct
     }
 
     @Override
-    protected void renderToTexture(StructurePreviewState state, PoseStack poseStack) {
-        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
-        poseStack.mulPose(new Quaternionf().rotationX((float) Math.toRadians(state.pitch())));
+    protected void renderToTexture(StructurePreviewState state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+        // Picture-in-picture space has y pointing down. The half turn puts the structure upright, facing the viewer.
+        poseStack.mulPose(new Quaternionf().rotationX((float) Math.toRadians(180F + state.pitch())));
         poseStack.mulPose(new Quaternionf().rotationY((float) Math.toRadians(state.yaw())));
         poseStack.translate(-state.sw() / 2f, -state.sh() / 2f, -state.sd() / 2f);
 
         PreviewMesh preview = mesh(state);
         BlockMesh blocks = preview.blocks();
-        replay(blocks, ChunkSectionLayer.SOLID, poseStack);
-        replay(blocks, ChunkSectionLayer.CUTOUT, poseStack);
-
-        if (preview.specialBlocks().isEmpty() && state.blockEntities().isEmpty()) {
-            replay(blocks, ChunkSectionLayer.TRANSLUCENT, poseStack);
-        } else {
-            // As with vanilla GuiEntityRenderer, drain features while PiP's colour/depth
-            // overrides are active. Flush opaque special geometry before any glass.
-            FeatureRenderDispatcher features = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
-            try {
-                var dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
-                var camera = new net.minecraft.client.renderer.state.level.CameraRenderState();
-                for (var entry : state.blockEntities().entrySet()) {
-                    poseStack.pushPose();
-                    try {
-                        BlockPos pos = entry.getKey();
-                        poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-                        dispatcher.submit(entry.getValue(), poseStack, features.getSubmitNodeStorage(), camera);
-                    } finally {
-                        poseStack.popPose();
-                    }
-                }
-                for (SpecialBlock block : preview.specialBlocks()) {
-                    if (state.blockEntities().containsKey(block.pos())) continue;
-                    poseStack.pushPose();
-                    try {
-                        poseStack.translate(block.pos().getX(), block.pos().getY(), block.pos().getZ());
-                        block.model().submitMultiLayer(poseStack, features.getSubmitNodeStorage(),
-                                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-                    } finally {
-                        poseStack.popPose();
-                    }
-                }
-                features.renderSolidFeatures();
-                bufferSource.endBatch();
-                replay(blocks, ChunkSectionLayer.TRANSLUCENT, poseStack);
-                features.renderTranslucentFeatures();
-                bufferSource.endBatch();
-            } finally {
-                features.clearSubmitNodes();
-            }
+        // Opaque layers and features draw first in any order. Among translucent submissions, glass
+        // precedes special models and the bounding box is drawn last.
+        OrderedSubmitNodeCollector terrain = collector.order(-1);
+        for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
+            if (blocks.isEmpty(layer)) continue;
+            terrain.submitCustomGeometry(poseStack, ModRenderType.previewBlock(layer),
+                    (pose, buffer) -> blocks.replay(layer, pose, buffer, 1f));
         }
+
+        var dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+        var camera = new net.minecraft.client.renderer.state.level.CameraRenderState();
+        for (var entry : state.blockEntities().entrySet()) {
+            BlockPos pos = entry.getKey();
+            poseStack.pushPose();
+            poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
+            dispatcher.submit(entry.getValue(), poseStack, collector, camera);
+            poseStack.popPose();
+        }
+        for (SpecialBlock block : preview.specialBlocks()) {
+            if (state.blockEntities().containsKey(block.pos())) continue;
+            poseStack.pushPose();
+            poseStack.translate(block.pos().getX(), block.pos().getY(), block.pos().getZ());
+            block.model().submitMultiLayer(poseStack, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
+        }
+
         if (state.boundingBox()) {
-            VertexConsumer lines = bufferSource.getBuffer(RenderTypes.lines());
-            box(poseStack.last(), lines, state.sw(), state.sh(), state.sd());
-            bufferSource.endBatch(RenderTypes.lines());
+            float width = state.sw(), height = state.sh(), depth = state.sd();
+            collector.order(1).submitCustomGeometry(poseStack, RenderTypes.lines(),
+                    (pose, buffer) -> box(pose, buffer, width, height, depth));
         }
-    }
-
-    private void replay(BlockMesh blocks, ChunkSectionLayer layer, PoseStack poseStack) {
-        if (blocks.isEmpty(layer)) return;
-        var type = ModRenderType.previewBlock(layer);
-        blocks.replay(layer, poseStack.last(), bufferSource.getBuffer(type), 1f);
-        bufferSource.endBatch(type);
     }
 
     private static PreviewMesh mesh(StructurePreviewState state) {

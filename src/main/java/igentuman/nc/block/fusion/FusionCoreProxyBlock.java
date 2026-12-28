@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Supplier;
 
@@ -56,7 +57,7 @@ public class FusionCoreProxyBlock extends MultiblockPartBlock {
                         Component.translatable("message.nuclearcraft.redstone_mode." + key)));
             } else if (be instanceof MultiblockPortBE port && port.controller() instanceof FusionReactorControllerBE core) {
                 BlockPos corePos = core.getBlockPos();
-                BlockHitResult coreHit = new BlockHitResult(corePos.getCenter(), hitResult.getDirection(), corePos, true);
+                BlockHitResult coreHit = new BlockHitResult(Vec3.atCenterOf(corePos), hitResult.getDirection(), corePos, true);
                 return core.getBlockState().useWithoutItem(level, player, coreHit);
             }
         }

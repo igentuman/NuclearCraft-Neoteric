@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "F": "nuclearcraft:plutonium_239",
     "N": "nuclearcraft:neutron_initiator"

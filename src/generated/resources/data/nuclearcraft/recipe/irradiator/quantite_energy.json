@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:subliquid_matter"
+      "tag": "c:subliquid_matter"
     }
   ],
   "fluid_outputs": [

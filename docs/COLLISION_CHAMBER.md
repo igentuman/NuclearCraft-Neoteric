@@ -77,7 +77,7 @@ appears in the Collision Chamber Ponder scene.
 ## Supplying beams and starting operation
 
 Supply FE through the controller or a linked Particle Chamber Port. The
-controller has a **1,000,000 FE** energy buffer. Apply redstone to the controller,
+controller has a **100,000,000 FE** energy buffer. Apply redstone to the controller,
 or supply a control signal through a linked service port, and ensure the
 controller has not been shut down through computer control.
 

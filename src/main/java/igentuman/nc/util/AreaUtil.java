@@ -1,12 +1,12 @@
 package igentuman.nc.util;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Tuple;
 
 public class AreaUtil {
 
-    public static Tuple<BlockPos, BlockPos> getArea(BlockPos pos, Direction facing, int radius, boolean depth) {
+    public static Pair<BlockPos, BlockPos> getArea(BlockPos pos, Direction facing, int radius, boolean depth) {
         BlockPos bottomLeft = pos.relative(facing.getAxis() == Direction.Axis.Y ? Direction.SOUTH : Direction.DOWN, radius).relative(facing.getAxis() == Direction.Axis.Y ? Direction.WEST : facing.getCounterClockWise(), radius);
         BlockPos topRight = pos.relative(facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP, radius).relative(facing.getAxis() == Direction.Axis.Y ? Direction.EAST : facing.getClockWise(), radius);
         if (facing.getAxis() != Direction.Axis.Y && radius > 0) {
@@ -16,6 +16,6 @@ public class AreaUtil {
         if (depth) {
             topRight = topRight.relative(facing.getOpposite(), radius + 1);
         }
-        return new Tuple<>(bottomLeft, topRight);
+        return Pair.of(bottomLeft, topRight);
     }
 }

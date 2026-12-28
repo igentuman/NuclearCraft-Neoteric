@@ -4,12 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.submit.RenderPhaseKeys;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,8 +26,6 @@ public class DelayedRenderHandler {
 
     private static final Map<RenderType, List<LazyRender>> TRANSPARENT_RENDERERS = new HashMap<>();
 
-    private static int renderTick;
-
     public static void register() {
         NeoForge.EVENT_BUS.register(DelayedRenderHandler.class);
     }
@@ -35,40 +34,47 @@ public class DelayedRenderHandler {
         TRANSPARENT_RENDERERS.computeIfAbsent(renderType, r -> new ArrayList<>()).add(render);
     }
 
-    @SubscribeEvent
-    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
-        renderTick = event.getRenderTick();
+    /**
+     * Submits geometry that blends over translucent terrain. Vanilla batches a phase by render type
+     * without keeping submission order, so geometry that must be layered needs distinct orders.
+     * Negative orders draw before the translucent particles, which use order 0.
+     */
+    public static void submitAfterTerrain(SubmitNodeCollector collector, int order, PoseStack poseStack,
+                                          RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer renderer) {
+        collector.order(order).submitSpecial(RenderPhaseKeys.AFTER_TERRAIN,
+                new CustomFeatureRenderer.Submit(poseStack.last().copy(), renderType, renderer));
     }
 
+    // Fired once entities and block entities have been submitted, so every render of this frame is queued.
     @SubscribeEvent
-    public static void onRenderStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
         if (TRANSPARENT_RENDERERS.isEmpty()) return;
 
         float partialTick = MC.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Camera camera = MC.gameRenderer.getMainCamera();
+        int renderTick = Math.floorMod(event.getLevelRenderState().gameTime, Integer.MAX_VALUE);
+        Camera camera = MC.gameRenderer.mainCamera();
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack poseStack = event.getPoseStack();
-
-        poseStack.pushPose();
-        // Translate by the inverse camera position to get back to world origin (0,0,0).
-        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
-
-        MultiBufferSource.BufferSource buffers = MC.renderBuffers().bufferSource();
 
         // Draw farthest groups first so translucency blends in the right order.
-        TRANSPARENT_RENDERERS.entrySet().stream()
+        List<RenderGroup> groups = TRANSPARENT_RENDERERS.entrySet().stream()
                 .map(entry -> new RenderGroup(entry.getKey(), entry.getValue(), closestDistanceSqr(entry.getValue(), camPos, partialTick)))
                 .sorted(Comparator.comparingDouble(group -> -group.closestSqr))
-                .forEachOrdered(group -> {
-                    VertexConsumer buffer = buffers.getBuffer(group.renderType);
-                    for (LazyRender render : group.renders) {
-                        render.render(camera, buffer, poseStack, renderTick, partialTick);
-                    }
-                    buffers.endBatch(group.renderType);
-                });
-
-        poseStack.popPose();
+                .toList();
         TRANSPARENT_RENDERERS.clear();
+
+        for (int i = 0; i < groups.size(); i++) {
+            RenderGroup group = groups.get(i);
+            submitAfterTerrain(event.getSubmitNodeCollector(), i - groups.size(), event.getPoseStack(), group.renderType,
+                    (pose, buffer) -> {
+                        PoseStack poseStack = new PoseStack();
+                        poseStack.last().set(pose);
+                        // Translate by the inverse camera position to get back to world origin (0,0,0).
+                        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+                        for (LazyRender render : group.renders) {
+                            render.render(camera, buffer, poseStack, renderTick, partialTick);
+                        }
+                    });
+        }
     }
 
     private static double closestDistanceSqr(List<LazyRender> renders, Vec3 camPos, float partialTick) {

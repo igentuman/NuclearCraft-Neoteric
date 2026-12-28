@@ -186,7 +186,7 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
         var denied = PendingCraftDenied.take();
         if (denied != null) {
-            minecraft.setScreen(new CraftDeniedScreen(this, denied.items(), denied.fluids(), denied.tooComplex()));
+            minecraft.gui.setScreen(new CraftDeniedScreen(this, denied.items(), denied.fluids(), denied.tooComplex()));
             return;
         }
         super.extractRenderState(g, mouseX, mouseY, partialTicks);
@@ -277,7 +277,7 @@ public class EngineersCrafterScreen extends AbstractContainerScreen<EngineersCra
         if (cell.stored() > 0) {
             ClientPacketDistributor.sendToServer(new PacketCrafterExtract(pos, cell.stack().copy(), button == 1, shift));
         } else if (cell.craftable()) {
-            minecraft.setScreen(new CraftConfirmScreen(this, pos, cell.stack().copy()));
+            minecraft.gui.setScreen(new CraftConfirmScreen(this, pos, cell.stack().copy()));
         }
     }
 

@@ -685,7 +685,7 @@ public class FissionDesignerScreen extends AbstractContainerScreen<FissionDesign
             action.run();
             return;
         }
-        Minecraft.getInstance().setScreen(HubConfirmDialog.confirm(this,
+        Minecraft.getInstance().gui.setScreen(HubConfirmDialog.confirm(this,
                 __("screen.nuclearcraft.hub.network_notice"),
                 __("screen.nuclearcraft.hub.network_notice.body"),
                 () -> {
@@ -695,7 +695,7 @@ public class FissionDesignerScreen extends AbstractContainerScreen<FissionDesign
     }
 
     protected void onOpenHub() {
-        withHubAck(() -> Minecraft.getInstance().setScreen(new DesignsHubScreen(this)));
+        withHubAck(() -> Minecraft.getInstance().gui.setScreen(new DesignsHubScreen(this)));
     }
 
     protected void onUploadClick() {
@@ -704,11 +704,11 @@ public class FissionDesignerScreen extends AbstractContainerScreen<FissionDesign
         }
         Component error = validateDesignForUpload();
         if (error != null) {
-            Minecraft.getInstance().setScreen(HubConfirmDialog.result(this,
+            Minecraft.getInstance().gui.setScreen(HubConfirmDialog.result(this,
                     __("screen.nuclearcraft.hub.title"), error));
             return;
         }
-        withHubAck(() -> Minecraft.getInstance().setScreen(HubConfirmDialog.confirmWithName(this,
+        withHubAck(() -> Minecraft.getInstance().gui.setScreen(HubConfirmDialog.confirmWithName(this,
                 __("screen.nuclearcraft.hub.upload_title"),
                 __("screen.nuclearcraft.hub.upload_confirm"),
                 defaultUploadName(),
@@ -787,7 +787,7 @@ public class FissionDesignerScreen extends AbstractContainerScreen<FissionDesign
         } else {
             message = __("screen.nuclearcraft.hub.upload_failed");
         }
-        Minecraft.getInstance().setScreen(HubConfirmDialog.result(this,
+        Minecraft.getInstance().gui.setScreen(HubConfirmDialog.result(this,
                 __("screen.nuclearcraft.hub.title"), message));
     }
 

@@ -3,6 +3,7 @@ package igentuman.nc.compat;
 import igentuman.nc.api.recipe.FluidOutput;
 import igentuman.nc.api.recipe.ItemOutput;
 import igentuman.nc.api.recipe.ProcessorRecipeView;
+import igentuman.nc.recipe.TagOutputResolver;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.core.RegistryAccess;
@@ -37,7 +38,8 @@ public record ProcessorRecipeStacks(List<List<ItemStack>> itemInputs, List<List<
         List<List<FluidStack>> fluidInputs = new ArrayList<>();
         for (SizedFluidIngredient input : recipe.getFluidInputs()) {
             List<FluidStack> options = input.ingredient().display().resolve(context, FluidStackContentsFactory.INSTANCE)
-                    .filter(stack -> !stack.isEmpty()).map(stack -> stack.copyWithAmount(input.amount())).toList();
+                    .filter(stack -> !stack.isEmpty()).sorted(TagOutputResolver.fluidPriority())
+                    .map(stack -> stack.copyWithAmount(input.amount())).toList();
             if (!options.isEmpty()) fluidInputs.add(options);
         }
         List<ItemStack> itemOutputs = new ArrayList<>();

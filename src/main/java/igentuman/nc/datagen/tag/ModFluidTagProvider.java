@@ -32,8 +32,8 @@ public class ModFluidTagProvider extends FluidTagsProvider {
                         rl(fluidName)
                 );
                 tag(fluidTag)
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
 
                 // Common tags (c: namespace)
                 // e.g. c:molten_silver for molten metals, c:silver for non-molten fluids
@@ -41,8 +41,8 @@ public class ModFluidTagProvider extends FluidTagsProvider {
                         Identifier.fromNamespaceAndPath("c", fluidName)
                 );
                 tag(commonFluidTag)
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
 
                 // Also add a base material tag (c:silver) for molten fluids
                 if (mat.fluidDefinition.isMolten) {
@@ -50,8 +50,8 @@ public class ModFluidTagProvider extends FluidTagsProvider {
                             Identifier.fromNamespaceAndPath("c", mat.name)
                     );
                     tag(commonMaterialTag)
-                            .add(materialFluid.source().get())
-                            .add(materialFluid.flowing().get());
+                            .add(materialFluid.source().getKey())
+                            .add(materialFluid.flowing().getKey());
                 }
             }
         }
@@ -61,11 +61,11 @@ public class ModFluidTagProvider extends FluidTagsProvider {
                 var materialFluid = mat.materialFluid();
                 String fluidName = mat.fluidDefinition.resolveName(mat.name);
                 tag(net.minecraft.tags.FluidTags.create(rl(fluidName)))
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
                 tag(net.minecraft.tags.FluidTags.create(Identifier.fromNamespaceAndPath("c", fluidName)))
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
             }
         }
 
@@ -74,11 +74,11 @@ public class ModFluidTagProvider extends FluidTagsProvider {
                 var materialFluid = mat.materialFluid();
                 String fluidName = mat.fluidDefinition.resolveName(mat.name);
                 tag(net.minecraft.tags.FluidTags.create(rl(fluidName)))
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
                 tag(net.minecraft.tags.FluidTags.create(Identifier.fromNamespaceAndPath("c", fluidName)))
-                        .add(materialFluid.source().get())
-                        .add(materialFluid.flowing().get());
+                        .add(materialFluid.source().getKey())
+                        .add(materialFluid.flowing().getKey());
             }
         }
     }

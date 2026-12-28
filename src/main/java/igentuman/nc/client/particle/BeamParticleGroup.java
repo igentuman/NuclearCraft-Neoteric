@@ -27,7 +27,7 @@ import java.util.List;
 @EventBusSubscriber(modid = NuclearCraft.MODID, value = Dist.CLIENT)
 public class BeamParticleGroup extends ParticleGroup<FusionBeamParticle> {
 
-    public static final ParticleRenderType TYPE = new ParticleRenderType("NUCLEARCRAFT_BEAM");
+    public static final ParticleRenderType TYPE = new ParticleRenderType("NUCLEARCRAFT_BEAM", "NCB");
 
     private static final RenderType RENDER_TYPE = RenderType.create("nuclearcraft_beam_particle",
             RenderSetup.builder(RenderPipelines.TRANSLUCENT_PARTICLE)

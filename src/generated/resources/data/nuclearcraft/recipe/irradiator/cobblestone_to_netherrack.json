@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:netherracks"
+      }
+    }
+  ],
   "type": "nuclearcraft:irradiator",
   "energy_per_tick": 20,
   "fluid_inputs": [
@@ -10,12 +19,12 @@
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:cobblestone"
+      "tag": "c:cobblestones/normal"
     }
   ],
   "item_outputs": [
     {
-      "item": "minecraft:netherrack"
+      "tag": "c:netherracks"
     }
   ],
   "process_time": 100

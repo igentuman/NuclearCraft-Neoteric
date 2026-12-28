@@ -6,6 +6,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
@@ -26,6 +27,8 @@ public final class SurfaceHeightCache {
     private final BitSet known = new BitSet(GRID * GRID);
     private final BitSet settled = new BitSet(GRID * GRID);
     private int cursor;
+    private float minOffset = Float.POSITIVE_INFINITY;
+    private float maxOffset = Float.NEGATIVE_INFINITY;
 
     public SurfaceHeightCache(BlockPos origin, float extent) {
         this.origin = origin;
@@ -41,6 +44,8 @@ public final class SurfaceHeightCache {
             refresh(level, ORDER[cursor]);
             cursor = (cursor + 1) % total;
         }
+        minOffset = Float.POSITIVE_INFINITY;
+        maxOffset = Float.NEGATIVE_INFINITY;
         for (int i = known.nextSetBit(0); i >= 0; i = known.nextSetBit(i + 1)) {
             if (!settled.get(i)) {
                 current[i] = target[i];
@@ -48,6 +53,8 @@ public final class SurfaceHeightCache {
             } else {
                 current[i] += (target[i] - current[i]) * SMOOTHING;
             }
+            minOffset = Math.min(minOffset, current[i]);
+            maxOffset = Math.max(maxOffset, current[i]);
         }
     }
 
@@ -121,9 +128,32 @@ public final class SurfaceHeightCache {
         return extent;
     }
 
+    public float minOffset() {
+        return minOffset;
+    }
+
+    public float maxOffset() {
+        return maxOffset;
+    }
+
+    public void writeHeights(ByteBuffer buffer, float min, float max) {
+        // RGBA8 stores a 16-bit height in RG and a validity weight in B. Both interpolate linearly.
+        float scale = max > min ? 65535f / (max - min) : 0f;
+        for (int i = 0; i < current.length; i++) {
+            if (known.get(i)) {
+                int height = Math.round((current[i] - min) * scale);
+                buffer.put((byte) (height >> 8)).put((byte) height).put((byte) 255).put((byte) 0);
+            } else {
+                buffer.putInt(0);
+            }
+        }
+    }
+
     public void clear() {
         known.clear();
         settled.clear();
+        minOffset = Float.POSITIVE_INFINITY;
+        maxOffset = Float.NEGATIVE_INFINITY;
         Arrays.fill(current, Float.NaN);
         cursor = 0;
     }

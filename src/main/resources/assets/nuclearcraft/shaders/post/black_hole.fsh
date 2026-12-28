@@ -9,14 +9,18 @@ uniform sampler2D DepthSampler;
 #define InSize vec2(textureSize(InSampler, 0))
 
 in vec2 texCoord;
-flat in mat4 inverseProjection;
+flat in vec4 inverseProjection0;
+flat in vec4 inverseProjection1;
+flat in vec4 inverseProjection2;
+flat in vec4 inverseProjection3;
 flat in vec3 rayOrigin;
 flat in vec2 centerUV;
 flat in float projectedRadius;
 out vec4 fragColor;
 
 vec3 viewPosition(vec2 uv, float depth) {
-    vec4 p = inverseProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    mat4 inverseProjection = mat4(inverseProjection0, inverseProjection1, inverseProjection2, inverseProjection3);
+    vec4 p = inverseProjection * vec4(uv * 2.0 - 1.0, depth * DepthToClip.x + DepthToClip.y, 1.0);
     return p.xyz / p.w;
 }
 
@@ -151,7 +155,8 @@ void main() {
     }
     if (effectDistance < sceneDistance) {
         vec4 surface = ProjMat * vec4(rayOrigin + ray * effectDistance, 1.0);
-        gl_FragDepth = min(originalDepth, surface.z / surface.w * 0.5 + 0.5);
+        // Depth is reversed, so the closer surface has the larger value.
+        gl_FragDepth = max(originalDepth, (surface.z / surface.w - DepthToClip.y) / DepthToClip.x);
     }
     fragColor = vec4(color, original.a);
 }

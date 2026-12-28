@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.NuclearCraft.rl;
@@ -97,12 +96,8 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
 
     @Override
     public List<Component> infoCheckboxTooltip() {
-        List<Component> tooltip = new ArrayList<>();
-        if (!menu.isFormed() || !(be() instanceof FusionReactorControllerBE be)) {
-            tooltip.add(__("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED));
-            return tooltip;
-        }
-        tooltip.add(__("screen.nuclearcraft.multiblock.assembled").withStyle(ChatFormatting.GREEN));
+        List<Component> tooltip = super.infoCheckboxTooltip();
+        if (!menu.isFormed() || !(be() instanceof FusionReactorControllerBE be)) return tooltip;
 
         if (be.magnetsPower > 0) {
             tooltip.add(__("tooltip.nuclearcraft.electromagnet.magnetic_field", scaledFormat(be.magneticFieldStrength)).withStyle(ChatFormatting.BLUE));

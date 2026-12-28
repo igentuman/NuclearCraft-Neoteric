@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_copper"
+      "tag": "c:molten_copper"
     }
   ],
   "item_outputs": [

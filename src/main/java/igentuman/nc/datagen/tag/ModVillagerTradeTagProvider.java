@@ -4,7 +4,7 @@ import igentuman.nc.setup.NCTrades;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.KeyTagProvider;
+import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.world.item.trading.VillagerTrade;
 
 import java.util.concurrent.CompletableFuture;
@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import static igentuman.nc.NuclearCraft.MODID;
 
 /** Groups NuclearCraft trades into the scientist level pools and the wandering-trader common pool. */
-public class ModVillagerTradeTagProvider extends KeyTagProvider<VillagerTrade> {
+public class ModVillagerTradeTagProvider extends TagsProvider<VillagerTrade> {
     public ModVillagerTradeTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, Registries.VILLAGER_TRADE, lookupProvider, MODID);
     }

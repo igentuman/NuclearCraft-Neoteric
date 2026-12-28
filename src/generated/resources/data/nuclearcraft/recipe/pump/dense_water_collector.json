@@ -4,7 +4,7 @@
   "fluid_outputs": [
     {
       "amount": 10000,
-      "fluid": "minecraft:water"
+      "tag": "c:water"
     }
   ],
   "item_inputs": [

@@ -32,7 +32,7 @@ public class TooltipHandler {
     }
 
     private static void addLightningRodTooltip(ItemTooltipEvent event, ItemStack itemStack) {
-        if(itemStack.is(Items.LIGHTNING_ROD) && Common.LIGHTNING_ROD_CHARGE.get() > 0) {
+        if(itemStack.is(Items.LIGHTNING_ROD.weathering().unaffected()) && Common.LIGHTNING_ROD_CHARGE.get() > 0) {
             event.getToolTip().add(__("tooltip.nuclearcraft.lightning_rod_charge", formatEnergy(Common.LIGHTNING_ROD_CHARGE.get())).withStyle(ChatFormatting.GOLD));
         }
     }

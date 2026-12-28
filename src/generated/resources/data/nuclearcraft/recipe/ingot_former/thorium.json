@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_thorium"
+      "tag": "c:molten_thorium"
     }
   ],
   "item_outputs": [

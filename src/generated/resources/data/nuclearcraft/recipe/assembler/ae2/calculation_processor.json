@@ -13,8 +13,11 @@
       "value": "ae2:printed_silicon"
     },
     {
-      "type": "neoforge:registered",
-      "value": "minecraft:redstone"
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/redstone"
+      }
     },
     {
       "type": "neoforge:registered",
@@ -34,7 +37,7 @@
     },
     {
       "count": 1,
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   ],
   "item_outputs": [

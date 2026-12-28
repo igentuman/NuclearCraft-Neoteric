@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "nuclearcraft:advanced_processor",
     "C": "nuclearcraft:empty_detector",

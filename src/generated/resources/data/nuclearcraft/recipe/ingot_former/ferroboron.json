@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_ferroboron"
+      "tag": "c:molten_ferroboron"
     }
   ],
   "item_outputs": [

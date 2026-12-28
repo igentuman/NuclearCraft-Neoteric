@@ -44,7 +44,7 @@ public class CompatProcessorRecipeProvider implements DataProvider {
         for (String processor : List.of("logic", "calculation", "engineering")) {
             saves.add(save(output, "ae2", ASSEMBLER, processor + "_processor",
                     List.of(item("ae2:printed_" + processor + "_processor", 1),
-                            item("ae2:printed_silicon", 1), item("minecraft:redstone", 1)),
+                            item("ae2:printed_silicon", 1), tag("c:dusts/redstone", 1)),
                     item("ae2:" + processor + "_processor", 1)));
         }
         saves.add(save(output, "ae2", ASSEMBLER, "formation_core",
@@ -143,7 +143,7 @@ public class CompatProcessorRecipeProvider implements DataProvider {
         recipe.addProperty("energy_per_tick", ModRecipeProvider.ENERGY);
         JsonObject fluid = new JsonObject();
         fluid.addProperty("amount", 1000);
-        fluid.addProperty("fluid", "nuclearcraft:molten_polonium");
+        fluid.addProperty("tag", "c:molten_polonium");
         JsonArray fluids = new JsonArray();
         fluids.add(fluid);
         recipe.add("fluid_inputs", fluids);

@@ -74,7 +74,7 @@ public class ModDimensions {
                 0,
                 256,
                 256,
-                BlockTags.INFINIBURN_OVERWORLD,
+                context.lookup(Registries.BLOCK).getOrThrow(BlockTags.INFINIBURN_OVERWORLD),
                 0f,
                 new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
                 DimensionType.Skybox.OVERWORLD,

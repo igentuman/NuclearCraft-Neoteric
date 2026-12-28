@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 30,
-      "fluid": "nuclearcraft:molten_neptunium_236_ox"
+      "tag": "c:molten_neptunium_236_ox"
     },
     {
       "amount": 270,
-      "fluid": "nuclearcraft:molten_neptunium_237_ox"
+      "tag": "c:molten_neptunium_237_ox"
     }
   ],
   "fluid_outputs": [

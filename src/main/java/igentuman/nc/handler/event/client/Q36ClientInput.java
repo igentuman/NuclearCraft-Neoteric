@@ -32,7 +32,7 @@ public class Q36ClientInput {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post ev) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.screen != null) return;
+        if (mc.player == null || mc.level == null || mc.gui.screen() != null) return;
         if (!mc.isWindowActive()) return;
         if (!holdsQ36()) return;
         if (!mc.options.keyAttack.isDown()) return;

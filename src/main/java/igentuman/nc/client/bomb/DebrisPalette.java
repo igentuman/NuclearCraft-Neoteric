@@ -5,6 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -54,7 +55,7 @@ public final class DebrisPalette {
                         Blocks.MYCELIUM, Blocks.DIRT, Blocks.RED_MUSHROOM_BLOCK, Blocks.BROWN_MUSHROOM_BLOCK,
                         Blocks.MUSHROOM_STEM),
                 rule(List.of(BiomeTags.IS_BADLANDS),
-                        Blocks.RED_SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
+                        Blocks.RED_SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE),
                         Blocks.RED_SANDSTONE),
                 rule(List.of(Tags.Biomes.IS_DESERT),
                         Blocks.SAND, Blocks.SAND, Blocks.SAND, Blocks.SANDSTONE),

@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record CreativeParticleSourceSettingsPayload(
@@ -44,7 +45,7 @@ public record CreativeParticleSourceSettingsPayload(
             if (!(context.player() instanceof ServerPlayer player)
                     || !(player.containerMenu instanceof CreativeParticleSourceContainer menu)
                     || !menu.getPosition().equals(payload.sourcePos()) || !menu.stillValid(player)
-                    || player.distanceToSqr(payload.sourcePos().getCenter()) > 64D) return;
+                    || player.distanceToSqr(Vec3.atCenterOf(payload.sourcePos())) > 64D) return;
             BlockEntity blockEntity = player.level().getBlockEntity(payload.sourcePos());
             if (blockEntity instanceof CreativeParticleSourceBE source && menu.getBlockEntity() == source) {
                 source.updateSettings(payload.particleId(), payload.focus(),

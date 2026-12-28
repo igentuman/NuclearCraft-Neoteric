@@ -13,7 +13,7 @@
   "item_inputs": [
     {
       "count": 1,
-      "item": "minecraft:end_stone"
+      "tag": "c:end_stones"
     }
   ],
   "item_outputs": [

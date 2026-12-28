@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:cocoa_butter"
+      "tag": "c:cocoa_butter"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 1350,
-      "fluid": "nuclearcraft:molten_molybdenum"
+      "tag": "c:molten_molybdenum"
     },
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_zirconium"
+      "tag": "c:molten_zirconium"
     }
   ],
   "fluid_outputs": [

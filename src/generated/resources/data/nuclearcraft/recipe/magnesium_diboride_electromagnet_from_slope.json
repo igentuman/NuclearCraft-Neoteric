@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "nuclearcraft_fusion",
   "ingredients": [
     "nuclearcraft:magnesium_diboride_electromagnet_slope"

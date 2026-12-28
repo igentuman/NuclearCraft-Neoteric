@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "L": "#c:dusts/lapis",
     "P": "minecraft:heavy_weighted_pressure_plate",

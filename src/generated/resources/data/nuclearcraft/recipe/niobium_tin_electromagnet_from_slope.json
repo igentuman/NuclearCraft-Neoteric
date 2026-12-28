@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "nuclearcraft_fusion",
   "ingredients": [
     "nuclearcraft:niobium_tin_electromagnet_slope"

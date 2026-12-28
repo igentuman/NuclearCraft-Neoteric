@@ -209,41 +209,46 @@ dependencies {
 
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cct_version}"
     implementation "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
-    integrationMods "curse.maven:opencomputers-ii-modern-1657848:9291036"
-    implementation "curse.maven:jei-238222:9384706"
-    implementation "curse.maven:kubejs-238086:9396057"
-    implementation "curse.maven:rhino-416294:8463898"
-    implementation "curse.maven:applied-energistics-2-223794:9022271"
-    implementation "curse.maven:guideme-1173950:9366331"
-    implementation "curse.maven:curios-309927:8463519"
-    implementation "curse.maven:the-one-probe-245211:8797594"
-    implementation "curse.maven:multi-builder-tool-827020:8502117"
-    implementation "curse.maven:patchouli-306770:8404543"
-    compileOnly "curse.maven:ex-deorum-901420:8096345"
-    integrationMods "curse.maven:refined-storage-243076:8211383"
+    integrationMods "curse.maven:opencomputers-ii-modern-1657848:9291040"
+    implementation "maven.modrinth:jei:lU7Sz0zI"
+    implementation "curse.maven:applied-energistics-2-223794:9031936"
+    implementation "maven.modrinth:guideme:kCCUXhEU"
+    implementation "maven.modrinth:curios:ocDAvbe8"
+    implementation "maven.modrinth:the-one-probe:JnHyIxRA"
+    implementation "maven.modrinth:multi-builder-tool:vmccpINI"
+    compileOnly "curse.maven:ex-deorum-901420:8524888"
 
-    def emi = "curse.maven:pf-emi-1654612:9587229"
+    // No 26.2 builds of these exist yet. The 26.1.2 builds keep the integrations compiled and stay
+    // off the runtime classpath. Restore the previous configurations once 26.2 builds are published.
+    compileOnly "curse.maven:kubejs-238086:9396057"
+    compileOnly "curse.maven:rhino-416294:8463898"
+    compileOnly "curse.maven:patchouli-306770:8404543"
+    compileOnly "curse.maven:refined-storage-243076:8211383"
+
+    def emi = "maven.modrinth:pf-emi:jlaivqox"
     compileOnly emi
     emiMods emi
 
     def ponder = "net.createmod.ponder:ponder-neoforge:1.0.52+mc26.1.2"
-    implementation ponder
-    jarJar ponder
-    jarJar "net.createmod.catnip:catnip-neoforge:1.0.52+mc26.1.2"
-    jarJar "dev.engine-room.flywheel:flywheel-neoforge:1.0.6-mc26.1-7"
+    compileOnly ponder
+    // These jars accept only Minecraft 26.1.2 and would stop the game loading on 26.2.
+    // On a 26.2 build of Ponder, restore `implementation ponder` and these lines:
+    // jarJar ponder
+    // jarJar "net.createmod.catnip:catnip-neoforge:1.0.52+mc26.1.2"
+    // jarJar "dev.engine-room.flywheel:flywheel-neoforge:1.0.6-mc26.1-7"
 
-    def iris = "curse.maven:irisshaders-455508:8868960"
-    def sodium = "curse.maven:sodium-394468:8859590"
+    def iris = "maven.modrinth:iris:k55HdONq"
+    def sodium = "maven.modrinth:sodium:DmnNKsfS"
     compileOnly iris
     compileOnly sodium
     developmentMods iris
     developmentMods sodium
-    implementation "curse.maven:spark-361579:8918574"
-    implementation "curse.maven:better-advanced-tooltips-1637623:9148547"
-    implementation "curse.maven:architectury-api-419699:9651460"
-    implementation "curse.maven:ftb-teams-forge-404468:9405340"
-    implementation "curse.maven:ftb-quests-forge-289412:9456215"
-    implementation "curse.maven:ftb-library-forge-404465:9456005"
+    implementation "maven.modrinth:spark:u4Ha0T7H"
+    compileOnly "curse.maven:better-advanced-tooltips-1637623:9148547"
+    implementation "maven.modrinth:architectury-api:Ry6Eb1fC"
+    compileOnly "curse.maven:ftb-teams-forge-404468:9405340"
+    compileOnly "curse.maven:ftb-quests-forge-289412:9456215"
+    compileOnly "curse.maven:ftb-library-forge-404465:9456005"
 
 }
 

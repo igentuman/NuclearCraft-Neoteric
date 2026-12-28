@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:methanol"
+      "tag": "c:methanol"
     },
     {
       "amount": 250,
-      "fluid": "nuclearcraft:hydrofluoric_acid"
+      "tag": "c:hydrofluoric_acid"
     }
   ],
   "fluid_outputs": [
@@ -18,7 +18,7 @@
     },
     {
       "amount": 250,
-      "fluid": "minecraft:water"
+      "tag": "c:water"
     }
   ],
   "process_time": 100

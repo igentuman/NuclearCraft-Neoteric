@@ -1,15 +1,24 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:obsidians/normal"
+      }
+    }
+  ],
   "type": "nuclearcraft:ingot_former",
   "energy_per_tick": 100,
   "fluid_inputs": [
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_obsidian"
+      "tag": "c:molten_obsidian"
     }
   ],
   "item_outputs": [
     {
-      "item": "minecraft:obsidian"
+      "tag": "c:obsidians/normal"
     }
   ],
   "process_time": 400

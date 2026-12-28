@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_americium_242"
+      "tag": "c:molten_americium_242"
     }
   ],
   "item_outputs": [

@@ -37,7 +37,7 @@ public record PacketMultiblockBuilt(BlockPos pos) implements CustomPacketPayload
             if (be instanceof MultiblockBuilderBE builder) {
                 builder.blockMap = new HashMap<>();
             }
-            if (Minecraft.getInstance().screen instanceof MultiblockBuilderScreen screen
+            if (Minecraft.getInstance().gui.screen() instanceof MultiblockBuilderScreen screen
                     && screen.getMenu().getPosition().equals(packet.pos())) {
                 screen.blockMap = new HashMap<>();
             }

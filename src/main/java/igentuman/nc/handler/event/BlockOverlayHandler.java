@@ -1,6 +1,6 @@
 package igentuman.nc.handler.event;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.datafixers.util.Pair;
 import igentuman.nc.block_entity.LeacherBE;
 import igentuman.nc.block_entity.PumpBE;
 import igentuman.nc.block_entity.storage.AbstractStorageBE;
@@ -8,12 +8,10 @@ import igentuman.nc.block_entity.storage.SideMode;
 import igentuman.nc.item.QNPItem;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -65,16 +63,14 @@ public class BlockOverlayHandler {
         handlePumpOutlines(hit, boxes);
         if (boxes.isEmpty() && !replaceVanilla) return;
         final boolean suppress = replaceVanilla;
-        event.addCustomRenderer((state, buffers, poseStack, translucentPass, levelState) -> {
-            // The outline is rendered in both the opaque and translucent passes; draw once.
-            if (state.isTranslucent() != translucentPass) return suppress;
+        event.addCustomRenderer((state, collector, poseStack, levelState) -> {
             Vec3 cam = levelState.cameraRenderState.pos;
-            float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
-            VertexConsumer builder = buffers.getBuffer(RenderTypes.lines());
+            float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
             for (Box box : boxes) {
-                ShapeRenderer.renderShape(poseStack, builder, Shapes.create(box.box()), -cam.x, -cam.y, -cam.z, box.color(), width);
+                // Subtract the camera in double precision; the pose stack only holds floats.
+                VoxelShape shape = Shapes.create(box.box().move(-cam.x, -cam.y, -cam.z));
+                collector.submitShapeOutline(poseStack, shape, RenderTypes.lines(), box.color(), width, state.isTranslucent());
             }
-            buffers.endLastBatch();
             return suppress;
         });
     }
@@ -109,10 +105,10 @@ public class BlockOverlayHandler {
         BlockHitResult blockRayTraceResult = (BlockHitResult) hit;
         QNPItem.Mode mode = QNPItem.getMode(stackItem);
         Level world = Minecraft.getInstance().player.level();
-        Tuple<BlockPos, BlockPos> area = getArea(blockRayTraceResult.getBlockPos(), blockRayTraceResult.getDirection(), mode.radius, mode.depth);
+        Pair<BlockPos, BlockPos> area = getArea(blockRayTraceResult.getBlockPos(), blockRayTraceResult.getDirection(), mode.radius, mode.depth);
 
         int color = ARGB.colorFromFloat(0.35F, 0, 0, 0);
-        BlockPos.betweenClosed(area.getA(), area.getB()).forEach(blockPos -> {
+        BlockPos.betweenClosed(area.getFirst(), area.getSecond()).forEach(blockPos -> {
             VoxelShape shape = world.getBlockState(blockPos).getShape(world, blockPos);
             if (!shape.isEmpty() && !world.isEmptyBlock(blockPos)
                     && world.getBlockState(blockPos).getDestroySpeed(world, blockPos) >= 0

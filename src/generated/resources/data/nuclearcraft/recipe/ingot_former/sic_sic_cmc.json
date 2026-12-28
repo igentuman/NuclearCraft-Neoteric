@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_sic_sic_cmc"
+      "tag": "c:molten_sic_sic_cmc"
     }
   ],
   "item_outputs": [

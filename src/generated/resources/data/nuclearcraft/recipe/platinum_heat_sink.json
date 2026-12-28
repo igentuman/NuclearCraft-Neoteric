@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft_fission",
   "key": {
     "B": "nuclearcraft:empty_heat_sink",

@@ -1,10 +1,13 @@
 package igentuman.nc.client.renderer;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -21,8 +24,8 @@ import org.lwjgl.system.MemoryStack;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 final class PostEffectSupport {
@@ -31,18 +34,21 @@ final class PostEffectSupport {
     }
 
     /** Starts a post-processing pipeline: screen-quad vertex stage, no blending, no depth test. */
-    static RenderPipeline.Builder pipeline(Identifier location, Identifier fragmentShader) {
+    static RenderPipeline.Builder pipeline(Identifier location, Identifier fragmentShader, String uniformBlock, String... samplers) {
+        BindGroupLayout.Builder bindings = BindGroupLayout.builder().withUniform(uniformBlock, UniformType.UNIFORM_BUFFER);
+        for (String sampler : samplers) bindings.withSampler(sampler);
         return RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                 .withLocation(location)
                 .withVertexShader("core/screenquad")
-                .withFragmentShader(fragmentShader);
+                .withFragmentShader(fragmentShader)
+                .withBindGroupLayout(bindings.build());
     }
 
     /** Creates (or resizes) a scratch target matching {@code main}; stencil follows the main target. */
     static TextureTarget ensureTarget(@Nullable TextureTarget target, String label, RenderTarget main, boolean depth) {
         if (target == null || target.useDepth != depth || (depth && target.useStencil != main.useStencil)) {
             if (target != null) target.destroyBuffers();
-            return new TextureTarget(label, main.width, main.height, depth, depth && main.useStencil);
+            return new TextureTarget(label, main.width, main.height, depth, depth && main.useStencil, GpuFormat.RGBA8_UNORM);
         }
         if (target.width != main.width || target.height != main.height) {
             target.resize(main.width, main.height);
@@ -127,13 +133,13 @@ final class PostEffectSupport {
         /** Draws into {@code color} and optionally {@code depth} (needed when the shader writes {@code gl_FragDepth}). */
         void into(GpuTextureView color, @Nullable GpuTextureView depth) {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            try (RenderPass pass = encoder.createRenderPass(() -> label, color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
+            try (RenderPass pass = encoder.createRenderPass(() -> label, color, Optional.empty(), depth, OptionalDouble.empty())) {
                 pass.setPipeline(pipeline);
                 RenderSystem.bindDefaultUniforms(pass);
                 uniforms.forEach(pass::setUniform);
                 var sampler = RenderSystem.getSamplerCache().getClampToEdge(linear ? FilterMode.LINEAR : FilterMode.NEAREST);
                 samplers.forEach((name, view) -> pass.bindTexture(name, view, samplerStates.getOrDefault(name, sampler)));
-                pass.draw(0, 3);
+                pass.draw(3, 1, 0, 0);
             }
         }
     }
@@ -145,15 +151,30 @@ final class PostEffectSupport {
         clip.x /= clip.w;
         clip.y /= clip.w;
         clip.z /= clip.w;
-        boolean zeroToOne = RenderSystem.getDevice().isZZeroToOne();
-        float minZ = zeroToOne ? 0F : -1F;
-        if (!(clip.z > minZ && clip.z < 1F)) return null;
-        // w component reused as the normalized depth-buffer value of the point.
-        clip.w = zeroToOne ? clip.z : (clip.z + 1F) * 0.5F;
+        if (!(clip.z > (zeroToOneDepth() ? 0F : -1F) && clip.z < 1F)) return null;
+        // w component reused as the depth-buffer value of the point: 1 at the near plane, 0 at the far plane.
+        clip.w = (clip.z - depthBias()) / depthScale();
         return clip;
     }
 
-    static Matrix4f copy(Matrix4fc m) {
-        return new Matrix4f(m);
+    /** Whether clip space covers the same 0..1 range as the depth buffer; OpenGL needs ARB_clip_control for that. */
+    private static boolean zeroToOneDepth() {
+        return RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+    }
+
+    /** Depth-buffer values convert to clip-space z as {@code depth * depthScale() + depthBias()}. */
+    static float depthScale() {
+        return zeroToOneDepth() ? 1F : 2F;
+    }
+
+    static float depthBias() {
+        return zeroToOneDepth() ? 0F : -1F;
+    }
+
+    /** Inverse projection that takes the raw depth-buffer value as z, whatever the device's clip range is. */
+    static Matrix4f inverseProjection(Matrix4fc projection) {
+        return new Matrix4f(projection).invert()
+                .translate(0F, 0F, depthBias())
+                .scale(1F, 1F, depthScale());
     }
 }

@@ -3,7 +3,7 @@ package igentuman.nc.datagen.recipe;
 import igentuman.nc.api.recipe.FluidOutput;
 import igentuman.nc.api.recipe.ItemOutput;
 import igentuman.nc.recipe.UniversalProcessorRecipe;
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -76,13 +76,14 @@ public class UniversalProcessorRecipeBuilder implements RecipeBuilder {
     // --- Fluid inputs ---
 
     public UniversalProcessorRecipeBuilder fluidInput(Fluid fluid, int amount) {
+        TagKey<Fluid> tag = fluidTag(fluid);
+        if (tag != null) return fluidInput(tag, amount);
         fluidInputs.add(SizedFluidIngredient.of(fluid, amount));
         return this;
     }
 
     public UniversalProcessorRecipeBuilder fluidInput(FluidStack fluidStack) {
-        fluidInputs.add(SizedFluidIngredient.of(fluidStack.getFluid(), fluidStack.getAmount()));
-        return this;
+        return fluidInput(fluidStack.getFluid(), fluidStack.getAmount());
     }
 
     public UniversalProcessorRecipeBuilder fluidInput(TagKey<Fluid> tag, int amount) {

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "M": "#c:storage_blocks/magnesium",
     "P": "nuclearcraft:plate_basic",

@@ -12,6 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -37,20 +38,20 @@ public class ModItemTagProvider extends BlockTagCopyingItemTagProvider {
 
         for (ModEntry entry : ModEntries.ENTRIES.values()) {
             if (entry.item() != null && (entry.item().get() instanceof PaxelItem || entry.item().get() instanceof QNPItem)) {
-                tag(ItemTags.PICKAXES).add(entry.item().get());
+                tag(ItemTags.PICKAXES).add(entry.item().getKey());
             }
             if (entry.toolSetEntry() instanceof ToolSetEntry toolSet) {
-                tag(ItemTags.SWORDS).add(toolSet.sword().get());
-                tag(ItemTags.PICKAXES).add(toolSet.pickaxe().get());
-                tag(ItemTags.AXES).add(toolSet.axe().get());
-                tag(ItemTags.SHOVELS).add(toolSet.shovel().get());
-                tag(ItemTags.HOES).add(toolSet.hoe().get());
+                tag(ItemTags.SWORDS).add(toolSet.sword().getKey());
+                tag(ItemTags.PICKAXES).add(toolSet.pickaxe().getKey());
+                tag(ItemTags.AXES).add(toolSet.axe().getKey());
+                tag(ItemTags.SHOVELS).add(toolSet.shovel().getKey());
+                tag(ItemTags.HOES).add(toolSet.hoe().getKey());
             }
             if (entry.armorSetEntry() instanceof ArmorSetEntry armorSet) {
-                tag(ItemTags.HEAD_ARMOR).add(armorSet.helmet().get());
-                tag(ItemTags.CHEST_ARMOR).add(armorSet.chestplate().get());
-                tag(ItemTags.LEG_ARMOR).add(armorSet.leggings().get());
-                tag(ItemTags.FOOT_ARMOR).add(armorSet.boots().get());
+                tag(ItemTags.HEAD_ARMOR).add(armorSet.helmet().getKey());
+                tag(ItemTags.CHEST_ARMOR).add(armorSet.chestplate().getKey());
+                tag(ItemTags.LEG_ARMOR).add(armorSet.leggings().getKey());
+                tag(ItemTags.FOOT_ARMOR).add(armorSet.boots().getKey());
             }
 
             MaterialEntry material = entry.materialEntry();
@@ -59,48 +60,48 @@ public class ModItemTagProvider extends BlockTagCopyingItemTagProvider {
             String name = material.name;
 
             if (material.hasIngot()) {
-                tag(Tags.Items.INGOTS).add(material.ingot().get());
-                tag(materialTag("ingots/" + name)).add(material.ingot().get());
+                tag(Tags.Items.INGOTS).add(material.ingot().getKey());
+                tag(materialTag("ingots/" + name)).add(material.ingot().getKey());
             }
 
             if (material.hasGem()) {
-                tag(Tags.Items.GEMS).add(material.gem().get());
-                tag(materialTag("gems/" + name)).add(material.gem().get());
+                tag(Tags.Items.GEMS).add(material.gem().getKey());
+                tag(materialTag("gems/" + name)).add(material.gem().getKey());
             }
 
             if (material.hasNugget()) {
-                tag(Tags.Items.NUGGETS).add(material.nugget().get());
-                tag(materialTag("nuggets/" + name)).add(material.nugget().get());
+                tag(Tags.Items.NUGGETS).add(material.nugget().getKey());
+                tag(materialTag("nuggets/" + name)).add(material.nugget().getKey());
             }
 
             if (material.hasDust()) {
-                tag(Tags.Items.DUSTS).add(material.dust().get());
-                tag(materialTag("dusts/" + name)).add(material.dust().get());
+                tag(Tags.Items.DUSTS).add(material.dust().getKey());
+                tag(materialTag("dusts/" + name)).add(material.dust().getKey());
             }
 
             if (material.hasRawOre()) {
-                tag(Tags.Items.RAW_MATERIALS).add(material.rawOre().get());
-                tag(materialTag("raw_materials/" + name)).add(material.rawOre().get());
+                tag(Tags.Items.RAW_MATERIALS).add(material.rawOre().getKey());
+                tag(materialTag("raw_materials/" + name)).add(material.rawOre().getKey());
             }
 
             if (material.hasPlate()) {
-                tag(materialTag("plates")).add(material.plate().get());
-                tag(materialTag("plates/" + name)).add(material.plate().get());
+                tag(materialTag("plates")).add(material.plate().getKey());
+                tag(materialTag("plates/" + name)).add(material.plate().getKey());
             }
 
             if (material.hasOre()) {
-                tag(Tags.Items.ORES).add(material.oreItem().get());
-                tag(materialTag("ores/" + name)).add(material.oreItem().get());
+                tag(Tags.Items.ORES).add(material.oreItem().getKey());
+                tag(materialTag("ores/" + name)).add(material.oreItem().getKey());
             }
 
             if (material.hasDeepslateOre()) {
-                tag(Tags.Items.ORES).add(material.deepslateOreItem().get());
-                tag(materialTag("ores/" + name)).add(material.deepslateOreItem().get());
+                tag(Tags.Items.ORES).add(material.deepslateOreItem().getKey());
+                tag(materialTag("ores/" + name)).add(material.deepslateOreItem().getKey());
             }
 
             if (material.hasBlock()) {
-                tag(Tags.Items.STORAGE_BLOCKS).add(material.storageItem().get());
-                tag(materialTag("storage_blocks/" + name)).add(material.storageItem().get());
+                tag(Tags.Items.STORAGE_BLOCKS).add(material.storageItem().getKey());
+                tag(materialTag("storage_blocks/" + name)).add(material.storageItem().getKey());
             }
         }
         // Recipe inputs name these common tags, but nothing in a core pack fills them. 26.1 resolves
@@ -111,24 +112,24 @@ public class ModItemTagProvider extends BlockTagCopyingItemTagProvider {
         }
         for (IsotopeEntry isotope : ModEntries.ISOTOPES.values()) {
             TagKey<Item> isoTag = materialTag("isotopes/" + isotope.name);
-            isotope.variants().values().forEach(item -> tag(isoTag).add(item.get()));
+            isotope.variants().values().forEach(item -> tag(isoTag).add(item.getKey()));
         }
         for (FissionFuelEntry fuel : ModEntries.FISSION_FUEL.values()) {
             TagKey<Item> fuelTag = materialTag("fission_fuel/" + fuel.group + "/" + fuel.name.replace("-", "_"));
-            fuel.fuelItems().values().forEach(item -> tag(fuelTag).add(item.get()));
+            fuel.fuelItems().values().forEach(item -> tag(fuelTag).add(item.getKey()));
             TagKey<Item> depletedFuelTag = materialTag("fission_fuel/depleted_" + fuel.group + "/" + fuel.name.replace("-", "_"));
-            fuel.depletedItems().values().forEach(item -> tag(depletedFuelTag).add(item.get()));
+            fuel.depletedItems().values().forEach(item -> tag(depletedFuelTag).add(item.getKey()));
         }
         TagKey<Item> musicDiscs = ItemTags.create(Identifier.withDefaultNamespace("music_discs"));
         for (String name : NCJukeboxSongs.RECORDS.keySet()) {
-            tag(musicDiscs).add(ModEntries.get(name).item().get());
+            tag(musicDiscs).add(ModEntries.get(name).item().getKey());
         }
 
-        tag(WrenchUtil.WRENCH).add(ModEntries.get("multitool").item().get());
+        tag(WrenchUtil.WRENCH).add(ModEntries.get("multitool").item().getKey());
 
         TagKey<Item> ionSources = ItemTags.create(rl("ion_sources"));
         for (String name : Particles.ITEM_SOURCES) {
-            Item source = ModEntries.get(name).item().get();
+            ResourceKey<Item> source = ModEntries.get(name).item().getKey();
             tag(ionSources).add(source);
             String legacyName = switch (name) {
                 case "source_calcium_48" -> "calcium_48";

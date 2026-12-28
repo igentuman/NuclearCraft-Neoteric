@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_lead_platinum"
+      "tag": "c:molten_lead_platinum"
     }
   ],
   "item_outputs": [

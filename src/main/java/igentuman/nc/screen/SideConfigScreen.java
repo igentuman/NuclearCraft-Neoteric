@@ -63,7 +63,7 @@ public class SideConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(parentScreen);
+        Minecraft.getInstance().gui.setScreen(parentScreen);
     }
 
     public SlotModePair.SlotMode getSlotMode(int direction, int slotId) {

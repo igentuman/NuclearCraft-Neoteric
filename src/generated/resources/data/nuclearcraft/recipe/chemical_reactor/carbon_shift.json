@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:carbon_dioxide"
+      "tag": "c:carbon_dioxide"
     },
     {
       "amount": 250,
-      "fluid": "nuclearcraft:hydrogen"
+      "tag": "c:hydrogen"
     }
   ],
   "fluid_outputs": [
@@ -18,7 +18,7 @@
     },
     {
       "amount": 250,
-      "fluid": "minecraft:water"
+      "tag": "c:water"
     }
   ],
   "process_time": 100

@@ -33,11 +33,11 @@ public record PacketFissionDesignData(CompoundTag designTag) implements CustomPa
         context.enqueueWork(() -> {
             CompoundTag design = packet.designTag();
             if (design == null || design.isEmpty()) return;
-            if (Minecraft.getInstance().screen instanceof FissionDesignerScreen screen) {
+            if (Minecraft.getInstance().gui.screen() instanceof FissionDesignerScreen screen) {
                 screen.applyLoadedDesign(DesignGrid.fromTag(design),
                         design.getStringOr(FissionReactorPlanItem.FUEL_KEY, ""),
                         design.getStringOr(FissionReactorPlanItem.VARIANT_KEY, ""));
-            } else if (Minecraft.getInstance().screen instanceof MultiblockBuilderScreen screen) {
+            } else if (Minecraft.getInstance().gui.screen() instanceof MultiblockBuilderScreen screen) {
                 screen.applyLoadedDesign(DesignGrid.fromTag(design));
             }
         });

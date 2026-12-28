@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "nuclearcraft:du_barrel",
     "G": "#c:plates/platinum",

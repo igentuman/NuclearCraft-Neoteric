@@ -4,6 +4,13 @@
       "type": "neoforge:not",
       "value": {
         "type": "neoforge:tag_empty",
+        "tag": "c:sands/colorless"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
         "tag": "c:gems/silicon"
       }
     }
@@ -13,12 +20,12 @@
   "item_inputs": [
     {
       "count": 4,
-      "item": "minecraft:gravel"
+      "tag": "c:gravels"
     }
   ],
   "item_outputs": [
     {
-      "item": "minecraft:sand"
+      "tag": "c:sands/colorless"
     },
     {
       "tag": "c:gems/silicon"

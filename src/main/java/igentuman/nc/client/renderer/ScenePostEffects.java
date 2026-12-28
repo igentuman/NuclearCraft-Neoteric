@@ -1,5 +1,6 @@
 package igentuman.nc.client.renderer;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import igentuman.nc.compat.iris.IrisCompat;
@@ -75,7 +76,7 @@ public final class ScenePostEffects {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || IrisCompat.shaderPackInUse()) return;
         if (DistortShader.hasWork() || AnomalyShader.hasWork()) {
-            TextureTarget depth = captureDepth(mc.getMainRenderTarget());
+            TextureTarget depth = captureDepth(mc.gameRenderer.mainRenderTarget());
             DistortShader.render(event, depth);
             AnomalyShader.render(event, depth);
         }
@@ -88,16 +89,16 @@ public final class ScenePostEffects {
         if (IrisCompat.shaderPackInUse()) {
             if (DistortShader.hasWork() || AnomalyShader.hasWork() || BlackHoleShader.hasWork()
                     || NukeVolumeRenderer.hasFrame()) {
-                captureDepth(mc.getMainRenderTarget());
+                captureDepth(mc.gameRenderer.mainRenderTarget());
                 latePass = LatePass.SHADER_PACK;
             }
             return;
         }
         if (BlackHoleShader.hasWork()) {
-            BlackHoleShader.render(event, captureDepth(mc.getMainRenderTarget()));
+            BlackHoleShader.render(event, captureDepth(mc.gameRenderer.mainRenderTarget()));
         }
         if (NukeVolumeRenderer.hasFrame()) {
-            captureDepth(mc.getMainRenderTarget());
+            captureDepth(mc.gameRenderer.mainRenderTarget());
             latePass = LatePass.NUKE;
         }
     }
@@ -110,7 +111,7 @@ public final class ScenePostEffects {
             DistortShader.render(event, sceneDepth);
             AnomalyShader.render(event, sceneDepth);
             if (BlackHoleShader.hasWork()) {
-                RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+                RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
                 // Start from opaque depth and carry the black hole's depth writes into the volume pass.
                 main.copyDepthFrom(sceneDepth);
                 BlackHoleShader.render(event, sceneDepth);
@@ -126,7 +127,7 @@ public final class ScenePostEffects {
     private static TextureTarget captureDepth(RenderTarget main) {
         if (sceneDepth == null || sceneDepth.useStencil != main.useStencil) {
             if (sceneDepth != null) sceneDepth.destroyBuffers();
-            sceneDepth = new TextureTarget("nc scene depth", main.width, main.height, true, main.useStencil);
+            sceneDepth = new TextureTarget("nc scene depth", main.width, main.height, true, main.useStencil, GpuFormat.RGBA8_UNORM);
         } else if (sceneDepth.width != main.width || sceneDepth.height != main.height) {
             sceneDepth.resize(main.width, main.height);
         }

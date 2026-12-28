@@ -13,6 +13,7 @@ import igentuman.nc.setup.ModEntries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -33,18 +34,18 @@ public class ModBlockTagProvider extends BlockTagsProvider {
     public void addTags(HolderLookup.Provider provider) {
         for (HeatSinkEntry entry : ModEntries.HEAT_SINKS.values()) {
             if (!entry.name.equals("empty")) {
-                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(entry.block().get());
-                tag(BlockTags.NEEDS_IRON_TOOL).add(entry.block().get());
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(entry.block().getKey());
+                tag(BlockTags.NEEDS_IRON_TOOL).add(entry.block().getKey());
                 if (!entry.def().isActive()) {
-                    tag(FissionTags.HEAT_SINKS).add(entry.block().get());
+                    tag(FissionTags.HEAT_SINKS).add(entry.block().getKey());
                 }
             }
         }
 
         for (ModEntry entry : ModEntries.ENTRIES.values()) {
             if (entry.hasBlock()) {
-                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(entry.block().get());
-                tag(BlockTags.NEEDS_IRON_TOOL).add(entry.block().get());
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(entry.block().getKey());
+                tag(BlockTags.NEEDS_IRON_TOOL).add(entry.block().getKey());
             }
 
             MaterialEntry material = entry.materialEntry();
@@ -53,24 +54,24 @@ public class ModBlockTagProvider extends BlockTagsProvider {
             String name = material.name;
 
             if (material.hasOre()) {
-                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.oreBlock().get());
-                tag(BlockTags.NEEDS_IRON_TOOL).add(material.oreBlock().get());
-                tag(Tags.Blocks.ORES).add(material.oreBlock().get());
-                tag(blockTag("ores/" + name)).add(material.oreBlock().get());
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.oreBlock().getKey());
+                tag(BlockTags.NEEDS_IRON_TOOL).add(material.oreBlock().getKey());
+                tag(Tags.Blocks.ORES).add(material.oreBlock().getKey());
+                tag(blockTag("ores/" + name)).add(material.oreBlock().getKey());
             }
 
             if (material.hasDeepslateOre()) {
-                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.deepslateOreBlock().get());
-                tag(BlockTags.NEEDS_IRON_TOOL).add(material.deepslateOreBlock().get());
-                tag(Tags.Blocks.ORES).add(material.deepslateOreBlock().get());
-                tag(blockTag("ores/" + name)).add(material.deepslateOreBlock().get());
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.deepslateOreBlock().getKey());
+                tag(BlockTags.NEEDS_IRON_TOOL).add(material.deepslateOreBlock().getKey());
+                tag(Tags.Blocks.ORES).add(material.deepslateOreBlock().getKey());
+                tag(blockTag("ores/" + name)).add(material.deepslateOreBlock().getKey());
             }
 
             if (material.hasBlock()) {
-                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.storageBlock().get());
-                tag(BlockTags.NEEDS_IRON_TOOL).add(material.storageBlock().get());
-                tag(Tags.Blocks.STORAGE_BLOCKS).add(material.storageBlock().get());
-                tag(blockTag("storage_blocks/" + name)).add(material.storageBlock().get());
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(material.storageBlock().getKey());
+                tag(BlockTags.NEEDS_IRON_TOOL).add(material.storageBlock().getKey());
+                tag(Tags.Blocks.STORAGE_BLOCKS).add(material.storageBlock().getKey());
+                tag(blockTag("storage_blocks/" + name)).add(material.storageBlock().getKey());
             }
         }
 
@@ -127,16 +128,16 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 b("fission_reactor_irradiation_chamber"),
                 b("fission_reactor_pile-driver_irradiation_chamber"));
         for (HeatSinkEntry hs : ModEntries.HEAT_SINKS.values()) {
-            if (!hs.name.equals("empty")) inner.add(hs.block().get());
+            if (!hs.name.equals("empty")) inner.add(hs.block().getKey());
         }
     }
 
-    private static Block b(String name) {
-        return ModEntries.get(name).block().get();
+    private static ResourceKey<Block> b(String name) {
+        return ModEntries.get(name).block().getKey();
     }
 
-    private static Block storage(String material) {
-        return ModEntries.get(material).materialEntry().storageBlock().get();
+    private static ResourceKey<Block> storage(String material) {
+        return ModEntries.get(material).materialEntry().storageBlock().getKey();
     }
 
     private static TagKey<Block> blockTag(String path) {

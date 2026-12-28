@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "fluid": "nuclearcraft:liquid_nitrogen"
+      "tag": "c:liquid_nitrogen"
     }
   ],
   "item_inputs": [

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.shaders.UniformType;
 import igentuman.nc.config.Common;
 import igentuman.nc.entity.anomaly.AnomalyEntity;
 import igentuman.nc.entity.anomaly.AnomalyType;
@@ -21,10 +20,8 @@ import static igentuman.nc.NuclearCraft.rl;
 public class AnomalyShader {
 
     private static final double MAX_DISTANCE = 96.0D;
-    static final RenderPipeline PIPELINE = PostEffectSupport.pipeline(rl("pipeline/anomaly"), rl("post/anomaly"))
-            .withSampler("InSampler")
-            .withSampler("DepthSampler")
-            .withUniform("AnomalyConfig", UniformType.UNIFORM_BUFFER)
+    static final RenderPipeline PIPELINE = PostEffectSupport.pipeline(rl("pipeline/anomaly"), rl("post/anomaly"),
+                    "AnomalyConfig", "InSampler", "DepthSampler")
             .build();
 
     private static final PostEffectSupport.Uniforms UNIFORMS = new PostEffectSupport.Uniforms("nc anomaly config", 48);
@@ -72,7 +69,7 @@ public class AnomalyShader {
         }
 
         float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         Matrix4fc view = event.getModelViewMatrix();
         Matrix4fc projection = event.getLevelRenderState().cameraRenderState.projectionMatrix;
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;

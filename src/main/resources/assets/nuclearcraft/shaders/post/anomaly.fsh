@@ -7,7 +7,7 @@ layout(std140) uniform AnomalyConfig {
     vec4 ColorAndTime;
     vec2 BlurPos;
     vec2 Radius;
-    float BlackHoleDepth;
+    float BlackHoleDepth; // depth-buffer value of the center (reversed: larger is closer)
     float Intensity;
     int AnomType;
     float FxPass;
@@ -88,7 +88,7 @@ void main() {
         return;
     }
     float originalDepth = texture(DepthSampler, texCoord).r;
-    if (originalDepth < BlackHoleDepth) {
+    if (originalDepth > BlackHoleDepth) {
         fragColor = originalColor;
         return;
     }

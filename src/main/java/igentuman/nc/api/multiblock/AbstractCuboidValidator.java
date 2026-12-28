@@ -2,6 +2,8 @@ package igentuman.nc.api.multiblock;
 
 import igentuman.nc.block.MultiblockPartBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -41,42 +43,84 @@ public abstract class AbstractCuboidValidator<C extends AbstractMultiblockCache>
         if (!resolveBlocks()) return unresolved(origin);
         step("detecting cuboid bounds from {}", origin);
 
-        int xNeg = scan(cache, origin, -1, 0, 0, max - 1);
-        int xPos = scan(cache, origin, 1, 0, 0, max - 1);
-        int yNeg = scan(cache, origin, 0, -1, 0, max - 1);
-        int yPos = scan(cache, origin, 0, 1, 0, max - 1);
-        int zNeg = scan(cache, origin, 0, 0, -1, max - 1);
-        int zPos = scan(cache, origin, 0, 0, 1, max - 1);
+        int xNeg = scan(cache, origin, Axis.X, -1, max - 1);
+        int xPos = scan(cache, origin, Axis.X, 1, max - 1);
+        int yNeg = scan(cache, origin, Axis.Y, -1, max - 1);
+        int yPos = scan(cache, origin, Axis.Y, 1, max - 1);
+        int zNeg = scan(cache, origin, Axis.Z, -1, max - 1);
+        int zPos = scan(cache, origin, Axis.Z, 1, max - 1);
 
         int width = xNeg + 1 + xPos;
         int height = yNeg + 1 + yPos;
         int depth = zNeg + 1 + zPos;
 
         if (width == 1) {
-            int[] probed = probe(cache, origin, 1, 0, 0, max - 1);
-            if (probed == null) return unresolved(origin);
+            int[] probed = probe(cache, origin, Axis.X, max - 1);
+            if (probed == null) return missingWall(cache, origin, Axis.X, Axis.Y, yNeg, yPos);
             width = probed[0];
             xNeg = probed[1];
         }
         if (height == 1) {
-            int[] probed = probe(cache, origin, 0, 1, 0, max - 1);
-            if (probed == null) return unresolved(origin);
+            int[] probed = probe(cache, origin, Axis.Y, max - 1);
+            if (probed == null) return missingWall(cache, origin, Axis.Y, Axis.X, xNeg, xPos);
             height = probed[0];
             yNeg = probed[1];
         }
         if (depth == 1) {
-            int[] probed = probe(cache, origin, 0, 0, 1, max - 1);
-            if (probed == null) return unresolved(origin);
+            int[] probed = probe(cache, origin, Axis.Z, max - 1);
+            if (probed == null) return missingWall(cache, origin, Axis.Z, Axis.X, xNeg, xPos);
             depth = probed[0];
             zNeg = probed[1];
         }
 
         if (width < min || width > max || height < min || height > max || depth < min || depth > max) {
-            return unresolved(origin);
+            BlockPos gap = width < min ? findGap(cache, origin, Axis.X, xNeg, xPos) : null;
+            if (gap == null && height < min) gap = findGap(cache, origin, Axis.Y, yNeg, yPos);
+            if (gap == null && depth < min) gap = findGap(cache, origin, Axis.Z, zNeg, zPos);
+            if (gap != null) {
+                return fail("multiblock.validation.wrong_outer", gap, rl("multiblock_shell"), cache.getBlockState(gap));
+            }
+            return fail("multiblock.discovery.wrong_size", origin, null, (Identifier) null);
         }
         BlockPos minimum = origin.offset(-xNeg, -yNeg, -zNeg);
         cache.setWorkingBounds(minimum, minimum.offset(width - 1, height - 1, depth - 1));
         return true;
+    }
+
+    @Nullable
+    private BlockPos findGap(C cache, BlockPos origin, Axis axis, int negative, int positive) {
+        for (Axis across : Axis.values()) {
+            if (across == axis || !isShell(cache.getBlockState(origin.relative(across, -1)))
+                    || !isShell(cache.getBlockState(origin.relative(across, 1)))) continue;
+            for (int offset : new int[]{-negative - 1, positive + 1}) {
+                BlockPos pos = origin.relative(axis, offset);
+                if (isShell(cache.getBlockState(pos.relative(across, -1)))
+                        && isShell(cache.getBlockState(pos.relative(across, 1)))) return pos;
+            }
+        }
+        return null;
+    }
+
+    private boolean missingWall(C cache, BlockPos origin, Axis axis, Axis across, int negative, int positive) {
+        if (negative == 0 || positive == 0) return unresolved(origin);
+        BlockPos left = origin.relative(across, -negative);
+        BlockPos right = origin.relative(across, positive);
+        for (int sign : new int[]{1, -1}) {
+            int length = scan(cache, left, axis, sign, maxSize() - 1);
+            if (length < minSize() - 1 || length != scan(cache, right, axis, sign, maxSize() - 1)) continue;
+            BlockPos gap = origin.relative(axis, sign * length);
+            boolean surrounded = true;
+            for (Direction side : Direction.values()) {
+                if (side.getAxis() != axis && !isShell(cache.getBlockState(gap.relative(side)))) {
+                    surrounded = false;
+                    break;
+                }
+            }
+            if (surrounded) {
+                return fail("multiblock.validation.wrong_outer", gap, rl("multiblock_shell"), cache.getBlockState(gap));
+            }
+        }
+        return unresolved(origin);
     }
 
     private boolean unresolved(BlockPos origin) {
@@ -84,24 +128,24 @@ public abstract class AbstractCuboidValidator<C extends AbstractMultiblockCache>
                 (Identifier) null);
     }
 
-    private int scan(C cache, BlockPos origin, int dx, int dy, int dz, int maxSteps) {
+    private int scan(C cache, BlockPos origin, Axis axis, int sign, int maxSteps) {
         int count = 0;
         for (int step = 1; step <= maxSteps; step++) {
-            BlockPos pos = origin.offset(dx * step, dy * step, dz * step);
+            BlockPos pos = origin.relative(axis, sign * step);
             if (!isShell(cache.getBlockState(pos))) break;
             count = step;
         }
         return count;
     }
 
-    private int[] probe(C cache, BlockPos origin, int ax, int ay, int az, int maxSteps) {
+    private int[] probe(C cache, BlockPos origin, Axis axis, int maxSteps) {
         for (int step = 1; step <= maxSteps; step++) {
-            if (isShell(cache.getBlockState(origin.offset(ax * step, ay * step, az * step)))) {
+            if (isShell(cache.getBlockState(origin.relative(axis, step)))) {
                 return new int[]{step + 1, 0};
             }
         }
         for (int step = 1; step <= maxSteps; step++) {
-            if (isShell(cache.getBlockState(origin.offset(-ax * step, -ay * step, -az * step)))) {
+            if (isShell(cache.getBlockState(origin.relative(axis, -step)))) {
                 return new int[]{step + 1, step};
             }
         }

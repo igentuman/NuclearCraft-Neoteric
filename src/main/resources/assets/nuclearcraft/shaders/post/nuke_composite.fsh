@@ -7,7 +7,7 @@ uniform sampler2D VolumeSampler;
 uniform sampler2D DepthSampler;
 
 layout(std140) uniform NukeComposite {
-    mat4 InverseProjection;
+    mat4 InverseProjection; // takes the raw depth-buffer value as z
 };
 
 in vec2 texCoord;
@@ -17,13 +17,14 @@ out vec4 fragColor;
 const float FAR = 1.0e6;
 
 vec3 viewPosition(vec2 uv, float depth) {
-    vec4 p = InverseProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    vec4 p = InverseProjection * vec4(uv * 2.0 - 1.0, depth, 1.0);
     return p.xyz / p.w;
 }
 
 float sceneDistance(ivec2 pixel, ivec2 size, vec3 originView) {
     float depth = texelFetch(DepthSampler, pixel, 0).r;
-    if (depth >= 1.0) return FAR;
+    // Depth is reversed: 1 at the near plane, 0 where nothing was drawn.
+    if (depth <= 0.0) return FAR;
     return length(viewPosition((vec2(pixel) + 0.5) / vec2(size), depth) - originView);
 }
 

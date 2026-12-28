@@ -13,7 +13,7 @@
   "item_inputs": [
     {
       "count": 2,
-      "item": "minecraft:netherrack"
+      "tag": "c:netherracks"
     }
   ],
   "item_outputs": [

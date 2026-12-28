@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "L": "#c:ingots/lead",
     "S": "#c:ingots/steel",

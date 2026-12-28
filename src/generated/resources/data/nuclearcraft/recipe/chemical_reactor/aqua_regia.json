@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:nitric_acid"
+      "tag": "c:nitric_acid"
     },
     {
       "amount": 750,
-      "fluid": "nuclearcraft:hydrochloric_acid"
+      "tag": "c:hydrochloric_acid"
     }
   ],
   "fluid_outputs": [

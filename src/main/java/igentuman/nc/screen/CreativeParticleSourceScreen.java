@@ -17,11 +17,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
 import static igentuman.nc.NuclearCraft.rl;
 
 public class CreativeParticleSourceScreen extends AbstractContainerScreen<UniversalProcessorContainer> {
 
     private static final Identifier TEXTURE = rl("textures/gui/processor.png");
+    private static final Pattern NUMBER_INPUT = Pattern.compile("\\d*(\\.\\d*)?");
 
     private ParticleSelector particleSelector;
     private ScaleDropdown scaleDropdown;
@@ -54,9 +58,7 @@ public class CreativeParticleSourceScreen extends AbstractContainerScreen<Univer
                     sendUpdate();
                 }));
 
-        focusField = numericField(leftPos + 50, topPos + 42, 118, 14);
-        focusField.setValue(format(focusValue));
-        focusField.setResponder(value -> {
+        focusField = numericField(leftPos + 50, topPos + 42, 118, 14, focusValue, value -> {
             Double parsed = parseNonNegative(value);
             if (parsed != null) {
                 focusValue = parsed;
@@ -65,9 +67,7 @@ public class CreativeParticleSourceScreen extends AbstractContainerScreen<Univer
         });
         addRenderableWidget(focusField);
 
-        energyField = numericField(leftPos + 50, topPos + 62, 80, 14);
-        energyField.setValue(format(energyValue));
-        energyField.setResponder(value -> {
+        energyField = numericField(leftPos + 50, topPos + 62, 80, 14, energyValue, value -> {
             Double parsed = parseNonNegative(value);
             if (parsed != null && validEnergy(parsed, scaleIndex)) {
                 energyValue = parsed;
@@ -88,12 +88,40 @@ public class CreativeParticleSourceScreen extends AbstractContainerScreen<Univer
                 }));
     }
 
-    private EditBox numericField(int x, int y, int width, int height) {
+    private EditBox numericField(int x, int y, int width, int height, double initial, Consumer<String> onChange) {
         EditBox field = new EditBox(font, x, y, width, height, Component.empty());
         field.setMaxLength(32);
         field.setTextColor(0xFFFFFFFF);
-        field.setFilter(value -> value.isEmpty() || value.matches("\\d*(\\.\\d*)?"));
+        field.setValue(format(initial));
+        field.setResponder(new NumberInputGuard(field, onChange));
         return field;
+    }
+
+    /** EditBox cannot veto input, so edits that are not a number are rolled back to the last valid text. */
+    private static final class NumberInputGuard implements Consumer<String> {
+        private final EditBox field;
+        private final Consumer<String> onChange;
+        private String lastValid;
+
+        private NumberInputGuard(EditBox field, Consumer<String> onChange) {
+            this.field = field;
+            this.onChange = onChange;
+            this.lastValid = field.getValue();
+        }
+
+        @Override
+        public void accept(String value) {
+            if (value.equals(lastValid)) return;
+            if (NUMBER_INPUT.matcher(value).matches()) {
+                lastValid = value;
+                onChange.accept(value);
+                return;
+            }
+            // setValue moves the cursor to the end, which would disrupt typing in the middle of a number.
+            int cursor = field.getCursorPosition() - (value.length() - lastValid.length());
+            field.setValue(lastValid);
+            field.moveCursorTo(cursor, false);
+        }
     }
 
     private static Double parseNonNegative(String value) {

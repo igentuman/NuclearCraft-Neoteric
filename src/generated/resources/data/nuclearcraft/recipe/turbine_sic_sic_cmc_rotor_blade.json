@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft_turbine",
   "key": {
     "P": "#c:plates/sic_sic_cmc"

@@ -4,7 +4,11 @@
 #moj_import <nuclearcraft:black_hole_config.glsl>
 
 out vec2 texCoord;
-flat out mat4 inverseProjection;
+// Minecraft's Vulkan backend gives every varying a single location, so a mat4 would overlap the others.
+flat out vec4 inverseProjection0;
+flat out vec4 inverseProjection1;
+flat out vec4 inverseProjection2;
+flat out vec4 inverseProjection3;
 flat out vec3 rayOrigin;
 flat out vec2 centerUV;
 flat out float projectedRadius;
@@ -17,7 +21,11 @@ void main() {
         return;
     }
 
-    inverseProjection = inverse(ProjMat);
+    mat4 inverseProjection = inverse(ProjMat);
+    inverseProjection0 = inverseProjection[0];
+    inverseProjection1 = inverseProjection[1];
+    inverseProjection2 = inverseProjection[2];
+    inverseProjection3 = inverseProjection[3];
     // The perspective eye projects to clip w = 0, even with view bobbing.
     vec4 eye = inverseProjection * vec4(0.0, 0.0, -1.0, 0.0);
     rayOrigin = eye.xyz / eye.w;

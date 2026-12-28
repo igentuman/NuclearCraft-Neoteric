@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_niobium"
+      "tag": "c:molten_niobium"
     },
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_tin"
+      "tag": "c:molten_tin"
     }
   ],
   "fluid_outputs": [

@@ -91,7 +91,7 @@ public class BombFxManager {
             }
             b.visual.evaluate(b, 0f);
         }
-        Vec3 camera = mc.gameRenderer.getMainCamera().position();
+        Vec3 camera = mc.gameRenderer.mainCamera().position();
         GroundSmokeEmitter.tick(ACTIVE, camera);
         DebrisFireEmitter.tick(ACTIVE, mc.level, camera);
         ShockwaveDebrisEmitter.tick(ACTIVE, mc.level, camera);

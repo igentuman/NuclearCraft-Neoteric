@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_berkelium_247"
+      "tag": "c:molten_berkelium_247"
     }
   ],
   "item_outputs": [

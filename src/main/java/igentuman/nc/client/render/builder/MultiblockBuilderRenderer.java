@@ -7,8 +7,8 @@ import igentuman.nc.NuclearCraft;
 import igentuman.nc.block_entity.MultiblockBuilderBE;
 import igentuman.nc.client.renderer.ModRenderType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -39,6 +39,7 @@ public class MultiblockBuilderRenderer implements BlockEntityRenderer<Multiblock
     private static final int BLOCKED_COLOR = ARGB.colorFromFloat(0.85f, 1f, 0.15f, 0.15f);
     private static final float BLOCKED_LINE_WIDTH = 2f;
     private static final Map<MultiblockBuilderBE, Cache> CACHES = new WeakHashMap<>();
+    private static final SubmitNodeStorage GHOSTS = new SubmitNodeStorage();
     private static @Nullable Frame pendingFrame;
 
     public MultiblockBuilderRenderer(BlockEntityRendererProvider.Context context) {
@@ -117,7 +118,6 @@ public class MultiblockBuilderRenderer implements BlockEntityRenderer<Multiblock
         pendingFrame = null;
         if (frame == null) return;
 
-        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         PoseStack poseStack = event.getPoseStack();
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -125,19 +125,22 @@ public class MultiblockBuilderRenderer implements BlockEntityRenderer<Multiblock
         try {
             for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
                 var type = ModRenderType.ghostBlock(layer);
+                // One order per layer: every ghost layer blends, and vanilla does not keep submission order.
+                var collector = GHOSTS.order(layer.ordinal());
                 for (Ghost ghost : frame.ghosts) {
                     if (ghost.mesh.isEmpty(layer)) continue;
                     poseStack.pushPose();
                     try {
                         poseStack.translate(ghost.origin.getX() - frame.camera.x,
                                 ghost.origin.getY() - frame.camera.y, ghost.origin.getZ() - frame.camera.z);
-                        ghost.mesh.replay(layer, poseStack.last(), buffers.getBuffer(type), 1F);
+                        collector.submitCustomGeometry(poseStack, type,
+                                (pose, buffer) -> ghost.mesh.replay(layer, pose, buffer, 1F));
                     } finally {
                         poseStack.popPose();
                     }
                 }
-                buffers.endBatch(type);
             }
+            Minecraft.getInstance().gameRenderer.featureRenderDispatcher().renderAllFeatures(GHOSTS);
         } finally {
             modelView.popMatrix();
         }

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft_msr",
   "key": {
     "D": "nuclearcraft:decay_hastener",

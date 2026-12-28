@@ -30,6 +30,8 @@ public final class NukeVisualState {
     public float stemRadius;
     public float groundOffsetY;
     public float groundRingOffsetY;
+    public float groundMin;
+    public float groundMax;
 
     public float thermalRadius;
     public float thermalStrength;
@@ -72,6 +74,8 @@ public final class NukeVisualState {
 
         float surface = bomb.surface.heightOffset(0f, 0f);
         groundOffsetY = Float.isNaN(surface) ? 0f : surface;
+        groundMin = Math.min(groundOffsetY, bomb.surface.minOffset());
+        groundMax = Math.max(groundOffsetY, bomb.surface.maxOffset());
         groundRingOffsetY = groundRadius > 0f ? bomb.surface.ringAverage(groundRadius, groundOffsetY) : groundOffsetY;
 
         float horizontal = Math.max(Math.max(capRadius + rimRadius, baseRadius), groundRadius);
@@ -126,8 +130,8 @@ public final class NukeVisualState {
         out[26] = baseRadius;
         out[27] = baseHeight;
         out[28] = baseHeat;
-        out[29] = 0f;
-        out[30] = 0f;
-        out[31] = 0f;
+        out[29] = 0.5f / bomb.surface.extent();
+        out[30] = groundMin;
+        out[31] = groundMax;
     }
 }

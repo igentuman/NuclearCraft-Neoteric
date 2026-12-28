@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "C": "nuclearcraft:compression_charge",
     "N": "nuclearcraft:pu_239_core"

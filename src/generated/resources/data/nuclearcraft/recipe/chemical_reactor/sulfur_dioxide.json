@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 45,
-      "fluid": "nuclearcraft:molten_sulfur"
+      "tag": "c:molten_sulfur"
     },
     {
       "amount": 500,
-      "fluid": "nuclearcraft:oxygen"
+      "tag": "c:oxygen"
     }
   ],
   "fluid_outputs": [

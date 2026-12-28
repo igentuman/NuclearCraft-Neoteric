@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Vex;
@@ -104,7 +105,7 @@ public class PsychoAnomalyEntity extends AnomalyEntity {
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
-        Vex vex = EntityType.VEX.create(server, EntitySpawnReason.MOB_SUMMONED);
+        Vex vex = EntityTypes.VEX.create(server, EntitySpawnReason.MOB_SUMMONED);
         if (vex == null) {
             return;
         }

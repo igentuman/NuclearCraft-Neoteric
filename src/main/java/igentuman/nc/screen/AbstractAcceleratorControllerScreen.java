@@ -178,12 +178,8 @@ public abstract class AbstractAcceleratorControllerScreen extends MultiblockCont
 
     @Override
     public List<Component> infoCheckboxTooltip() {
-        List<Component> tooltip = new ArrayList<>();
-        if (!menu.isFormed()) {
-            tooltip.add(__("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED));
-            return tooltip;
-        }
-        tooltip.add(__("screen.nuclearcraft.multiblock.assembled").withStyle(ChatFormatting.GREEN));
+        List<Component> tooltip = super.infoCheckboxTooltip();
+        if (!menu.isFormed()) return tooltip;
         tooltip.add(__("screen.nuclearcraft.accelerator.control_signal", synced("controlSignal")).withStyle(ChatFormatting.GOLD));
         for (Component stat : statLines()) {
             tooltip.add(stat.copy().withStyle(ChatFormatting.GOLD));

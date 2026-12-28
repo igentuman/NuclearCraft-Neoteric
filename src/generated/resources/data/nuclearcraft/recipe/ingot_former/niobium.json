@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_niobium"
+      "tag": "c:molten_niobium"
     }
   ],
   "item_outputs": [

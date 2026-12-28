@@ -5,6 +5,7 @@ import igentuman.nc.recipe.bomb.NuclearBlastRecipe;
 import igentuman.nc.setup.ModEntries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -77,7 +78,7 @@ public final class BlockClassifier {
                 || state.getBlock() == Blocks.FERN
                 || state.getBlock() == Blocks.LARGE_FERN
                 || state.is(BlockTags.FLOWERS)
-                || state.is(BlockTags.SAPLINGS);
+                || state.is(BlockItemTags.SAPLINGS.block());
     }
 
     private static boolean isStoneLike(BlockState state) {

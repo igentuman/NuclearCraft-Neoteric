@@ -82,7 +82,7 @@ public abstract class AbstractStorageBE extends GlobalBlockEntity {
             }
             if (level != null && level.isClientSide()) {
                 requestModelDataUpdate();
-                Minecraft.getInstance().levelRenderer.setSectionDirty(
+                Minecraft.getInstance().levelExtractor.setSectionDirty(
                         SectionPos.blockToSectionCoord(worldPosition.getX()),
                         SectionPos.blockToSectionCoord(worldPosition.getY()),
                         SectionPos.blockToSectionCoord(worldPosition.getZ()));

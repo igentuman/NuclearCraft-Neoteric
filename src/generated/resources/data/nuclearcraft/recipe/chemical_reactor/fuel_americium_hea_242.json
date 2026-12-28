@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_americium_242"
+      "tag": "c:molten_americium_242"
     },
     {
       "amount": 180,
-      "fluid": "nuclearcraft:molten_americium_243"
+      "tag": "c:molten_americium_243"
     }
   ],
   "fluid_outputs": [

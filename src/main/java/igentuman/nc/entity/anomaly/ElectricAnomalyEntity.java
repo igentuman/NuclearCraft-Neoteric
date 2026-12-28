@@ -6,6 +6,7 @@ import igentuman.nc.config.Common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -43,7 +44,7 @@ public class ElectricAnomalyEntity extends AnomalyEntity {
             return;
         }
         LivingEntity target = targets.get(random.nextInt(targets.size()));
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level(), EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level(), EntitySpawnReason.TRIGGERED);
         if (bolt != null) {
             bolt.snapTo(target.getX(), target.getY(), target.getZ());
             bolt.setVisualOnly(true);

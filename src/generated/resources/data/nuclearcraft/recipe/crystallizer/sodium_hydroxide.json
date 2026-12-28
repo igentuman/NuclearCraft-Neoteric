@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:sodium_hydroxide_solution"
+      "tag": "c:sodium_hydroxide_solution"
     }
   ],
   "item_outputs": [

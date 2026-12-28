@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "nuclearcraft_particle_chamber",
   "key": {
     "C": "nuclearcraft:chassis",

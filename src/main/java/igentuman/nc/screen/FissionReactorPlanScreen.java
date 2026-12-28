@@ -46,7 +46,7 @@ public class FissionReactorPlanScreen extends Screen {
     }
 
     public static void open(ItemStack stack) {
-        Minecraft.getInstance().setScreen(new FissionReactorPlanScreen(stack));
+        Minecraft.getInstance().gui.setScreen(new FissionReactorPlanScreen(stack));
     }
 
     @Override

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.shaders.UniformType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -20,10 +19,8 @@ public class DistortShader {
 
     public static boolean enabled = true;
 
-    static final RenderPipeline PIPELINE = PostEffectSupport.pipeline(rl("pipeline/distort"), rl("post/distort"))
-            .withSampler("InSampler")
-            .withSampler("DepthSampler")
-            .withUniform("DistortConfig", UniformType.UNIFORM_BUFFER)
+    static final RenderPipeline PIPELINE = PostEffectSupport.pipeline(rl("pipeline/distort"), rl("post/distort"),
+                    "DistortConfig", "InSampler", "DepthSampler")
             .build();
 
     private static final Map<Object, DistortionSource> SOURCES = new ConcurrentHashMap<>();
@@ -84,7 +81,7 @@ public class DistortShader {
         if (mc.level == null || mc.player == null) return;
 
         float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         Matrix4fc view = event.getModelViewMatrix();
         Matrix4fc projection = event.getLevelRenderState().cameraRenderState.projectionMatrix;
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "#c:ingots/lithium_manganese_dioxide",
     "L": "nuclearcraft:basic_lithium_ion_battery",

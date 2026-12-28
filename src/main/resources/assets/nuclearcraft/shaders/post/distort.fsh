@@ -7,7 +7,7 @@ layout(std140) uniform DistortConfig {
     vec2 BlurPos;
     vec2 BlurDir;
     vec2 Radius;
-    float EffectDepth; // normalized screen depth of the distortion center
+    float EffectDepth; // depth-buffer value of the distortion center (reversed: larger is closer)
 };
 
 in vec2 texCoord;
@@ -67,7 +67,7 @@ void main() {
     }
 
     // Pixel is behind geometry that sits in front of the effect center.
-    if (originalDepth < EffectDepth) {
+    if (originalDepth > EffectDepth) {
         fragColor = originalColor;
         return;
     }
@@ -120,7 +120,7 @@ void main() {
         }
 
         // Only distort if the sampled pixel isn't behind closer geometry.
-        if (distortedDepth >= originalDepth || distortedDepth >= EffectDepth) {
+        if (distortedDepth <= originalDepth || distortedDepth <= EffectDepth) {
             resultColor = mix(distortedColor, originalColor, blendFactor);
         } else {
             resultColor = originalColor;

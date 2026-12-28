@@ -29,7 +29,7 @@ public final class PreviewBlockEntities {
     // Exact classes deliberately exclude third-party overrides and scene-effect renderers.
     private static final Set<Class<?>> VANILLA_RENDERERS = Set.of(
             StandingSignRenderer.class, HangingSignRenderer.class, BannerRenderer.class,
-            BedRenderer.class, ShulkerBoxRenderer.class, SkullBlockRenderer.class,
+            ShulkerBoxRenderer.class, SkullBlockRenderer.class,
             EnchantTableRenderer.class);
     private static final Set<Class<?>> MACHINE_RENDERERS = Set.of(
             EXPLRenderer.class, FusionCoreRenderer.class, TurbineRotorRenderer.class);
@@ -38,7 +38,7 @@ public final class PreviewBlockEntities {
 
     private static boolean supportsVanilla(Block block) {
         return (block instanceof SignBlock || block instanceof AbstractBannerBlock
-                || block instanceof BedBlock || block instanceof ShulkerBoxBlock
+                || block instanceof ShulkerBoxBlock
                 || block instanceof AbstractSkullBlock || block instanceof EnchantingTableBlock)
                 && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft");
     }

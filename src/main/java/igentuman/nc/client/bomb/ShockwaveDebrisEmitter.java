@@ -5,7 +5,6 @@ import igentuman.nc.config.Client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
@@ -13,6 +12,7 @@ import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -249,7 +249,7 @@ public final class ShockwaveDebrisEmitter {
             pose.mulPose(rotation.identity().rotateAxis(Mth.lerp(partialTick, p.prevRot, p.rot), p.axis));
             pose.scale(p.sx, p.sy, p.sz);
             pose.translate(-0.5f, -0.5f, -0.5f);
-            int light = LevelRenderer.getLightCoords(level, BlockPos.containing(x, y, z));
+            int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(x, y, z));
             model.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }

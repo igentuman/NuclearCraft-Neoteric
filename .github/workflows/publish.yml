@@ -35,7 +35,7 @@ jobs:
       - name: Checkout publish tooling
         uses: actions/checkout@v7
         with:
-          ref: 26.1.2
+          ref: 26.2+
           path: .publish-tooling
 
       - name: Checkout Nuclear Radiation build dependency
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: igentuman/Nuclear-Radiation
-          ref: 26.1.2
+          ref: 26.2+
           path: Nuclear-Radiation-26.1
 
       - name: Set up Java 25

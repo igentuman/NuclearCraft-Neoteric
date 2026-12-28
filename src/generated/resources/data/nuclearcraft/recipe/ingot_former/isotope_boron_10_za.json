@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_boron_10_za"
+      "tag": "c:molten_boron_10_za"
     }
   ],
   "item_outputs": [

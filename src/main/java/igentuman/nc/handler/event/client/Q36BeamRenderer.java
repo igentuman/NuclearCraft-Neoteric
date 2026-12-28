@@ -3,15 +3,14 @@ package igentuman.nc.handler.event.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import igentuman.nc.NuclearCraft;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import igentuman.nc.client.renderer.DelayedRenderHandler;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -53,18 +52,18 @@ public class Q36BeamRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
         if (ACTIVE.isEmpty()) return;
 
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack pose = event.getPoseStack();
-
+        List<Beam> beams = List.copyOf(ACTIVE);
         // Translucent, double-sided POSITION_COLOR quads.
-        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer bb = buffers.getBuffer(RenderTypes.debugQuads());
-        boolean hasVertices = false;
+        DelayedRenderHandler.submitAfterTerrain(event.getSubmitNodeCollector(), -1, event.getPoseStack(),
+                RenderTypes.debugQuads(), (pose, buffer) -> render(beams, camPos, pose, buffer));
+    }
 
-        for (Beam b : ACTIVE) {
+    private static void render(List<Beam> beams, Vec3 camPos, PoseStack.Pose pose, VertexConsumer bb) {
+        for (Beam b : beams) {
             float alpha = (float) b.ticksLeft / (float) LIFETIME_TICKS;
             float sx = (float) (b.start.x - camPos.x);
             float sy = (float) (b.start.y - camPos.y);
@@ -92,16 +91,11 @@ public class Q36BeamRenderer {
             int r = 120, g = 220, bl = 255;
             int a = (int) (alpha * 220.0F);
 
-            var m = pose.last().pose();
+            var m = pose.pose();
             bb.addVertex(m, sx + px, sy + py, sz + pz).setColor(r, g, bl, a);
             bb.addVertex(m, sx - px, sy - py, sz - pz).setColor(r, g, bl, a);
             bb.addVertex(m, ex - px, ey - py, ez - pz).setColor(r, g, bl, a);
             bb.addVertex(m, ex + px, ey + py, ez + pz).setColor(r, g, bl, a);
-            hasVertices = true;
-        }
-
-        if (hasVertices) {
-            buffers.endBatch(RenderTypes.debugQuads());
         }
     }
 }

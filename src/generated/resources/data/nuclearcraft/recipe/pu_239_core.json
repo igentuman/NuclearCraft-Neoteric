@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "F": "nuclearcraft:uranium_238",
     "N": "nuclearcraft:pu_239_pit"

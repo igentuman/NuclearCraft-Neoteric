@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:molten_magnesium_diboride"
+      "tag": "c:molten_magnesium_diboride"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "fluid": "nuclearcraft:fluoromethane"
+      "tag": "c:fluoromethane"
     },
     {
       "amount": 45,
-      "fluid": "nuclearcraft:potassium_hydroxide_solution"
+      "tag": "c:potassium_hydroxide_solution"
     }
   ],
   "fluid_outputs": [

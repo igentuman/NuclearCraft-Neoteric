@@ -13,7 +13,7 @@
   "fluid_inputs": [
     {
       "amount": 90,
-      "fluid": "nuclearcraft:potassium_hydroxide_solution"
+      "tag": "c:potassium_hydroxide_solution"
     }
   ],
   "item_outputs": [

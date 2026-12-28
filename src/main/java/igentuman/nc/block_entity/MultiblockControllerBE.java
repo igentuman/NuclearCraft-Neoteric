@@ -3,8 +3,10 @@ package igentuman.nc.block_entity;
 import igentuman.nc.api.particle.IParticleHandler;
 import igentuman.nc.block.MultiblockControllerBlock;
 import igentuman.nc.block.accelerator.BeamPortMode;
+import igentuman.nc.client.multiblock.MultiblockErrorOverlay;
 import igentuman.nc.container.MultiblockControllerContainer;
 import igentuman.nc.multiblock.MultiblockEntry;
+import igentuman.nc.multiblock.MultiblockFailure;
 import igentuman.nc.multiblock.MultiblockHandler;
 import igentuman.nc.multiblock.MultiblockRegistry;
 import igentuman.nc.multiblock.StructureRole;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 import static igentuman.nc.util.TextUtils.__;
 import static net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
@@ -36,6 +39,7 @@ import static net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
 /** Base controller block entity for a multiblock; bridges block lifecycle to {@link MultiblockHandler} and persists its cache. */
 public class MultiblockControllerBE extends GlobalBlockEntity implements MenuProvider {
 
+    @Nullable private MultiblockFailure failure;
     private CompoundTag pendingCacheNbt;
     private CompoundTag pendingRuntimeNbt;
     private HolderLookup.Provider pendingRegistries;
@@ -107,6 +111,16 @@ public class MultiblockControllerBE extends GlobalBlockEntity implements MenuPro
         if (mbInstance == null) {
             mbInstance = MultiblockHandler.getInstance(level, worldPosition);
         }
+        MultiblockFailure current = mbInstance == null ? null : mbInstance.failure;
+        if (!Objects.equals(failure, current)) {
+            failure = current;
+            wasChanged = true;
+        }
+    }
+
+    @Nullable
+    public MultiblockFailure validationFailure() {
+        return failure;
     }
 
     public void setPowered(boolean powered) {
@@ -139,7 +153,7 @@ public class MultiblockControllerBE extends GlobalBlockEntity implements MenuPro
     @Override
     public void clientTick() {
         super.clientTick();
-
+        if (failure != null && failure.position() != null) MultiblockErrorOverlay.track(this);
     }
 
     private Direction facing() {
@@ -169,6 +183,7 @@ public class MultiblockControllerBE extends GlobalBlockEntity implements MenuPro
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        failure = MultiblockFailure.load(tag.getCompound("validationFailure"));
         pendingRuntimeNbt = tag.contains("runtime") ? tag.getCompound("runtime") : legacyRuntime(tag);
         if (tag.contains("cache")) {
             pendingCacheNbt = tag.getCompound("cache");
@@ -209,6 +224,7 @@ public class MultiblockControllerBE extends GlobalBlockEntity implements MenuPro
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveClientTagData(tag);
+        if (failure != null) tag.put("validationFailure", failure.save());
         tag.put("ContentHandler", contentHandler.serializeNBT(registries));
         if (energyStorage != null) {
             tag.put("Energy", energyStorage.serializeNBT(registries));

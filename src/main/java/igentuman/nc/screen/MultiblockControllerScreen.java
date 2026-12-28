@@ -5,6 +5,7 @@ import igentuman.nc.api.particle.ParticleDefinition;
 import igentuman.nc.block_entity.GlobalBlockEntity;
 import igentuman.nc.container.MultiblockControllerContainer;
 import igentuman.nc.handler.sided.FluidCapabilityHandler;
+import igentuman.nc.multiblock.MultiblockFailure;
 import igentuman.nc.registration.ModEntry;
 import igentuman.nc.screen.element.Checkbox;
 import igentuman.nc.screen.element.EnergyBar;
@@ -22,6 +23,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -177,10 +180,44 @@ public class MultiblockControllerScreen extends AbstractContainerScreen<Multiblo
         List<Component> tooltip = new ArrayList<>();
         if (menu.isFormed()) {
             tooltip.add(__("screen.nuclearcraft.multiblock.assembled").withStyle(ChatFormatting.GREEN));
-        } else {
-            __("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED);
+            return tooltip;
+        }
+        tooltip.add(__("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED));
+        MultiblockFailure failure = menu.getBlockEntity().validationFailure();
+        if (failure == null) {
+            tooltip.add(__("screen.nuclearcraft.multiblock.checking").withStyle(ChatFormatting.GRAY));
+            return tooltip;
+        }
+        tooltip.add(Component.translatableWithFallback("screen.nuclearcraft." + failure.key(),
+                __("screen.nuclearcraft.multiblock.validation.invalid").getString()).withStyle(ChatFormatting.GOLD));
+        if (failure.sizes() != null) {
+            Vec3i min = failure.sizes().minimum();
+            Vec3i max = failure.sizes().maximum();
+            tooltip.add((min.equals(max)
+                    ? __("screen.nuclearcraft.multiblock.size", dimensions(min))
+                    : __("screen.nuclearcraft.multiblock.size_range", dimensions(min), dimensions(max)))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (failure.expected() != null && !failure.expected().equals(failure.actual())) {
+            addBlockName(tooltip, "screen.nuclearcraft.multiblock.expected", failure.expected());
+        }
+        if (failure.actual() != null) {
+            addBlockName(tooltip, "screen.nuclearcraft.multiblock.found", failure.actual());
+        }
+        if (failure.position() != null) {
+            tooltip.add(__("screen.nuclearcraft.multiblock.position", failure.position().toShortString())
+                    .withStyle(ChatFormatting.AQUA));
         }
         return tooltip;
+    }
+
+    private static String dimensions(Vec3i size) {
+        return size.getX() + " × " + size.getY() + " × " + size.getZ();
+    }
+
+    private static void addBlockName(List<Component> tooltip, String key, ResourceLocation id) {
+        BuiltInRegistries.BLOCK.getOptional(id).ifPresent(block ->
+                tooltip.add(__(key, block.getName()).withStyle(ChatFormatting.GRAY)));
     }
 
     @Override

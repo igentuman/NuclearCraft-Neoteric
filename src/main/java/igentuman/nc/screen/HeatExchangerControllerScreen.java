@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.util.TextUtils.__;
@@ -64,12 +63,8 @@ public class HeatExchangerControllerScreen extends MultiblockControllerScreen {
 
     @Override
     public List<Component> infoCheckboxTooltip() {
-        List<Component> tooltip = new ArrayList<>();
-        if (!menu.isFormed()) {
-            tooltip.add(__("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED));
-            return tooltip;
-        }
-        tooltip.add(__("screen.nuclearcraft.multiblock.assembled").withStyle(ChatFormatting.GREEN));
+        List<Component> tooltip = super.infoCheckboxTooltip();
+        if (!menu.isFormed()) return tooltip;
         tooltip.add(__("screen.nuclearcraft.heat_exchanger.blocks", synced("heatExchangers")).withStyle(ChatFormatting.GOLD));
         tooltip.add(__("screen.nuclearcraft.heat_exchanger.radiators", synced("radiators")).withStyle(ChatFormatting.GOLD));
         tooltip.add(__("screen.nuclearcraft.heat_exchanger.hot_cycle", synced("hotCycleOps")).withStyle(ChatFormatting.GOLD));

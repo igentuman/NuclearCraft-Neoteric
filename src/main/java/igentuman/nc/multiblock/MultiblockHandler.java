@@ -418,6 +418,7 @@ public final class MultiblockHandler {
         volatile boolean forceRefresh;
         volatile long retryAfterTick;
         public volatile AbstractMultiblockValidator.Result lastResult;
+        @Nullable public MultiblockFailure failure;
 
         MultiblockInstance(MultiblockEntry entry, Direction facing) {
             this.entry = entry;
@@ -480,11 +481,13 @@ public final class MultiblockHandler {
                 switch (result.outcome()) {
                     case WAITING -> {
                         if (!integrity) {
+                            failure = MultiblockFailure.from(result, controllerPos, null);
                             dirty = true;
                             retryAfterTick = level.getGameTime() + INCOMPLETE_RETRY_INTERVAL;
                         }
                     }
                     case INVALID -> {
+                        failure = MultiblockFailure.from(result, controllerPos, validator.structureSizeRange());
                         dirty = false;
                         lastResult = result;
                         if (formed) {
@@ -494,6 +497,7 @@ public final class MultiblockHandler {
                         }
                     }
                     case VALID -> {
+                        failure = null;
                         Set<Long> previousPorts = abstractCache.ports();
                         boolean wasFormed = formed;
                         abstractCache.publish();

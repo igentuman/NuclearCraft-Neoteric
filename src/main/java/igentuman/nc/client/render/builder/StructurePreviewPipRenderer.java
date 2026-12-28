@@ -65,7 +65,8 @@ public class StructurePreviewPipRenderer extends PictureInPictureRenderer<Struct
     @Override
     protected void renderToTexture(StructurePreviewState state, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
-        poseStack.mulPose(new Quaternionf().rotationX((float) Math.toRadians(state.pitch())));
+        // Picture-in-picture space has y pointing down. The half turn puts the structure upright, facing the viewer.
+        poseStack.mulPose(new Quaternionf().rotationX((float) Math.toRadians(180F + state.pitch())));
         poseStack.mulPose(new Quaternionf().rotationY((float) Math.toRadians(state.yaw())));
         poseStack.translate(-state.sw() / 2f, -state.sh() / 2f, -state.sd() / 2f);
 

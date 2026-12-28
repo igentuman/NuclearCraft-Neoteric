@@ -5,6 +5,11 @@ import igentuman.nc.block_entity.pipe.PipeConnectorBE;
 import igentuman.nc.block_entity.storage.BarrelBE;
 import igentuman.nc.block_entity.storage.BatteryBE;
 import igentuman.nc.block_entity.storage.ContainerBE;
+import igentuman.nc.gametest.GameTestCase.Environment;
+import igentuman.nc.gametest.multiblock.MultiblockFormationTests;
+import igentuman.nc.gametest.multiblock.MultiblockOperationTests;
+import igentuman.nc.gametest.multiblock.MultiblockStressTests;
+import igentuman.nc.gametest.multiblock.MultiblockValidationTests;
 import igentuman.nc.handler.storage.ContainerInventoryStore;
 import igentuman.nc.setup.level.ModBiomes;
 import igentuman.nc.util.persistence.CurrentSavedData;
@@ -37,6 +42,7 @@ import net.minecraft.world.level.storage.SavedDataStorage;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -48,47 +54,66 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static igentuman.nc.NuclearCraft.rl;
 
-/** Runs core smoke tests on a dedicated GameTest server. */
+/** Registers every GameTest and holds the storage, pipe and world smoke tests. */
 @Mod(NuclearCraftSmokeTests.MOD_ID)
 public final class NuclearCraftSmokeTests {
     public static final String MOD_ID = "nc_gametest";
 
-    private record SmokeTest(String name, int timeout, Identifier structure, Consumer<GameTestHelper> run) {}
-
     private static final Identifier WORKSPACE = Identifier.fromNamespaceAndPath(MOD_ID, "workspace");
-    private static final List<SmokeTest> TESTS = List.of(
-            new SmokeTest("rtg_charges_battery", 40, WORKSPACE, NuclearCraftSmokeTests::rtgChargesBattery),
-            new SmokeTest("hopper_manufactory", 400, WORKSPACE, NuclearCraftSmokeTests::hopperManufactory),
-            new SmokeTest("linked_container_persistence", 40, WORKSPACE, NuclearCraftSmokeTests::linkedContainerPersistence),
-            new SmokeTest("item_pipe_reconnect", 80, WORKSPACE, NuclearCraftSmokeTests::itemPipeReconnect),
-            new SmokeTest("fluid_pipe_transaction", 40, WORKSPACE, NuclearCraftSmokeTests::fluidPipeTransaction),
-            new SmokeTest("wasteland_biome", 20, Identifier.withDefaultNamespace("empty"),
-                    NuclearCraftSmokeTests::wastelandBiome)
-    );
+    private static final List<GameTestCase> TESTS = Stream.of(
+            List.of(
+                    smoke("rtg_charges_battery", 40, WORKSPACE, NuclearCraftSmokeTests::rtgChargesBattery),
+                    smoke("hopper_manufactory", 400, WORKSPACE, NuclearCraftSmokeTests::hopperManufactory),
+                    smoke("linked_container_persistence", 40, WORKSPACE, NuclearCraftSmokeTests::linkedContainerPersistence),
+                    smoke("item_pipe_reconnect", 80, WORKSPACE, NuclearCraftSmokeTests::itemPipeReconnect),
+                    smoke("fluid_pipe_transaction", 40, WORKSPACE, NuclearCraftSmokeTests::fluidPipeTransaction),
+                    smoke("wasteland_biome", 20, Identifier.withDefaultNamespace("empty"),
+                            NuclearCraftSmokeTests::wastelandBiome)),
+            MultiblockFormationTests.tests(),
+            MultiblockValidationTests.tests(),
+            MultiblockOperationTests.tests(),
+            MultiblockStressTests.tests()
+    ).flatMap(List::stream).toList();
 
     public NuclearCraftSmokeTests(IEventBus modBus) {
         DeferredRegister<Consumer<GameTestHelper>> functions = DeferredRegister.create(Registries.TEST_FUNCTION, MOD_ID);
-        for (SmokeTest test : TESTS) {
+        for (GameTestCase test : TESTS) {
             functions.register(test.name(), test::run);
         }
         functions.register(modBus);
         modBus.addListener(NuclearCraftSmokeTests::registerTests);
+        NeoForge.EVENT_BUS.addListener(ServerLag::onServerTick);
     }
 
     private static void registerTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition<?>> environment =
-                event.registerEnvironment(Identifier.fromNamespaceAndPath(MOD_ID, "smoke"));
-        for (SmokeTest test : TESTS) {
+        Map<Environment, Holder<TestEnvironmentDefinition<?>>> environments = new EnumMap<>(Environment.class);
+        for (Environment environment : Environment.values()) {
+            Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, environment.name().toLowerCase(Locale.ROOT));
+            environments.put(environment, switch (environment) {
+                case LOW_TPS -> event.registerEnvironment(id, new ServerLag.LowTps());
+                case LARGE_ACCELERATORS -> event.registerEnvironment(id, new LargeAccelerators());
+                default -> event.registerEnvironment(id);
+            });
+        }
+        for (GameTestCase test : TESTS) {
             Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, test.name());
             event.registerTest(id, new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, id),
-                    new TestData<>(environment, test.structure(), test.timeout(), 0, true)));
+                    new TestData<>(environments.get(test.environment()), test.structure(), test.maxTicks(), 0, true)));
         }
+    }
+
+    private static GameTestCase smoke(String name, int maxTicks, Identifier structure, Consumer<GameTestHelper> run) {
+        return new GameTestCase(name, maxTicks, structure, Environment.SMOKE, run);
     }
 
     private static void rtgChargesBattery(GameTestHelper helper) {

@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.util.TextUtils.__;
@@ -76,12 +75,8 @@ public class TurbineControllerScreen extends MultiblockControllerScreen {
 
     @Override
     public List<Component> infoCheckboxTooltip() {
-        List<Component> tooltip = new ArrayList<>();
-        if (!menu.isFormed()) {
-            tooltip.add(__("screen.nuclearcraft.multiblock.not_assembled").withStyle(ChatFormatting.RED));
-            return tooltip;
-        }
-        tooltip.add(__("screen.nuclearcraft.multiblock.assembled").withStyle(ChatFormatting.GREEN));
+        List<Component> tooltip = super.infoCheckboxTooltip();
+        if (!menu.isFormed()) return tooltip;
         tooltip.add(stat("screen.nuclearcraft.turbine.blades", String.valueOf(synced("bladeCount"))));
         tooltip.add(stat("screen.nuclearcraft.turbine.active_coils", String.valueOf(synced("activeCoils"))));
         tooltip.add(stat("screen.nuclearcraft.turbine.efficiency", synced("coilEfficiency") + "%"));

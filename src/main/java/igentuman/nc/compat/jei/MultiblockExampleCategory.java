@@ -1,13 +1,14 @@
 package igentuman.nc.compat.jei;
 
-import net.minecraft.client.Minecraft;
 import igentuman.nc.NuclearCraft;
+import igentuman.nc.setup.ModEntries;
 import igentuman.nc.util.StructurePreviewRenderer;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,17 +26,14 @@ public class MultiblockExampleCategory implements IRecipeCategory<MultiblockStru
     private static final int HEIGHT = 140;
 
     private final IDrawable background;
+    private final ItemStack multiblockBuilder = new ItemStack(ModEntries.get("multiblock_builder").item().get());
     private final IDrawable icon;
     private final Component title;
 
     public MultiblockExampleCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(WIDTH, HEIGHT);
-        this.title = Component.translatable("category." + NuclearCraft.MODID + ".multiblock_examples");
-        this.icon = guiHelper.createDrawableItemStack(defaultIcon());
-    }
-
-    private static ItemStack defaultIcon() {
-        return new ItemStack(net.minecraft.world.level.block.Blocks.IRON_BLOCK);
+        this.title = Component.translatable("emi.category." + NuclearCraft.MODID + ".multiblock_examples");
+        this.icon = guiHelper.createDrawableItemStack(multiblockBuilder);
     }
 
     @Override
@@ -55,12 +53,17 @@ public class MultiblockExampleCategory implements IRecipeCategory<MultiblockStru
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, MultiblockStructureRecipe recipe, IFocusGroup focuses) {
+        // Let both Recipes and Uses open the preview without covering the model with slots.
+        var components = recipe.getIngredients();
+        builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).add(components);
+        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(components);
+        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(multiblockBuilder);
     }
 
     @Override
     public void draw(MultiblockStructureRecipe recipe, IRecipeSlotsView recipeSlotsView,
                      GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-        Component name = Component.translatable("multiblock." + NuclearCraft.MODID + "." + recipe.getName());
+        Component name = recipe.getController().getHoverName();
         graphics.text(net.minecraft.client.Minecraft.getInstance().font, name, 2, 2, 0xFFFFFFFF, false);
 
         if (recipe.getStructure() != null) {

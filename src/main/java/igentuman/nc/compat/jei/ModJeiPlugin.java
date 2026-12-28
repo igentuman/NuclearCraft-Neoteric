@@ -128,6 +128,7 @@ public class ModJeiPlugin implements IModPlugin {
         if (hxController != null && hxController.hasItem()) {
             registration.addCraftingStation(HeatExchangerRecipeCategory.TYPE, hxController.item().get());
         }
+        addSpecialRecipeCatalyst(registration, "multiblock_builder", MultiblockExampleCategory.TYPE);
         addSpecialRecipeCatalyst(registration, "fusion_reactor_core",
                 FusionRecipeCategory.TYPE, FusionCoolantRecipeCategory.TYPE);
         addSpecialRecipeCatalyst(registration, "turbine_controller", TurbineRecipeCategory.TYPE);

@@ -12,6 +12,8 @@ import igentuman.nc.setup.entries.Particles;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
+import java.util.List;
+
 import static igentuman.nc.NuclearCraft.MODID;
 import static igentuman.nc.util.TextUtils.convertToName;
 
@@ -24,6 +26,7 @@ public class ModLanguageProvider  extends LanguageProvider {
     @Override
     protected void addTranslations() {
         labels();
+        multiblockValidation();
         energy();
         heatSinks();
         msr();
@@ -510,6 +513,107 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("music.hyperspace", "Hyperspace plays");
     }
 
+    private void multiblockValidation() {
+        String base = "screen.nuclearcraft.multiblock.";
+        add(base + "checking", "Checking structure…");
+        add(base + "size", "Required size  %s");
+        add(base + "size_range", "Allowed sizes  %s to %s");
+        add(base + "expected", "Expected %s");
+        add(base + "found", "Found %s");
+        add(base + "position", "Block at %s");
+        add(base + "validation.invalid", "Invalid structure");
+        add(base + "validation.unloaded", "Waiting for chunks to load");
+        add(base + "validation.dimensions_unresolved", "Cannot find the outer walls. Check for gaps.");
+        add(base + "validation.wrong_controller", "Wrong controller for this structure");
+        add(base + "validation.extra_controller", "Remove the extra controller");
+        add(base + "validation.wrong_outer", "Missing or invalid casing block");
+        add(base + "validation.wrong_inner", "Invalid block inside the structure");
+        add(base + "discovery.controller_not_on_shell", "Place the controller on an outer wall");
+        add(base + "discovery.too_large", "Structure exceeds the maximum size");
+        add(base + "discovery.wrong_size", "Wrong structure size. Check the casing for gaps.");
+        add(base + "discovery.expected_odd_cube", "Build a cube with odd side lengths");
+        add(base + "discovery.expected_collision_box", "The chamber must have a square cross section");
+        add(base + "discovery.expected_linear_tube", "Build a straight tube with a square cross section");
+        add(base + "discovery.expected_square_ring", "The accelerator ring must be square");
+        add(base + "heat_exchanger.wrong_corner", "Use solid casing at the corner");
+        add(base + "turbine.bearing_count", "The turbine needs exactly two bearings");
+        add(base + "turbine.bearings_not_aligned", "Align both bearings on the same axis");
+        add(base + "turbine.wrong_proportions", "Use a square cross section with odd side lengths");
+        add(base + "turbine.wrong_bearing_position", "Center the bearings on opposite walls");
+        add(base + "turbine.wrong_rotor_line", "Run a straight shaft between the bearings");
+        add(base + "turbine.rotor_facing", "Align the shaft with the bearings");
+        add(base + "turbine.incomplete_blade_set", "Install rotor blades in sets of four");
+        add(base + "fusion.size_unresolved", "Cannot determine the fusion ring size");
+        add(base + "fusion.incomplete_connectors", "Extend all four connector arms equally");
+        add(base + "fusion.interior_not_empty", "Clear the plasma channel");
+        add(base + "fusion.wrong_inner_wall", "Missing or invalid inner wall");
+        add(base + "fusion.wrong_outer_wall", "Missing or invalid outer wall");
+        add(base + "fusion.wrong_bottom_wall", "Missing or invalid bottom wall");
+        add(base + "fusion.wrong_top_wall", "Missing or invalid top wall");
+        add(base + "kugelblitz.center_not_found", "Check the six photon concentrators");
+        add(base + "kugelblitz.missing_photon_concentrator", "Center a photon concentrator on each face");
+        add(base + "kugelblitz.wrong_wall", "Missing or invalid chamber wall");
+        add(base + "kugelblitz.asymmetric_walls", "Match the block patterns on all six faces");
+        add(base + "kugelblitz.wrong_frame", "Missing or invalid frame block");
+        add(base + "kugelblitz.wrong_corner", "Missing or invalid corner block");
+        add(base + "kugelblitz.wrong_inner", "Clear the center of the chamber");
+
+        for (String machine : List.of("linear", "ring", "diverter", "target", "decay", "collision")) {
+            String prefix = base + machine + ".";
+            add(prefix + "controller_count", "Use exactly one controller");
+            add(prefix + "controller_position", "Check the controller position and facing");
+            add(prefix + "wrong_corner", "Use solid casing at the corner");
+            add(prefix + "wrong_shell", "Missing or invalid casing block");
+            add(prefix + "wrong_inner", "Invalid block inside the structure");
+            add(prefix + "wrong_beam", "Missing or invalid beam block");
+            if (!machine.equals("linear")) {
+                add(prefix + "unexpected_beam_port", "Beam port in the wrong position");
+            }
+        }
+        for (String machine : List.of("ring", "diverter", "target", "decay")) {
+            add(base + machine + ".beam_port_facing", "Face the beam port outwards");
+        }
+        for (String machine : List.of("diverter", "target", "decay")) {
+            add(base + machine + ".beam_port_count", "Install four beam ports");
+            add(base + machine + ".missing_beam_port", "Missing beam port");
+        }
+        for (String machine : List.of("linear", "ring")) {
+            String prefix = base + machine + ".";
+            add(prefix + "mixed_optics", "Separate magnets and RF amplifiers along the beam");
+            add(prefix + "incomplete_rf_slice", "Surround the beam with eight RF amplifiers");
+            add(prefix + "mixed_rf_tier", "Use matching RF amplifiers around the beam");
+            add(prefix + "mixed_quadrupole_tier", "Use four magnets of the same tier");
+            add(prefix + "mixed_dipole_tier", "Use two magnets of the same tier");
+            add(prefix + "invalid_magnet_slice", "Place magnets in opposite pairs around the beam");
+        }
+        add(base + "linear.endpoint_count", "Use two beam ports or one port and one ion source");
+        add(base + "linear.wrong_endpoint", "Install a beam port or ion source at the end");
+        add(base + "linear.endpoint_facing", "Face the beam endpoint outwards");
+        add(base + "linear.unexpected_endpoint", "Move this block to the end of the beam");
+        add(base + "ring.not_enough_beam_ports", "Install at least two beam ports");
+        add(base + "ring.incomplete_corner_dipole", "Complete the magnet pair at each corner");
+        add(base + "ring.wrong_corner_dipole", "Place magnets above and below the corner beam");
+        add(base + "ring.wrong_corner_fill", "Invalid block inside the ring corner");
+        add(base + "diverter.incomplete_magnet_pair", "Place magnets above and below the center");
+        add(base + "diverter.wrong_magnet", "Missing or invalid electromagnet");
+        add(base + "diverter.mixed_magnet_tier", "Use two magnets of the same tier");
+        for (String machine : List.of("target", "decay")) {
+            String prefix = base + machine + ".";
+            add(prefix + "wrong_camera", "Place a camera at the center");
+            add(prefix + "extra_camera", "Remove the extra camera");
+            add(prefix + "camera_count", "Use exactly one camera");
+            add(prefix + "no_valid_detectors", "Install at least one valid detector");
+        }
+        add(base + "collision.missing_input_port", "Missing beam input port");
+        add(base + "collision.input_port_facing", "Face the input port outwards");
+        add(base + "collision.output_port_facing", "Face the output port outwards");
+        add(base + "collision.input_port_count", "Install two beam input ports");
+        add(base + "collision.camera_count", "Install at least two cameras along the beam");
+        add(base + "collision.output_port_no_camera", "Align the output port with a camera");
+        add(base + "collision.wrong_corridor", "Complete the beam path to the output port");
+        add(base + "collision.output_port_count", "Install two output ports on each side");
+    }
+
     private void labels() {
         add("jei.tooltip.transfer.no.ingredients", "Missing Ingredients");
         add("nc.label.leacher_wrong_position", "Wrong Position");
@@ -620,6 +724,7 @@ public class ModLanguageProvider  extends LanguageProvider {
         add("screen.nuclearcraft.turbine.blades", "Blades");
         add("screen.nuclearcraft.turbine.max_output", "Max Output");
         add("itemGroup.nuclearcraft.heat_exchanger", "NuclearCraft: Heat Exchanger");
+        add("itemGroup.nuclearcraft.turbine", "NuclearCraft: Turbine");
         add("multiblock.nuclearcraft.heat_exchanger", "Heat Exchanger");
         add("screen.nuclearcraft.heat_exchanger", "Heat Exchanger");
         add("screen.nuclearcraft.heat_exchanger.blocks", "Heat Exchangers: %s");

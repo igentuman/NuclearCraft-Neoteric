@@ -222,14 +222,14 @@ public class BeamDiverterValidator extends AbstractMultiblockValidator<BeamDiver
         }
         if (centerColumn && (u == CENTER - 1 || u == CENTER + 1)) {
             ElectromagnetDef magnet = AcceleratorComponents.electromagnet(state);
-            if (magnet == null) return fail("multiblock.diverter.wrong_magnet", pos, EXPECTED_YOKE, state);
+            if (magnet == null) return fail("multiblock.diverter.wrong_magnet", pos, null, state);
             cache.addEnergyPerTick(magnet.power);
             cache.addDipoleField(magnet.magneticField / 2D);
             cache.includeMaximumTemperatureK(magnet.maxTemp / 1_000L);
             if (u == CENTER - 1) downMagnet = magnet;
             else upMagnet = magnet;
             if (upMagnet != null && downMagnet != null && !upMagnet.name.equals(downMagnet.name)) {
-                return fail("multiblock.diverter.mixed_magnet_tier", pos, EXPECTED_YOKE, state);
+                return fail("multiblock.diverter.mixed_magnet_tier", pos, null, state);
             }
             return true;
         }

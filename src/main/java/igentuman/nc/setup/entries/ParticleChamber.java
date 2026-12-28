@@ -157,7 +157,7 @@ public class ParticleChamber extends ModEntries {
         ModEntry collisionController = addMultiblockController("collision_chamber_controller", ParticleChamberControllerBlock::new)
                 .blockEntity(ParticleChamberControllerBE::new)
                 .menu(CollisionChamberContainer::new)
-                .withEnergyInput(1_000_000)
+                .withEnergyInput(100_000_000)
                 .withoutRecipes()
                 .build();
 

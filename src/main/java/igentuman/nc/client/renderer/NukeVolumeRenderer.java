@@ -1,10 +1,16 @@
 package igentuman.nc.client.renderer;
 
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import igentuman.nc.NuclearCraft;
 import igentuman.nc.client.bomb.ActiveBomb;
 import igentuman.nc.client.bomb.BombFxManager;
@@ -26,10 +32,12 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
 import static igentuman.nc.NuclearCraft.rl;
+import static igentuman.nc.client.bomb.SurfaceHeightCache.GRID;
 
 public final class NukeVolumeRenderer {
 
@@ -46,6 +54,7 @@ public final class NukeVolumeRenderer {
     static final RenderPipeline VOLUME_PIPELINE = PostEffectSupport.pipeline(rl("pipeline/nuke_volume"), rl("post/nuke_volume"))
             .withSampler("DepthSampler")
             .withSampler("NoiseSampler")
+            .withSampler("SurfaceSampler")
             .withUniform("NukeVolume", UniformType.UNIFORM_BUFFER)
             .build();
     static final RenderPipeline COMPOSITE_PIPELINE = PostEffectSupport.pipeline(rl("pipeline/nuke_composite"), rl("post/nuke_composite"))
@@ -62,6 +71,10 @@ public final class NukeVolumeRenderer {
     private static TextureTarget thermalOut;
     /** RGBA8 stores logarithmic radiance and linear transmittance. */
     private static TextureTarget volumeOut;
+    private static GpuTexture surfaceTexture;
+    private static GpuTextureView surfaceView;
+    private static final ByteBuffer SURFACE_DATA = ByteBuffer.allocateDirect(GRID * GRID * 4);
+    private static final int[] SURFACE_TICKS = new int[MAX_DETAILED];
     private static Lighting pendingLighting;
     private static boolean failed;
 
@@ -164,6 +177,28 @@ public final class NukeVolumeRenderer {
         return Math.sqrt(camera.distanceToSqr(Vec3.atCenterOf(bomb.epicenter)));
     }
 
+    private static void uploadSurfaces() {
+        var device = RenderSystem.getDevice();
+        if (surfaceTexture == null) {
+            surfaceTexture = device.createTexture("nc nuke terrain", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    TextureFormat.RGBA8, GRID, GRID * MAX_DETAILED, 1, 1);
+            surfaceView = device.createTextureView(surfaceTexture);
+        }
+        for (int slot = 0; slot < SELECTED.size(); slot++) {
+            ActiveBomb bomb = SELECTED.get(slot);
+            if (bomb.visual.groundIntensity <= 0f) {
+                SURFACE_TICKS[slot] = -1;
+                continue;
+            }
+            // Camera movement can reorder the atlas slots even when the game is paused.
+            if (slot < PREVIOUS.size() && PREVIOUS.get(slot) == bomb && SURFACE_TICKS[slot] == bomb.tickCounter) continue;
+            bomb.surface.writeHeights(SURFACE_DATA.clear(), bomb.visual.groundMin, bomb.visual.groundMax);
+            device.createCommandEncoder().writeToTexture(surfaceTexture, SURFACE_DATA.flip(), NativeImage.Format.RGBA,
+                    0, 0, 0, slot * GRID, GRID, GRID);
+            SURFACE_TICKS[slot] = bomb.tickCounter;
+        }
+    }
+
     static void render(RenderLevelStageEvent event, TextureTarget sceneDepth) {
         Lighting light = pendingLighting;
         pendingLighting = null;
@@ -184,6 +219,7 @@ public final class NukeVolumeRenderer {
 
         try {
             resize(main, quality);
+            uploadSurfaces();
             int thermalCount = packThermal(camera);
             GpuBuffer thermal = THERMAL_UNIFORMS.write(b -> b
                     .putMat4f(inverseProjection)
@@ -228,6 +264,7 @@ public final class NukeVolumeRenderer {
             new PostEffectSupport.Draw("nc nuke volume", VOLUME_PIPELINE)
                     .sampler("DepthSampler", sceneDepth.getDepthTextureView())
                     .sampler("NoiseSampler", noise.getTextureView(), noise.getSampler())
+                    .sampler("SurfaceSampler", surfaceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
                     .uniform("NukeVolume", volume)
                     .into(volumeOut.getColorTextureView(), null);
             new PostEffectSupport.Draw("nc nuke composite", COMPOSITE_PIPELINE)
@@ -282,6 +319,10 @@ public final class NukeVolumeRenderer {
         COMPOSITE_UNIFORMS.close();
         if (thermalOut != null) thermalOut.destroyBuffers();
         if (volumeOut != null) volumeOut.destroyBuffers();
+        if (surfaceView != null) surfaceView.close();
+        if (surfaceTexture != null) surfaceTexture.close();
+        surfaceView = null;
+        surfaceTexture = null;
         thermalOut = null;
         volumeOut = null;
         failed = false;

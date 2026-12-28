@@ -142,15 +142,14 @@ public class KugelblitzValidator extends AbstractMultiblockValidator<KugelblitzC
                     if (state.is(transformer)) cache.countTransformer();
                     if (state.is(flux)) cache.countFluxRegulator();
                     if (state.is(stabilizer)) cache.countStabilizer();
+                    if (reference != null && !state.is(reference.get(wall.size()))) {
+                        return fail("multiblock.kugelblitz.asymmetric_walls", p,
+                                BuiltInRegistries.BLOCK.getKey(reference.get(wall.size())), state);
+                    }
                     wall.add(state.getBlock());
                 }
             }
-            if (reference == null) {
-                reference = wall;
-            } else if (!reference.equals(wall)) {
-                return fail("multiblock.kugelblitz.asymmetric_walls", faceCenter,
-                        rl("symmetric_kugelblitz_wall"), faceState);
-            }
+            if (reference == null) reference = wall;
         }
         return true;
     }

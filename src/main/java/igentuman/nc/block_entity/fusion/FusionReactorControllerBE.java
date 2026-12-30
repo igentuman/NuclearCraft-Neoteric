@@ -52,6 +52,9 @@ public class FusionReactorControllerBE extends MultiblockControllerBE implements
     private final Map<Fluid, List<FusionRecipe>> fuelRecipesByFluid = new HashMap<>();
     private CompoundTag reactionRuntime;
 
+    @NBTField(syncToClient = true)
+    public String selectedEuTier;
+
     @NBTField(syncToClient = true) public int functionalBlocksCharge;
     @NBTField(syncToClient = true) public int energyPerTick;
     @NBTField(syncToClient = true) public int amplificationAdjustment = 50;
@@ -352,6 +355,16 @@ public class FusionReactorControllerBE extends MultiblockControllerBE implements
                         part.setControllerPos(worldPosition);
                     }
                 }
+            }
+        }
+    }
+
+    public void refreshProxyConnections(ServerLevel level) {
+        for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-1, 0, -1), worldPosition.offset(1, 2, 1))) {
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof FusionCoreProxyBE proxy
+                    && worldPosition.equals(proxy.getControllerPos())) {
+                level.invalidateCapabilities(proxy.getBlockPos());
+                level.updateNeighborsAt(proxy.getBlockPos(), proxy.getBlockState().getBlock());
             }
         }
     }

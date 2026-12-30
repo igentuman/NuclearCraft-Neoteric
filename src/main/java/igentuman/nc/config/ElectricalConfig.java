@@ -8,7 +8,6 @@ import igentuman.nc.handler.energy.ElectricalPolicy.Mode;
 import igentuman.nc.handler.energy.ElectricalPolicy.Tier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,6 @@ public final class ElectricalConfig {
     public static final ModConfigSpec SPEC;
     private static final ModConfigSpec.ConfigValue<String> MODE;
     private static final Map<String, ModConfigSpec.ConfigValue<String>> TIERS = new HashMap<>();
-    private static final Map<Tier, ModConfigSpec.LongValue> LIMITS = new EnumMap<>(Tier.class);
     private static final ModConfigSpec.ConfigValue<Config> ENTRY_TIERS;
     private static final Map<String, String> DEFAULT_ENTRIES = Map.of(
             "californium_rtg", "mv",
@@ -42,11 +40,7 @@ public final class ElectricalConfig {
         tier(builder, "engineers_crafter", "lv");
         ENTRY_TIERS = builder.comment("Optional per-block overrides keyed by registry ID.")
                 .define("entry_tiers", ElectricalConfig::defaultEntries, value -> value instanceof Config);
-        builder.push("transfer_limits");
-        for (Tier tier : Tier.values()) {
-            LIMITS.put(tier, builder.defineInRange(tier.id, tier.defaultLimit, 1, Long.MAX_VALUE / ElectricalPolicy.MAX_FE_PER_EU));
-        }
-        SPEC = builder.pop(2).build();
+        SPEC = builder.pop().build();
     }
 
     private ElectricalConfig() {}
@@ -58,19 +52,21 @@ public final class ElectricalConfig {
     }
 
     private static void tier(ModConfigSpec.Builder builder, String key, String fallback) {
-        TIERS.put(key, builder.comment("lv, mv, hv, ev, or superconductor.")
-                .define(key + "_tier", fallback));
+        String comment = switch (key) {
+            case "reactor", "turbine", "kugelblitz" -> "Minimum MI cable tier ID for port or fusion core selection.";
+            default -> "Registered MI cable tier ID.";
+        };
+        TIERS.put(key, builder.comment(comment).define(key + "_tier", fallback));
     }
 
-    private static Tier parseTier(String key, Object value, Tier fallback) {
-        for (Tier tier : Tier.values()) {
-            if (tier.id.equals(value)) return tier;
-        }
-        NuclearCraft.LOGGER.warn("Invalid energy.toml {} value '{}'. Expected lv, mv, hv, ev, or superconductor.", key, value);
+    private static Tier parseTier(Map<String, Tier> available, String key, Object value, Tier fallback) {
+        Tier tier = available.get(value);
+        if (tier != null) return tier;
+        NuclearCraft.LOGGER.warn("Invalid energy.toml {} value '{}'. Available MI tiers: {}", key, value, available.keySet());
         return fallback;
     }
 
-    public static ElectricalPolicy read(boolean mi, int ratio) {
+    public static ElectricalPolicy read(boolean mi, int ratio, List<Tier> ladder) {
         Mode configured = switch (MODE.get()) {
             case "fe" -> Mode.FE;
             case "eu" -> Mode.EU;
@@ -80,25 +76,27 @@ public final class ElectricalConfig {
                 yield Mode.BOTH;
             }
         };
-        Mode mode = mi ? configured : configured == Mode.EU ? Mode.DISABLED : Mode.FE;
+        Mode mode = !ladder.isEmpty() ? configured : configured == Mode.EU ? Mode.DISABLED : Mode.FE;
         if (mode == Mode.DISABLED) {
-            NuclearCraft.LOGGER.warn("NCN energy_type is eu and Modern Industrialization is absent. External electrical transfer is disabled.");
+            NuclearCraft.LOGGER.warn("NCN energy_type is eu and no MI cable tiers are available. External electrical transfer is disabled.");
         }
+        if (ladder.isEmpty()) return new ElectricalPolicy(mode, mi, ratio, Map.of(), Map.of(), ladder);
+
+        Map<String, Tier> available = new HashMap<>();
+        for (Tier tier : ladder) available.put(tier.id(), tier);
         Map<String, Tier> tiers = new HashMap<>();
-        TIERS.forEach((name, value) -> tiers.put(name, parseTier("eu." + name + "_tier", value.get(),
-                parseTier(name, value.getDefault(), Tier.LV))));
+        TIERS.forEach((name, value) -> tiers.put(name, parseTier(available, "eu." + name + "_tier", value.get(),
+                available.getOrDefault(value.getDefault(), ladder.getFirst()))));
         Map<String, Tier> entries = new HashMap<>();
         Map<String, Object> overrides = new HashMap<>();
         DEFAULT_ENTRIES.forEach((name, tier) -> overrides.put("nuclearcraft:" + name, tier));
         overrides.putAll(ENTRY_TIERS.get().valueMap());
         overrides.forEach((id, value) -> {
             String name = id.startsWith("nuclearcraft:") ? id.substring("nuclearcraft:".length()) : id;
-            Tier tier = parseTier("eu.entry_tiers." + id, value,
-                    DEFAULT_ENTRIES.containsKey(name) ? parseTier(name, DEFAULT_ENTRIES.get(name), null) : null);
+            Tier tier = parseTier(available, "eu.entry_tiers." + id, value,
+                    available.get(DEFAULT_ENTRIES.get(name)));
             if (tier != null) entries.put(name, tier);
         });
-        Map<Tier, Long> limits = new EnumMap<>(Tier.class);
-        LIMITS.forEach((tier, limit) -> limits.put(tier, limit.get()));
-        return new ElectricalPolicy(mode, mi, ratio, tiers, entries, limits);
+        return new ElectricalPolicy(mode, mi, ratio, tiers, entries, ladder);
     }
 }

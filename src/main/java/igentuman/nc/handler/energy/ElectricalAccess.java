@@ -8,6 +8,8 @@ import igentuman.nc.block_entity.UniversalProcessorBE;
 import igentuman.nc.block_entity.energy.AbstractEnergyBE;
 import igentuman.nc.block_entity.fission.FissionPortBE;
 import igentuman.nc.block_entity.fusion.FusionCoreProxyBE;
+import igentuman.nc.block_entity.fusion.FusionReactorControllerBE;
+import igentuman.nc.block_entity.kugelblitz.ChamberPortBE;
 import igentuman.nc.block_entity.kugelblitz.EXPLProxyBE;
 import igentuman.nc.block_entity.pipe.PipeConnectorBE;
 import igentuman.nc.block_entity.storage.BatteryBE;
@@ -15,6 +17,7 @@ import igentuman.nc.block_entity.turbine.TurbinePortBE;
 import igentuman.nc.compat.mi.GrandPowerBridge;
 import igentuman.nc.compat.mi.ModernIndustrializationBridge;
 import igentuman.nc.config.ElectricalConfig;
+import igentuman.nc.handler.energy.ElectricalPolicy.Tier;
 import igentuman.nc.item.HEVItem;
 import igentuman.nc.item.QNPItem;
 import igentuman.nc.item.ResoniteCrystalItem;
@@ -26,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.ModList;
@@ -34,6 +38,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiFunction;
@@ -66,8 +71,7 @@ public final class ElectricalAccess {
     }
 
     public static void start() {
-        if (miLoaded) bridge.resolveTiers();
-        server = ElectricalConfig.read(miLoaded, miLoaded ? bridge.ratio() : 10);
+        server = ElectricalConfig.read(miLoaded, miLoaded ? bridge.ratio() : 10, miLoaded ? bridge.resolveTiers() : List.of());
     }
 
     public static void refresh(MinecraftServer minecraftServer) {
@@ -75,7 +79,7 @@ public final class ElectricalAccess {
         int ratio = miLoaded ? bridge.ratio() : current.fePerEu();
         if (ratio == current.fePerEu()) return;
         server = new ElectricalPolicy(current.mode(), true, ratio,
-                current.tiers(), current.overrides(), current.limits());
+                current.tiers(), current.overrides(), current.ladder());
         minecraftServer.getPlayerList().getPlayers().forEach(ElectricalAccess::sync);
     }
 
@@ -188,14 +192,65 @@ public final class ElectricalAccess {
                 };
     }
 
-    public static ElectricalPolicy.Tier tier(ElectricalPolicy policy, BlockEntity block) {
-        if (block instanceof PipeConnectorBE) return policy.tier("pipe", "pipe_connector");
-        if (!(block instanceof GlobalBlockEntity global)) {
+    private static Tier minimumTier(ElectricalPolicy policy, BlockEntity block) {
+        // The controller can be outside the client's loaded chunks when a port menu is open.
+        if (block instanceof MultiblockPortBE port) {
+            Tier minimum = switch (port) {
+                case FissionPortBE ignored -> policy.tier("reactor", "fission_reactor_controller");
+                case TurbinePortBE ignored -> policy.tier("turbine", "turbine_controller");
+                case ChamberPortBE ignored -> policy.tier("kugelblitz", "chamber_terminal");
+                default -> null;
+            };
+            return minimum == null ? null : policy.overrides().getOrDefault(port.name, minimum);
+        }
+        return block instanceof FusionReactorControllerBE core ? policy.tier("reactor", core.name) : null;
+    }
+
+    public static List<Tier> tierChoices(ElectricalPolicy policy, BlockEntity block) {
+        Tier minimum = minimumTier(policy, block);
+        return policy.eu() && minimum != null ? policy.choices(minimum) : List.of();
+    }
+
+    public static boolean selectTier(BlockEntity block, int index) {
+        if (block == null || block.isRemoved() || !(block.getLevel() instanceof ServerLevel level)) return false;
+        var choices = tierChoices(server, block);
+        if (index < 0 || index >= choices.size()) return false;
+        Tier selected = choices.get(index);
+        if (selected.equals(tier(server, block))) return false;
+        if (block instanceof MultiblockPortBE port) {
+            port.selectedEuTier = selected.id();
+        } else if (block instanceof FusionReactorControllerBE core) {
+            core.selectedEuTier = selected.id();
+            core.refreshProxyConnections(level);
+        }
+        block.setChanged();
+        var pos = block.getBlockPos();
+        var state = block.getBlockState();
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        level.invalidateCapabilities(pos);
+        level.updateNeighborsAt(pos, state.getBlock());
+        return true;
+    }
+
+    public static Tier tier(ElectricalPolicy policy, BlockEntity block) {
+        return tier(policy, block, owner(block));
+    }
+
+    private static Tier tier(ElectricalPolicy policy, BlockEntity block, BlockEntity owner) {
+        if (block instanceof MultiblockPortBE port) {
+            Tier minimum = minimumTier(policy, port);
+            if (minimum != null) return policy.selected(minimum, port.selectedEuTier);
+        }
+        if (owner instanceof FusionReactorControllerBE core) {
+            return policy.selected(minimumTier(policy, core), core.selectedEuTier);
+        }
+        if (owner instanceof PipeConnectorBE) return policy.tier("pipe", "pipe_connector");
+        if (!(owner instanceof GlobalBlockEntity global)) {
             return policy.tier("engineers_crafter", "engineers_crafting_table");
         }
         String id = global.name;
         if (global instanceof UniversalProcessorBE processor) {
-            return policy.tier("processor_base", id).upgrade(processor.energyUpgradeCount());
+            return policy.processorTier(id, processor.energyUpgradeCount());
         }
         String family;
         if (global instanceof AbstractEnergyBE) family = "generator";
@@ -222,7 +277,7 @@ public final class ElectricalAccess {
     public static long blockTransfer(BlockEntity block, BlockEntity owner, IEnergyStorage raw, boolean receive,
                                      long request, boolean simulate, ElectricalPolicy policy) {
         if (request <= 0 || !usable(block, owner, raw, receive) || !(block.getLevel() instanceof ServerLevel level)) return 0;
-        long limit = policy.limit(tier(policy, owner));
+        long limit = tier(policy, block, owner).limit();
         long tick = level.getGameTime();
         TickEnergyBudget budget = BUDGETS.computeIfAbsent(receive || !outputPort(block) ? owner : block, ignored -> new TickEnergyBudget());
         long allowed = budget.remaining(tick, receive, limit);

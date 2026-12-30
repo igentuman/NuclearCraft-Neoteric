@@ -21,8 +21,8 @@ public record PacketEnergyStored(long stored, long capacity, Tier tier) implemen
             StreamCodec.of((buf, packet) -> {
                 buf.writeVarLong(packet.stored);
                 buf.writeVarLong(packet.capacity);
-                buf.writeEnum(packet.tier);
-            }, buf -> new PacketEnergyStored(buf.readVarLong(), buf.readVarLong(), buf.readEnum(Tier.class)));
+                PacketElectricalPolicy.TIER_CODEC.encode(buf, packet.tier);
+            }, buf -> new PacketEnergyStored(buf.readVarLong(), buf.readVarLong(), PacketElectricalPolicy.TIER_CODEC.decode(buf)));
 
     @Override public Type<PacketEnergyStored> type() { return TYPE; }
 

@@ -25,8 +25,7 @@ import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -34,13 +33,15 @@ import java.util.function.Supplier;
 
 public final class ModernIndustrializationBridge extends GrandPowerBridge {
     private static final ILongEnergyStorage INERT_ITEM = new LongView(ElectricalAccess.INERT);
-    private final Map<Tier, CableTier> tiers = new EnumMap<>(Tier.class);
     private static final String WRAPPED_FE = EnergyApi.class.getName() + "$WrappedExternalStorage";
     private static final String INSERT_ONLY_FE = EnergyApi.class.getName() + "$InsertOnlyExternalStorage";
 
     @Override
-    public void resolveTiers() {
-        for (Tier tier : Tier.values()) tiers.put(tier, CableTier.getTier(tier.id));
+    public List<Tier> resolveTiers() {
+        return CableTier.allTiers().stream()
+                .map(cable -> new Tier(cable.name, cable.shortEnglishName, cable.getMaxTransfer()))
+                .filter(tier -> tier.limit() > 0)
+                .toList();
     }
 
     @Override
@@ -72,6 +73,7 @@ public final class ModernIndustrializationBridge extends GrandPowerBridge {
     @Override
     public Supplier<igentuman.nc.api.ILongEnergyStorage> cacheBlock(ServerLevel level, BlockPos pos, Direction side, Tier tier,
                                                                     BooleanSupplier valid) {
+        CableTier cable = CableTier.getTier(tier.id());
         var cache = BlockCapabilityCache.create(EnergyApi.SIDED, level, pos, side, valid, () -> {});
         return new Supplier<>() {
             private Block lastBlock;
@@ -93,7 +95,7 @@ public final class ModernIndustrializationBridge extends GrandPowerBridge {
                     last = storage;
                     view = nativeStorage(storage) ? new ExternalView(storage) : null;
                 }
-                return view != null && storage.canConnect(tiers.get(tier)) ? view : null;
+                return view != null && storage.canConnect(cable) ? view : null;
             }
         };
     }
@@ -103,13 +105,13 @@ public final class ModernIndustrializationBridge extends GrandPowerBridge {
         if (!(level.getBlockEntity(pos) instanceof PipeBlockEntity pipe)) return false;
         for (var part : pipe.getPartShapes()) {
             CableTier cable = MIPipes.ELECTRICITY_PIPE_TIER.get(part.type);
-            if (cable != null && cable.name.equals(tier.id)) return true;
+            if (cable != null && cable.name.equals(tier.id())) return true;
         }
         return false;
     }
 
     private boolean matches(MIEnergyStorage storage, Tier tier) {
-        return nativeStorage(storage) && (tier == null || storage.canConnect(tiers.get(tier)));
+        return nativeStorage(storage) && (tier == null || storage.canConnect(CableTier.getTier(tier.id())));
     }
 
     private ExternalView blockView(MIEnergyStorage storage, Tier tier) {
@@ -158,7 +160,7 @@ public final class ModernIndustrializationBridge extends GrandPowerBridge {
         public boolean canConnect(CableTier cable) {
             var policy = ElectricalAccess.server();
             if (cable == null || !policy.eu() || (!canReceive() && !canExtract())) return false;
-            return cable.name.equals(ElectricalAccess.tier(policy, ElectricalAccess.owner(block)).id);
+            return cable.name.equals(ElectricalAccess.tier(policy, block).id());
         }
 
         @Override public long receive(long amount, boolean simulate) { return transfer(true, amount, simulate); }

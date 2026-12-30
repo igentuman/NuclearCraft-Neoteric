@@ -181,9 +181,9 @@ public class UniversalProcessorBE extends GlobalBlockEntity implements MenuProvi
         Catalyst energy = activeCatalysts.get(CatalystType.ENERGY);
         int energyPower = energy == null ? 0 : energy.power;
         var policy = ElectricalAccess.server();
-        var oldTier = policy.tier("processor_base", name).upgrade(energyUpgradeCount);
+        var oldTier = policy.processorTier(name, energyUpgradeCount);
         energyUpgradeCount = energyPower;
-        if (policy.eu() && oldTier != policy.tier("processor_base", name).upgrade(energyPower)
+        if (policy.eu() && oldTier != policy.processorTier(name, energyPower)
                 && level instanceof ServerLevel serverLevel) {
             serverLevel.invalidateCapabilities(worldPosition);
             serverLevel.updateNeighborsAt(worldPosition, getBlockState().getBlock());

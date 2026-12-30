@@ -60,7 +60,7 @@ public class ParticleChamber extends ModEntries {
     public static final List<String> PORTS = List.of("target_chamber_port", "target_chamber_beam_port");
     private static final SlotsLayout TARGET_CHAMBER_LAYOUT = SlotsLayout.create()
             .addInput(53, 38)
-            .addInput(51, 55)
+            .addInput(53, 55)
             .addOutput(111, 38)
             .addOutput(111, 55);
     public static final List<String> DETECTORS = List.of(

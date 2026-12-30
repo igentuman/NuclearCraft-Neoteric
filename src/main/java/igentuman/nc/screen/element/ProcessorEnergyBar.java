@@ -1,6 +1,5 @@
 package igentuman.nc.screen.element;
 
-import igentuman.nc.handler.energy.ElectricalPolicy;
 import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.api.ILongEnergyStorage;
 import igentuman.nc.block_entity.UniversalProcessorBE;
@@ -79,7 +78,7 @@ public class ProcessorEnergyBar extends AbstractWidget {
             if (TextUtils.showsEu(policy)) {
                 var tier = ElectricalAccess.tier(policy, processorBE);
                 tooltip.addAll(TextUtils.electricalDetails(processorBE, processorBE.energyStorage));
-                if (tier != ElectricalPolicy.Tier.SUPERCONDUCTOR) {
+                if (processorBE.energyUpgradeCount() < 64 && !tier.equals(policy.ladder().getLast())) {
                     int upgrades = processorBE.energyUpgradeCount();
                     tooltip.add(__("tooltip.nuclearcraft.eu_upgrade_progress", upgrades, (upgrades / 16 + 1) * 16));
                 }

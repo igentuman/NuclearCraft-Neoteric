@@ -2,10 +2,13 @@ package igentuman.nc.container;
 
 import igentuman.nc.block_entity.MultiblockControllerBE;
 import igentuman.nc.block_entity.MultiblockPortBE;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.registration.ModEntry;
 import igentuman.nc.setup.ModEntries;
 import igentuman.nc.util.SlotDef;
 import igentuman.nc.util.SlotsLayout;
+import igentuman.nc.util.caps.FluidCapDefinition;
+import igentuman.nc.util.caps.ItemCapDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,7 +39,7 @@ public class MultiblockPortContainer extends AbstractContainerMenu {
     private final BlockPos controllerPos;
     @Nullable
     private final ModEntry controllerEntry;
-    private final SlotsLayout layout;
+    private final PortLayout layout;
     private final ContainerLevelAccess access;
     private final ContainerData data;
     private final int beSlots;
@@ -69,7 +72,8 @@ public class MultiblockPortContainer extends AbstractContainerMenu {
         this.serverController = serverController;
         this.controllerPos = opening.controllerPos();
         this.controllerEntry = controllerPos == null ? null : ModEntries.get(opening.controllerName());
-        this.layout = createLayout(controllerEntry);
+        this.layout = controllerEntry == null ? new PortLayout()
+                : createLayout(controllerEntry.name(), controllerEntry.itemCap(), controllerEntry.fluidCap());
 
         this.port = serverPort != null ? serverPort : findClientPort();
         this.access = serverPort == null ? ContainerLevelAccess.NULL : ContainerLevelAccess.create(level, position);
@@ -95,53 +99,42 @@ public class MultiblockPortContainer extends AbstractContainerMenu {
     }
 
     private void addMachineSlots(IItemHandler items) {
-        if (controllerEntry == null || controllerEntry.itemCap() == null) return;
-        int inputItems = controllerEntry.itemCap().inputSlots;
-        int outputItems = controllerEntry.itemCap().outputSlots;
-        int inputFluids = controllerEntry.fluidCap() == null ? 0 : controllerEntry.fluidCap().inputTanks.size();
-        if (items.getSlots() < inputItems + outputItems) return;
-
-        for (int i = 0; i < inputItems; i++) {
-            addItemSlot(items, i, i);
-        }
-        for (int i = 0; i < outputItems; i++) {
-            addItemSlot(items, inputItems + i, inputItems + inputFluids + i);
+        var positions = layout.items().slots;
+        if (items.getSlots() < positions.size()) return;
+        for (int i = 0; i < positions.size(); i++) {
+            SlotDef def = positions.get(i);
+            addSlot(new SlotItemHandler(items, i, def.x, def.y));
         }
     }
 
-    private void addItemSlot(IItemHandler items, int slot, int layoutIndex) {
-        SlotDef def = layout.slots.get(layoutIndex);
-        addSlot(new SlotItemHandler(items, slot, def.x, def.y));
+    public record PortLayout(SlotsLayout items, SlotsLayout tanks) {
+        private PortLayout() {
+            this(SlotsLayout.create(), SlotsLayout.create());
+        }
     }
 
-    private static SlotsLayout createLayout(@Nullable ModEntry entry) {
-        SlotsLayout layout = SlotsLayout.create();
-        if (entry == null) return layout;
-
-        int inputItems = entry.itemCap() == null ? 0 : entry.itemCap().inputSlots;
-        int outputItems = entry.itemCap() == null ? 0 : entry.itemCap().outputSlots;
-        int inputTanks = entry.fluidCap() == null ? 0 : entry.fluidCap().inputTanks.size();
-        int outputTanks = entry.fluidCap() == null ? 0 : entry.fluidCap().outputTanks.size();
-        SlotsLayout customLayout = entry.slotsLayout();
-        if (customLayout != null && customLayout.slots.size() >= inputItems + inputTanks + outputItems + outputTanks) {
-            return customLayout;
-        }
-
-        for (int i = 0; i < inputItems; i++) {
-            layout.addInput(44 + (i % 3) * 18, 26 + (i / 3) * 18);
-        }
-        int inputTankY = 30 + ((inputItems + 2) / 3) * 20;
-        for (int i = 0; i < inputTanks; i++) {
-            layout.addInput(30 + (i % 3) * 20, inputTankY + (i / 3) * 20);
-        }
-        for (int i = 0; i < outputItems; i++) {
-            layout.addOutput(116 + (i % 3) * 18, 26 + (i / 3) * 18);
-        }
-        int outputTankY = 30 + ((outputItems + 2) / 3) * 20;
-        for (int i = 0; i < outputTanks; i++) {
-            layout.addOutput(115 + (i % 3) * 20, outputTankY + (i / 3) * 20);
-        }
+    // Controller screens have different dimensions. Keep port positions in handler order
+    // so hiding tanks never changes the menu index of an item slot.
+    static PortLayout createLayout(String controller, @Nullable ItemCapDefinition items, @Nullable FluidCapDefinition fluids) {
+        PortLayout layout = new PortLayout();
+        boolean showTanks = fluids != null && !controller.equals("fission_reactor_controller");
+        addGroup(layout, false, 44, items == null ? 0 : items.inputSlots, showTanks ? fluids.inputTanks.size() : 0);
+        addGroup(layout, true, 136, items == null ? 0 : items.outputSlots, showTanks ? fluids.outputTanks.size() : 0);
         return layout;
+    }
+
+    private static void addGroup(PortLayout layout, boolean output, int centerX, int items, int tanks) {
+        int count = items + tanks;
+        int rows = (count + 2) / 3;
+        for (int i = 0; i < count; i++) {
+            int row = i / 3;
+            int columns = Math.min(3, count - row * 3);
+            int x = centerX - 8 + (i % 3) * 20 - (columns - 1) * 10;
+            int y = 36 + row * 20 - (rows - 1) * 10;
+            SlotsLayout slots = i < items ? layout.items() : layout.tanks();
+            if (output) slots.addOutput(x, y);
+            else slots.addInput(x, y);
+        }
     }
 
     @Nullable
@@ -179,6 +172,16 @@ public class MultiblockPortContainer extends AbstractContainerMenu {
         return position;
     }
 
+    @Nullable
+    public MultiblockPortBE getPort() {
+        return port;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        return stillValid(player) && ElectricalAccess.selectTier(port, id);
+    }
+
     public String[] getRedstoneModes() {
         return port == null ? new String[0] : port.redstoneModes();
     }
@@ -202,7 +205,7 @@ public class MultiblockPortContainer extends AbstractContainerMenu {
                 ? controller : null;
     }
 
-    public SlotsLayout getLayout() {
+    public PortLayout getLayout() {
         return layout;
     }
 

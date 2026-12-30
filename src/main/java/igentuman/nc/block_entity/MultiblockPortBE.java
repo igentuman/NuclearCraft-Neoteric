@@ -38,6 +38,9 @@ public class MultiblockPortBE extends GlobalBlockEntity implements MenuProvider 
         MultiblockPortBE create(BlockEntityType<?> type, BlockPos pos, BlockState state, String name);
     }
 
+    @NBTField(syncToClient = true)
+    public String selectedEuTier;
+
     @Nullable
     @NBTField(syncToClient = true)
     public BlockPos controllerPos;

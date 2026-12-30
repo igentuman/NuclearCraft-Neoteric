@@ -46,7 +46,7 @@ public final class PipeEnergyTransfer {
         try {
             var manager = PipeNetworkManager.get(level.dimension());
             long tick = level.getGameTime();
-            long limit = policy.limit(ElectricalAccess.tier(policy, requester));
+            long limit = ElectricalAccess.tier(policy, requester).limit();
             long allowed = eu ? Math.min(requested, network.euBudget.remaining(tick, receive, limit)) : requested;
             List<Long> connectors = receive ? network.getDestinations(PipeCapabilityType.ENERGY, manager)
                     : network.getSources(PipeCapabilityType.ENERGY, manager);
@@ -82,7 +82,7 @@ public final class PipeEnergyTransfer {
         if (network == null || !network.beginEnergy()) return 0;
         try {
             long tick = level.getGameTime();
-            long euLimit = policy.limit(ElectricalAccess.tier(policy, source));
+            long euLimit = ElectricalAccess.tier(policy, source).limit();
             long feRemaining = feLimit;
             long delivered = 0;
             if (source.pendingEnergy() > 0) {

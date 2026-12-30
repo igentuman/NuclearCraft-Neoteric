@@ -204,7 +204,7 @@ public class TextUtils
 		var policy = ElectricalAccess.display();
 		if (!showsEu(policy) || storage == null) return List.of();
 		var tier = ElectricalAccess.tier(policy, block);
-		long limit = policy.limit(tier);
+		long limit = tier.limit();
 		long input = Math.min(storage.insertionLimit() / policy.fePerEu(), limit);
 		long output = Math.min(storage.extractionLimit() / policy.fePerEu(), limit);
 		return List.of(electricalTier(tier), Component.translatable("tooltip.nuclearcraft.eu_io",
@@ -212,10 +212,8 @@ public class TextUtils
 	}
 
 	public static Component electricalTier(ElectricalPolicy.Tier tier) {
-		var policy = ElectricalAccess.display();
-		String label = tier == ElectricalPolicy.Tier.SUPERCONDUCTOR ? "SV" : tier.name();
-		return Component.translatable("tooltip.nuclearcraft.eu_tier", label,
-				formatElectricalUnit(policy.limit(tier), "EU/t")).withStyle(ChatFormatting.AQUA);
+		return Component.translatable("tooltip.nuclearcraft.eu_tier", tier.label(),
+				formatElectricalUnit(tier.limit(), "EU/t")).withStyle(ChatFormatting.AQUA);
 	}
 
 	public static String formatElectricalUnit(double amount, String unit) {

@@ -4,6 +4,7 @@ import igentuman.nc.util.TextUtils;
 import igentuman.nc.block_entity.fusion.FusionReactorControllerBE;
 import igentuman.nc.container.FusionReactorContainer;
 import igentuman.nc.container.MultiblockControllerContainer;
+import igentuman.nc.screen.element.EnergyTierDropdown;
 import igentuman.nc.screen.element.CoolantBar;
 import igentuman.nc.screen.element.FluidTankBar;
 import igentuman.nc.screen.element.FusionAmplifierSlider;
@@ -35,10 +36,13 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
 
     private FusionAmplifierSlider amplifierSlider;
 
+    private EnergyTierDropdown tierDropdown;
+
     public FusionReactorScreen(MultiblockControllerContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         imageWidth = 214;
         imageHeight = 186;
+        inventoryLabelY = 96;
     }
 
     @Override
@@ -51,6 +55,8 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
         infoCheckbox.setX(leftPos+6);
         infoCheckbox.setY(topPos + 112);
 
+        tierDropdown = addWidget(new EnergyTierDropdown(
+                leftPos + 32 - EnergyTierDropdown.WIDTH / 2, topPos + BAR_TOP + BAR_HEIGHT + 1, be(), menu.containerId));
         addFluidBars();
     }
 
@@ -136,10 +142,23 @@ public class FusionReactorScreen extends MultiblockControllerScreen {
     }
 
     @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // The expanded selector covers the gauges, which render their own hover tooltips.
+        boolean overList = tierDropdown.isOpen() && tierDropdown.isMouseOver(mouseX, mouseY);
+        super.render(graphics, overList ? -1 : mouseX, overList ? -1 : mouseY, partialTick);
+        tierDropdown.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return tierDropdown.clickOverlay(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int cx = imageWidth / 2 + 20;
         drawScaled(guiGraphics, __("screen.nuclearcraft.fusion_reactor"), cx, this.titleLabelY);
-        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY+8, 4210752, false);
+        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
 
         if (!(be() instanceof FusionReactorControllerBE be)) return;
 

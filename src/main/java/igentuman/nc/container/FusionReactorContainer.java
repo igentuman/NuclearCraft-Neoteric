@@ -2,9 +2,11 @@ package igentuman.nc.container;
 
 import igentuman.nc.block_entity.MultiblockControllerBE;
 import igentuman.nc.block_entity.fusion.FusionReactorControllerBE;
+import igentuman.nc.handler.energy.ElectricalAccess;
 import igentuman.nc.handler.fluid.FluidStackHandler;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -32,6 +34,11 @@ public class FusionReactorContainer extends MultiblockControllerContainer {
     public FusionReactorContainer(int containerId, Inventory playerInventory,
                                   MultiblockControllerBE blockEntity, ContainerData data) {
         super(containerId, playerInventory, blockEntity, data);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        return stillValid(player) && ElectricalAccess.selectTier(fusion(), id);
     }
 
     public FusionReactorControllerBE fusion() {

@@ -2,13 +2,12 @@ package igentuman.nc.screen;
 
 import igentuman.nc.container.MultiblockPortContainer;
 import igentuman.nc.handler.sided.FluidCapabilityHandler;
-import igentuman.nc.registration.ModEntry;
+import igentuman.nc.screen.element.EnergyTierDropdown;
 import igentuman.nc.screen.element.FluidSlotWidget;
 import igentuman.nc.screen.element.RedstoneModeButton;
 import igentuman.nc.screen.element.SlotWidget;
 import igentuman.nc.util.GuiFluidRenderer;
 import igentuman.nc.util.SlotDef;
-import igentuman.nc.util.SlotsLayout;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -27,6 +26,8 @@ public class MultiblockPortScreen extends AbstractContainerScreen<MultiblockPort
     private final List<FluidSlotWidget> tankWidgets = new ArrayList<>();
     protected RedstoneModeButton redstoneButton;
 
+    private EnergyTierDropdown tierDropdown;
+
     public MultiblockPortScreen(MultiblockPortContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         imageWidth = 180;
@@ -40,39 +41,31 @@ public class MultiblockPortScreen extends AbstractContainerScreen<MultiblockPort
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
 
         tankWidgets.clear();
-        SlotsLayout layout = menu.getLayout();
-        ModEntry entry = menu.getControllerEntry();
         SlotWidget.RELATIVE_X = leftPos;
         SlotWidget.RELATIVE_Y = topPos;
-        if (entry != null) {
-            int inputItemCount = entry.itemCap() != null ? entry.itemCap().inputSlots : 0;
-            int inputFluidCount = entry.fluidCap() != null ? entry.fluidCap().inputTanks.size() : 0;
-            int outputItemCount = entry.itemCap() != null ? entry.itemCap().outputSlots : 0;
-            int outputFluidOffset = inputItemCount + inputFluidCount + outputItemCount;
-            int slotCount = outputFluidOffset + (entry.fluidCap() == null ? 0 : entry.fluidCap().outputTanks.size());
-            for (int i = 0; i < slotCount; i++) {
-                SlotDef slotDef = layout.slots.get(i);
-                boolean inputFluid = i >= inputItemCount && i < inputItemCount + inputFluidCount;
-                boolean outputFluid = i >= outputFluidOffset;
-                SlotWidget widget;
-                if (inputFluid || outputFluid) {
-                    var tankWidget = new FluidSlotWidget(slotDef.x, slotDef.y, menu, tankWidgets.size());
-                    tankWidgets.add(tankWidget);
-                    widget = tankWidget;
-                } else {
-                    widget = new SlotWidget(slotDef.x, slotDef.y, 18, 18, Component.empty());
-                }
-                if (slotDef.output) {
-                    widget.output();
-                }
-                addRenderableWidget(widget);
-            }
+        for (SlotDef slot : menu.getLayout().items().slots) {
+            SlotWidget widget = new SlotWidget(slot.x, slot.y, 18, 18, Component.empty());
+            if (slot.output) widget.output();
+            addRenderableWidget(widget);
+        }
+        for (SlotDef slot : menu.getLayout().tanks().slots) {
+            FluidSlotWidget widget = new FluidSlotWidget(slot.x, slot.y, menu, tankWidgets.size());
+            if (slot.output) widget.output();
+            tankWidgets.add(widget);
+            addRenderableWidget(widget);
         }
 
         if (menu.getRedstoneModes().length > 0) {
             redstoneButton = new RedstoneModeButton(leftPos + imageWidth - 24, topPos + 6, menu);
             addRenderableWidget(redstoneButton);
         }
+        tierDropdown = addRenderableWidget(new EnergyTierDropdown(
+                leftPos + (imageWidth - EnergyTierDropdown.WIDTH) / 2, topPos + 71, menu.getPort(), menu.containerId));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return tierDropdown.clickOverlay(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -107,6 +100,7 @@ public class MultiblockPortScreen extends AbstractContainerScreen<MultiblockPort
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        if (tierDropdown.isOpen()) return;
         renderTooltip(guiGraphics, mouseX, mouseY);
         renderFluidTanks(guiGraphics, mouseX, mouseY, true);
     }

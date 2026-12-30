@@ -12,6 +12,7 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -23,7 +24,7 @@ public interface ElectricalBridge {
     void registerItem(RegisterCapabilitiesEvent event, Function<ItemStack, IEnergyStorage> backing, ItemLike... items);
 
     default int ratio() { return 10; }
-    default void resolveTiers() {}
+    default List<ElectricalPolicy.Tier> resolveTiers() { return List.of(); }
     default boolean cableMatches(LevelAccessor level, BlockPos pos, ElectricalPolicy.Tier tier) { return false; }
     default Supplier<ILongEnergyStorage> cacheBlock(ServerLevel level, BlockPos pos, Direction side,
                                                       ElectricalPolicy.Tier tier, BooleanSupplier valid) {
